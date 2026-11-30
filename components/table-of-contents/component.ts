@@ -26,6 +26,14 @@ export const tableOfContents = defineComponent({
 			control: { kind: "select", options: ["curve", "straight", "minimap"] },
 		},
 		{
+			name: "size",
+			type: '"default" | "sm"',
+			description: "`sm` sets 13px link text for dense side rails.",
+			default: "default",
+			control: { kind: "select", options: ["default", "sm"] },
+			showWhen: { variant: ["curve", "straight"] },
+		},
+		{
 			name: "indicator",
 			type: "boolean",
 			description:

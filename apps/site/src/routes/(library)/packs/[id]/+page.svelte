@@ -19,7 +19,7 @@ let { data }: PageProps = $props();
 			Packs
 		</Button>
 		<div class="flex flex-col gap-1.5">
-			<h1 class="m-0 font-display font-medium text-3xl text-foreground tracking-tight">{data.pack.label}</h1>
+			<h1 class="m-0 font-display text-foreground text-title">{data.pack.label}</h1>
 			<p class="m-0 max-w-xl text-pretty text-muted-foreground text-sm">{data.pack.blurb}</p>
 		</div>
 	</header>
@@ -33,7 +33,7 @@ let { data }: PageProps = $props();
 	</section>
 
 	<section aria-labelledby="included" class="mt-10 flex flex-col gap-3">
-		<h2 id="included" class="m-0 flex items-baseline gap-2 font-medium text-base text-foreground tracking-tight">
+		<h2 id="included" class="m-0 flex items-baseline gap-2 font-medium text-foreground text-lead">
 			Included
 			<span class="text-muted-foreground text-xs tabular-nums">{data.items.length}</span>
 		</h2>
@@ -41,7 +41,7 @@ let { data }: PageProps = $props();
 	</section>
 
 	<nav aria-labelledby="more-packs" class="mt-12 flex flex-col gap-3">
-		<h2 id="more-packs" class="m-0 font-medium text-base text-foreground tracking-tight">More packs</h2>
+		<h2 id="more-packs" class="m-0 font-medium text-foreground text-lead">More packs</h2>
 		<ul class="m-0 flex list-none flex-wrap gap-2 p-0">
 			{#each data.others as other (other.id)}
 				<li>

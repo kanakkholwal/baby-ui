@@ -33,7 +33,7 @@ $effect(() => {
 						href={link.href}
 						aria-current={current ? "page" : undefined}
 						class={[
-							"block rounded-lg px-3 py-1.5 outline-none transition-colors duration-(--duration-fast)",
+							"block rounded-control px-3 py-1.5 outline-none transition-colors duration-(--duration-fast)",
 							"focus-visible:ring-2 focus-visible:ring-ring",
 							current
 								? "bg-foreground/[0.06] text-foreground"

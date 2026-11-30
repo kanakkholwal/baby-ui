@@ -6,9 +6,9 @@ export const streamgraphChart = tv({
 		layer:
 			"fill-(--stream-color) stroke-background stroke-[0.75] transition-opacity duration-(--duration-fast) data-[dim=true]:opacity-30",
 		label:
-			"pointer-events-none fill-foreground/80 font-medium text-[11px] [paint-order:stroke] [stroke-linejoin:round] stroke-(--stream-color) stroke-[3]",
+			"pointer-events-none fill-foreground/80 font-medium text-2xs [paint-order:stroke] [stroke-linejoin:round] stroke-(--stream-color) stroke-[3]",
 		cursor: "stroke-foreground/40",
-		tick: "fill-muted-foreground text-[11px]",
+		tick: "fill-muted-foreground text-2xs",
 	},
 	variants: {
 		variant: { wiggle: {}, silhouette: {}, zero: {} },

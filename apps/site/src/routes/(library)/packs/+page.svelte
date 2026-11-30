@@ -15,7 +15,7 @@ const SHOWN = 5;
 
 <main class="w-full min-w-0 py-6 xl:col-span-2">
 	<header class="flex flex-col gap-1.5 pt-6 pb-6">
-		<h1 class="m-0 font-display font-medium text-3xl text-foreground tracking-tight">Packs</h1>
+		<h1 class="m-0 font-display text-foreground text-title">Packs</h1>
 		<p class="m-0 max-w-xl text-pretty text-muted-foreground text-sm">
 			Components that build one kind of screen together. Install a whole pack with one command.
 		</p>
@@ -26,11 +26,11 @@ const SHOWN = 5;
 			<li class="contents">
 				<a
 					href="/packs/{pack.id}"
-					class="group flex flex-col rounded-[1.5rem] bg-card p-1.5 text-foreground no-underline outline-none transition-[background-color] duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+					class="group flex flex-col rounded-panel bg-card p-1 text-foreground no-underline outline-none transition-[background-color] duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
 				>
-					<div class="flex flex-1 flex-col gap-3 rounded-[calc(1.5rem-0.375rem)] bg-background p-4">
+					<div class="flex flex-1 flex-col gap-3 rounded-card bg-background p-4">
 						<div class="flex flex-col gap-1">
-							<h2 class="m-0 font-medium text-base tracking-tight">{pack.label}</h2>
+							<h2 class="m-0 font-medium text-lead">{pack.label}</h2>
 							<p class="m-0 line-clamp-2 text-pretty text-muted-foreground text-sm">{pack.blurb}</p>
 						</div>
 						<ul class="m-0 mt-auto flex list-none flex-wrap gap-1.5 p-0">

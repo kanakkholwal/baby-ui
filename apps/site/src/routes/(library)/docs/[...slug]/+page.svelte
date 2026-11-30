@@ -75,7 +75,6 @@ $effect(() => {
 		{title}
 		{description}
 		breadcrumbs={[{ label: "Docs", href: "/docs" }, { label: title }]}
-		tags={data.page.data?.tags ?? []}
 	>
 		{#snippet actions()}
 			<PageMenu

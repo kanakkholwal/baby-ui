@@ -70,7 +70,7 @@ $effect(() => {
 		{#each groups as group (group.id)}
 			<TabsContent value={group.id} class="mt-10">
 				<div class="mb-3 flex items-baseline gap-2">
-					<h2 class="font-medium text-base text-foreground tracking-tight">{group.label}</h2>
+					<h2 class="font-medium text-foreground text-lead">{group.label}</h2>
 					<span class="text-muted-foreground text-xs tabular-nums">{group.items.length}</span>
 				</div>
 				<CardGallery items={group.items} mode="grid" />

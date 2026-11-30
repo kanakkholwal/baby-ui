@@ -107,7 +107,7 @@ function active(match: string[]) {
 	{/if}
 	<div
 		class={[
-			"min-w-0 rounded-t-3xl border-b-0 bg-background md:rounded-none md:border-b md:border-t-0",
+			"min-w-0 rounded-t-panel border-b-0 bg-background md:rounded-none md:border-b md:border-t-0",
 			workspace ? "md:px-0" : "md:px-10 xl:px-14",
 		]}
 	>
@@ -137,7 +137,7 @@ function active(match: string[]) {
 			handle={false}
 			class="w-64! max-w-[85vw]! rounded-none! border-border border-r bg-card! px-4 shadow-xl [&_[data-slot=drawer-surface]]:p-0"
 		>
-			<DrawerHeader class="h-14 shrink-0 flex-row items-center justify-between gap-3 p-0 pr-0">
+			<DrawerHeader class="h-12 shrink-0 flex-row items-center justify-between gap-3 p-0 pr-0">
 				<DrawerTitle class="sr-only">Navigation</DrawerTitle>
 				<a
 					href="/"

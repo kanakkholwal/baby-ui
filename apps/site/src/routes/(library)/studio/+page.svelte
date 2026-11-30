@@ -37,7 +37,7 @@ const iconFor = (slug: string) => STUDIOS.find((studio) => studio.slug === slug)
 />
 
 <main class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-	<h1 class="font-semibold text-3xl text-foreground tracking-tight">Studio</h1>
+	<h1 class="text-foreground text-title">Studio</h1>
 	<p class="mt-2 max-w-xl text-muted-foreground">
 		Free design tools: an OG image generator, a chart maker and an animated background
 		generator. Tune live, see it in context, then copy the React or Svelte code.
@@ -50,7 +50,7 @@ const iconFor = (slug: string) => STUDIOS.find((studio) => studio.slug === slug)
 					href={studio.href}
 					class="group/studio flex h-full flex-col rounded-2xl bg-card p-1.5 transition-[background-color,scale] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] hover:bg-muted active:scale-[0.99] motion-reduce:transition-none"
 				>
-					<div class="relative aspect-[16/9] overflow-hidden rounded-xl bg-background shadow-xs">
+					<div class="relative aspect-[16/9] overflow-hidden rounded-card bg-background shadow-xs">
 						<div class="absolute inset-0 transition-transform duration-[var(--duration-dialog)] ease-[var(--ease-ui-out)] group-hover/studio:scale-[1.03] motion-reduce:transition-none">
 							{#if studio.preview.kind === "component"}
 								<LiveComponent slug={studio.preview.slug} entry={studio.entry} props={studio.thumb} />
@@ -59,7 +59,7 @@ const iconFor = (slug: string) => STUDIOS.find((studio) => studio.slug === slug)
 									{#if mod}
 										{@const Demo = mod.default}
 										<!-- Demos lay out at reading width; scaled down, the whole chart fits the card. -->
-										<div inert class="pointer-events-none absolute top-1/2 left-1/2 w-[200%] origin-center -translate-x-1/2 -translate-y-1/2 scale-50 p-6">
+										<div inert class="pointer-events-none absolute top-1/2 left-1/2 w-[200%] origin-center -translate-x-1/2 -translate-y-1/2 scale-50 p-6 text-base">
 											<Demo props={{}} />
 										</div>
 									{/if}
@@ -76,7 +76,7 @@ const iconFor = (slug: string) => STUDIOS.find((studio) => studio.slug === slug)
 							{/if}
 							<h2 class="truncate font-medium text-base text-foreground">{studio.name}</h2>
 						</div>
-						<p class="mt-1.5 line-clamp-2 text-muted-foreground text-sm">{studio.description}</p>
+						<p class="mt-2 line-clamp-2 text-muted-foreground text-sm">{studio.description}</p>
 					</div>
 				</a>
 			</li>

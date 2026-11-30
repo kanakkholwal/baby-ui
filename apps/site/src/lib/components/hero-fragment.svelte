@@ -29,7 +29,7 @@ const demo = $derived(ready ? demos[slug]?.() : undefined);
 >
 	<div
 		class={[
-			"origin-center scale-90",
+			"origin-center scale-90 text-base",
 			side === "left"
 				? "[transform:rotateY(22deg)_rotateZ(-1deg)] [mask-image:linear-gradient(to_right,transparent_8%,black_40%,black_60%,transparent_95%)]"
 				: "[transform:rotateY(-22deg)_rotateZ(1deg)] [mask-image:linear-gradient(to_left,transparent_8%,black_40%,black_60%,transparent_95%)]",

@@ -174,8 +174,7 @@ const insteadLine = ({ text, use }: { text: string; use?: string }) => {
 	return alt ? `${text} Use [${alt.name}](${alt.href}).` : text;
 };
 const SECTION = "mt-12 scroll-mt-[calc(var(--header-h)+1.5rem)]";
-const HEADING =
-	"font-semibold text-foreground text-xl leading-[1.4] tracking-[-0.015em] md:text-[18.75px]";
+const HEADING = "text-foreground text-section";
 const PAGE_SECTIONS = new Set([
 	"overview",
 	"preview",
@@ -257,7 +256,6 @@ const categoryTrail = $derived(
 		? []
 		: [{ name: "Components", path: "/components" }],
 );
-const pageTags = $derived([...new Set(data.spec.keywords)].slice(0, 4));
 const packs = $derived(packsFor(data.spec.slug));
 </script>
 
@@ -297,7 +295,6 @@ const packs = $derived(packsFor(data.spec.slug));
 				{ label: CATEGORY_LABEL[data.spec.category], href: categoryHref(data.spec.category) },
 				{ label: data.spec.name },
 			]}
-			tags={pageTags}
 			anchorId="overview"
 		>
 			{#snippet meta()}
@@ -357,7 +354,7 @@ const packs = $derived(packsFor(data.spec.slug));
 				{#each packs as pack (pack.id)}
 					<a
 						href="/packs/{pack.id}"
-						class="rounded-full px-2.5 py-0.5 text-foreground no-underline transition-colors duration-(--duration-fast) hover:bg-muted motion-reduce:transition-none"
+						class="inline-flex h-6 items-center rounded-md px-2 text-foreground no-underline transition-colors duration-(--duration-fast) hover:bg-muted motion-reduce:transition-none"
 					>{pack.label}</a>
 				{/each}
 			</div>
@@ -560,7 +557,7 @@ const packs = $derived(packsFor(data.spec.slug));
 	{#if data.spec.motion}
 		<section id="behaviour" class={SECTION}>
 			<h2 class={HEADING}>Motion</h2>
-			<p class="mt-2 text-[0.9375rem] text-muted-foreground leading-7">
+			<p class="mt-2 text-body text-muted-foreground">
 				What both implementations must observably do. Not a description of either one's code.
 			</p>
 			<Markdown
@@ -601,7 +598,7 @@ const packs = $derived(packsFor(data.spec.slug));
 	{#if related.length}
 		<section id="related" class="mt-16 scroll-mt-[calc(var(--header-h)+1.5rem)]">
 			<h2 class={HEADING}>Related components</h2>
-			<p class="mt-2 text-[0.9375rem] text-muted-foreground leading-7">
+			<p class="mt-2 text-body text-muted-foreground">
 				More from {CATEGORY_LABEL[data.spec.category]}.
 			</p>
 			<div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 [grid-auto-rows:19rem] @lg:grid-cols-2 @4xl:grid-cols-3">

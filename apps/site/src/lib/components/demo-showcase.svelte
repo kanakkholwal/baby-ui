@@ -54,7 +54,7 @@ const NUMBERED =
 </script>
 
 <!-- Decision (architecture): concentric radii, outer 24px minus the 8px rim = 16px stage, which is also the pill tabs' corner. -->
-<div class="rounded-[1.5rem] bg-card p-2" data-slot="demo-showcase">
+<div class="rounded-panel bg-card p-1" data-slot="demo-showcase">
 	<div class="flex items-center justify-between gap-2 pb-2">
 		<Tabs
 			bind:value={
@@ -103,7 +103,7 @@ const NUMBERED =
 	{#if tab === "preview"}
 		<div class="rounded-2xl bg-background">
 			{#key reloadKey}
-				<DemoPreview {framework} slug={spec.slug} {demo} props={values} bare class="rounded-[inherit]" />
+				<DemoPreview {framework} slug={spec.slug} {demo} props={values} bare class="rounded-(--radius-card)" />
 			{/key}
 		</div>
 
@@ -142,7 +142,7 @@ const NUMBERED =
 			</div>
 			<div
 				class={[
-					"max-h-[32rem] overflow-auto px-4 py-4 font-mono text-[13px] leading-[1.7] [&_.shiki]:bg-transparent [&_pre]:!bg-transparent [&_pre]:!p-0",
+					"max-h-[32rem] overflow-auto px-4 py-4 font-mono text-md leading-relaxed [&_.shiki]:bg-transparent [&_pre]:!bg-transparent [&_pre]:!p-0",
 					NUMBERED,
 				]}
 			>

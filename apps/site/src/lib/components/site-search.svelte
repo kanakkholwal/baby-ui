@@ -150,19 +150,19 @@ function go(href: string) {
 
 <Button
 	variant="ghost"
-	size={expanded ? "default" : "icon"}
+	size={expanded ? "sm" : "icon"}
 	onclick={() => (open = true)}
 	aria-label="Search"
 	aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
 	title="Search ({mac ? "⌘K" : "Ctrl K"})"
 	class={expanded
-		? "w-full justify-start rounded-lg bg-background px-3 text-muted-foreground shadow-xs hover:bg-background hover:text-foreground"
+		? "w-full justify-start rounded-control bg-background px-2.5 text-md text-muted-foreground shadow-xs hover:bg-background hover:text-foreground"
 		: "size-8 shrink-0 rounded-full bg-foreground/[0.045] text-foreground/70 hover:bg-foreground/[0.075] hover:text-foreground"}
 >
 	<IconSearch size={14} />
 	{#if expanded}
 		<span>Search…</span>
-		<kbd class="ml-auto rounded-sm bg-muted px-1.5 py-0.5 font-sans text-[10px] text-muted-foreground">
+		<kbd class="ml-auto rounded-sm bg-muted px-1.5 py-0.5 font-sans text-2xs text-muted-foreground">
 			{mac ? "⌘ K" : "Ctrl K"}
 		</kbd>
 	{/if}

@@ -87,7 +87,7 @@ export const megaNavbar = tv({
 		],
 		expandIntro: "flex flex-col gap-3 px-1 pt-3",
 		expandEyebrow: "font-medium text-muted-foreground text-xs",
-		expandBlurb: "text-pretty text-[0.9375rem] text-foreground leading-relaxed",
+		expandBlurb: "text-pretty text-sm text-foreground leading-relaxed",
 		expandCta:
 			"group/cta mt-1 inline-flex w-fit items-center gap-1.5 rounded-md font-medium text-foreground text-sm outline-none underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring",
 		expandGrid: "relative grid content-start gap-1 @3xl:grid-cols-2 @6xl:grid-cols-3",
@@ -104,7 +104,7 @@ export const megaNavbar = tv({
 			"grid size-9 place-items-center rounded-lg bg-muted/60 text-foreground shadow-xs transition-transform duration-(--duration-fast) ease-out group-hover/item:scale-105 group-active/item:scale-95 motion-reduce:transition-none [&_svg]:size-[1.125rem]",
 		expandLabel:
 			"flex items-center gap-1 font-medium text-foreground text-sm leading-tight",
-		expandDetail: "mt-1 text-pretty text-[0.8125rem] text-muted-foreground leading-snug",
+		expandDetail: "mt-1 text-pretty text-md text-muted-foreground leading-snug",
 		expandArrow:
 			"mt-0.5 size-3.5 text-muted-foreground transition-transform duration-(--duration-fast) ease-out group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5 motion-reduce:transition-none",
 		expandMore:

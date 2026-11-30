@@ -76,11 +76,15 @@
 	--default-transition-timing-function: var(--ease-ui-out);
 }
 
-/* The type scale. UI text is xs, sm, base, lg; display is 2xl, 4xl, 6xl with tracking baked
-   in. Values match Tailwind's, so shadcn markup keeps its sizes. */
+/* UI text 2xs (11), xs, md (13), sm, base, lg; display 2xl, 4xl, 6xl with tracking baked in.
+   md sits below sm: names tailwind-merge already treats as sizes. */
 @theme {
+	--text-2xs: 0.6875rem;
+	--text-2xs--line-height: 1rem;
 	--text-xs: 0.75rem;
 	--text-xs--line-height: 1rem;
+	--text-md: 0.8125rem;
+	--text-md--line-height: 1.25rem;
 	--text-sm: 0.875rem;
 	--text-sm--line-height: 1.25rem;
 	--text-base: 1rem;

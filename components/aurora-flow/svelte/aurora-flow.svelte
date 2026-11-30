@@ -9,7 +9,7 @@ import type {
 import AuroraField from "./aurora-field.svelte";
 
 let {
-	variant = "veil",
+	variant = "silk",
 	...rest
 }: {
 	variant?: AuroraFlowVariant;

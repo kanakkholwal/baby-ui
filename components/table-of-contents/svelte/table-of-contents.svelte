@@ -15,7 +15,11 @@ import {
 	type TocTrack,
 	thumbStyle,
 } from "../toc-core";
-import { type TableOfContentsVariant, tableOfContents } from "../variants";
+import {
+	type TableOfContentsSize,
+	type TableOfContentsVariant,
+	tableOfContents,
+} from "../variants";
 
 let {
 	items,
@@ -25,6 +29,7 @@ let {
 	onActiveChange,
 	root,
 	variant = "curve",
+	size = "default",
 	indicator = true,
 	class: className,
 }: {
@@ -39,12 +44,14 @@ let {
 	/** Scroll container holding the headings; the window when omitted. */
 	root?: HTMLElement | null;
 	variant?: TableOfContentsVariant;
+	/** `sm` sets 13px link text for dense side rails. */
+	size?: TableOfContentsSize;
 	/** A dot that rides the rail to the edge of the headings in view. */
 	indicator?: boolean;
 	class?: string;
 } = $props();
 
-const styles = $derived(tableOfContents({ variant, indicator }));
+const styles = $derived(tableOfContents({ variant, indicator, size }));
 const curve = $derived(variant === "curve");
 
 let list = $state<HTMLElement>();

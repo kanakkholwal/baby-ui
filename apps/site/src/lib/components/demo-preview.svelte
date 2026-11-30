@@ -52,7 +52,7 @@ $effect(() => {
 {/snippet}
 
 <!-- The inset frame: a tinted outer card, canvas sunk one level on bg-background. -->
-<div class={[!bare && "rounded-xl bg-card p-1", classProp]}>
+<div class={[!bare && "rounded-card bg-card p-1", classProp]}>
 	<div
 		data-demo-canvas
 		data-framework={react ? "react" : "svelte"}
@@ -61,7 +61,7 @@ $effect(() => {
 			"relative grid h-full grid-cols-[minmax(0,1fr)] place-items-center-safe overflow-auto p-4 sm:p-8",
 			bare
 				? "min-h-80 rounded-[inherit]"
-				: "min-h-88 rounded-lg bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]",
+				: "min-h-88 rounded-control bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]",
 		]}
 	>
 		{#if content}

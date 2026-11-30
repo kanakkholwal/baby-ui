@@ -53,7 +53,7 @@ export const auroraFlow = tv({
 		},
 	},
 	defaultVariants: {
-		variant: "veil",
+		variant: "silk",
 		tone: "chart",
 		speed: "normal",
 		position: "absolute",

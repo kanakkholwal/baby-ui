@@ -137,7 +137,7 @@ export const commandFrame = tv({
 				inputWrap: "h-14 gap-3 pr-3 pl-[18px]",
 				inputIcon: "size-[18px]",
 				input: "h-14 text-base leading-[22px]",
-				kbd: "h-5 rounded-md border-transparent px-1.5 text-[11px]",
+				kbd: "h-5 rounded-md border-transparent px-1.5 text-2xs",
 				filters: "gap-1 self-start px-3 pt-2.5 pb-1",
 				pill: "rounded-full bg-foreground/[0.07]",
 				filter:

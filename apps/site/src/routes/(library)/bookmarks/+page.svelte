@@ -109,7 +109,7 @@ $effect(() => {
 <main class="flex min-h-[calc(100dvh-var(--header-h)-0.5rem)] w-full min-w-0 flex-col py-6 xl:col-span-2">
 	<header class="flex flex-wrap items-end justify-between gap-4 pt-6 pb-6">
 		<div class="flex flex-col gap-1.5">
-			<h1 class="m-0 font-display font-medium text-3xl text-foreground tracking-tight">Bookmarks</h1>
+			<h1 class="m-0 font-display text-foreground text-title">Bookmarks</h1>
 			<p class="m-0 text-muted-foreground text-sm">
 				Saved in this browser, no account needed. Pick cards to install a few, or all at once.
 			</p>
@@ -126,7 +126,7 @@ $effect(() => {
 		{#if missing.length}
 			<div
 				role="status"
-				class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-3 text-sm"
+				class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card bg-card px-4 py-3 text-sm"
 			>
 				<span class="text-muted-foreground">
 					{missing.length === 1 ? "1 saved component is" : `${missing.length} saved components are`}
@@ -144,7 +144,7 @@ $effect(() => {
 					{@const all = group.items.every((item) => picked.has(item.slug))}
 					<section aria-labelledby="group-{group.category}" class="flex flex-col gap-3">
 						<div class="flex items-center justify-between gap-3">
-							<h2 id="group-{group.category}" class="m-0 flex items-baseline gap-2 font-medium text-base text-foreground tracking-tight">
+							<h2 id="group-{group.category}" class="m-0 flex items-baseline gap-2 font-medium text-foreground text-lead">
 								{group.label}
 								<span class="text-muted-foreground text-xs tabular-nums">{group.items.length}</span>
 							</h2>

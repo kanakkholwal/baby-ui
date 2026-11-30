@@ -3,6 +3,7 @@ import Badge from "../../badge/svelte/badge.svelte";
 import { matchesCurrent } from "../match";
 import {
 	type DocsNavConnector,
+	type DocsNavSize,
 	type DocsNavVariant,
 	docsNav,
 	markerWidth,
@@ -14,6 +15,7 @@ let {
 	items,
 	current,
 	variant,
+	size,
 	connector,
 	rungs,
 	onNavigate,
@@ -21,6 +23,7 @@ let {
 	items: DocsNavItem[];
 	current?: string;
 	variant: DocsNavVariant;
+	size: DocsNavSize;
 	connector: DocsNavConnector;
 	rungs: boolean;
 	onNavigate?: (href: string, event: MouseEvent) => void;
@@ -42,13 +45,13 @@ function onEnter(event: PointerEvent, index: number) {
 <div
 	bind:this={list}
 	role="presentation"
-	class={docsNav({ connector, variant }).list()}
+	class={docsNav({ connector, variant, size }).list()}
 	onpointerleave={() => (hovered = null)}
 >
 	{#if pill}
 		<div
 			aria-hidden="true"
-			class={docsNav({ connector, variant, hovering: hovered !== null }).pill()}
+			class={docsNav({ connector, variant, size, hovering: hovered !== null }).pill()}
 			style:transform="translateY({pill.top}px)"
 			style:height="{pill.height}px"
 		></div>
@@ -56,7 +59,7 @@ function onEnter(event: PointerEvent, index: number) {
 	{#each items as item, index (item.href)}
 		{@const active = matchesCurrent(item, current)}
 		{@const state = rowState(active, hovered === index, hovered !== null)}
-		{@const styles = docsNav({ connector, variant, rungs, state })}
+		{@const styles = docsNav({ connector, variant, size, rungs, state })}
 		<div class={styles.row()}>
 			<span
 				aria-hidden="true"

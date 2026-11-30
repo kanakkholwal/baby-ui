@@ -53,10 +53,10 @@ export const composer = tv({
 		attachmentProgress:
 			"absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary transition-[scale] duration-(--duration-base) ease-(--ease-ui-out) motion-reduce:transition-none",
 		footer:
-			"flex h-[26px] items-center gap-2 text-[13px] text-muted-foreground [grid-area:foot]",
-		chip: "inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-1.5 font-medium text-[13px] text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0",
+			"flex h-[26px] items-center gap-2 text-md text-muted-foreground [grid-area:foot]",
+		chip: "inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-1.5 font-medium text-md text-muted-foreground outline-none transition-colors duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0",
 		usage:
-			"ms-auto inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-foreground/[0.06] pe-2 ps-1.5 font-medium text-[13px] text-muted-foreground tabular-nums [&_svg]:size-4",
+			"ms-auto inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-foreground/[0.06] pe-2 ps-1.5 font-medium text-md text-muted-foreground tabular-nums [&_svg]:size-4",
 		menuLabel: "px-2 pt-1 pb-0.5 font-medium text-muted-foreground text-sm",
 		menu: "w-max min-w-72",
 		menuRow: "my-0.5 items-center justify-start gap-2",

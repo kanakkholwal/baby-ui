@@ -23,14 +23,14 @@ const copyText = $derived(
 );
 
 const BODY =
-	"scroll-area overflow-auto py-4 font-mono text-[13px] leading-[1.7] [&_.line]:px-5 [&_.shiki]:bg-transparent [&_pre]:!bg-transparent [&_pre]:!p-0";
+	"scroll-area overflow-auto py-4 font-mono text-md leading-relaxed [&_.line]:px-5 [&_.shiki]:bg-transparent [&_pre]:!bg-transparent [&_pre]:!p-0";
 </script>
 
 <Tabs
 	bind:value={active}
 	variant="segment"
 	size="sm"
-	class="min-w-0 max-w-full rounded-xl bg-card p-1 text-foreground"
+	class="min-w-0 max-w-full rounded-(--radius-card) bg-card p-1 text-foreground"
 >
 	<div class="flex min-h-8 items-center gap-2 px-1 pb-1">
 		{#if panels.length > 1}
@@ -55,7 +55,7 @@ const BODY =
 			/>
 		</div>
 	</div>
-	<div class="overflow-hidden rounded-[calc(var(--radius-xl)-0.25rem)] bg-background">
+	<div class="overflow-hidden rounded-control bg-background">
 		{#each panels as panel (panel.id)}
 			<TabsContent value={panel.id} class="mt-0">
 				{#if panel.pm}

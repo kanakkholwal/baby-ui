@@ -37,7 +37,7 @@ export interface AuroraFlowProps {
 }
 
 /** Light drifting in a WebGL field, as layered veils, folded silk or borealis curtains, from theme tokens. */
-export function AuroraFlow({ variant = "veil", ...props }: AuroraFlowProps) {
+export function AuroraFlow({ variant = "silk", ...props }: AuroraFlowProps) {
 	// Each variant is its own shader, so a switch remounts the canvas.
 	return <AuroraField key={variant} variant={variant} {...props} />;
 }

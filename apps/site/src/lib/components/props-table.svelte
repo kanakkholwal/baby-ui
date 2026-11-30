@@ -65,7 +65,7 @@ function when(spec: PropSpec): string | null {
 						<span>Type</span>
 						<span class="justify-self-end">Default</span>
 					</div>
-					<dl class="divide-y divide-border/50 rounded-[0.5rem] bg-background">
+					<dl class="divide-y divide-border/50 rounded-control bg-background">
 						{#each group.rows as row (row.spec.name)}
 							{@const condition = when(row.spec)}
 							<div class="grid grid-cols-1 gap-2 px-4 py-3 sm:gap-4 {COLUMNS}">
@@ -97,7 +97,7 @@ function when(spec: PropSpec): string | null {
 											{row.spec.type}
 										</code>
 									{/if}
-									<div class="mt-1.5 text-muted-foreground text-sm">
+									<div class="mt-2 text-muted-foreground text-sm">
 										<Markdown content={row.description} />
 									</div>
 									{#if condition}

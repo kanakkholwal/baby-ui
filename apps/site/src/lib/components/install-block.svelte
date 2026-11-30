@@ -94,12 +94,12 @@ const manual = (step: string) => ({
 			{/if}
 			{#await load(source)}
 				<li role="status" aria-label="Loading source files" class="w-full">
-					<div class="min-w-0 max-w-full rounded-xl bg-card p-4">
+					<div class="min-w-0 max-w-full rounded-card bg-card p-4">
 						<div class="flex items-center gap-2">
 							<Skeleton width="3rem" height="1.25rem" />
 							<Skeleton width="8rem" height="1rem" />
 						</div>
-						<div class="mt-4 flex flex-col gap-2.5">
+						<div class="mt-4 flex flex-col gap-2">
 							<Skeleton height="0.8rem" width="90%" />
 							<Skeleton height="0.8rem" width="75%" />
 							<Skeleton height="0.8rem" width="85%" />

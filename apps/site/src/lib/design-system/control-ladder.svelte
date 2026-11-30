@@ -93,7 +93,7 @@ const off = (r: Reading, height: number) => Math.abs(r.height - height) > 0.5;
 				<span class="font-medium text-foreground">{row.size}</span>
 				<span class="font-mono text-muted-foreground tabular-nums">{row.height}px · rounded-{row.radius}</span>
 			</div>
-			<div class="overflow-x-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background">
+			<div class="overflow-x-auto rounded-card bg-background">
 				<div
 					data-size={row.size}
 					{@attach measure}

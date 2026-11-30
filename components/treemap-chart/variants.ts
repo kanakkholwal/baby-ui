@@ -14,7 +14,7 @@ export const treemapChart = tv({
 		],
 		label: "truncate font-medium text-xs leading-4 group-data-[room=none]/tile:hidden",
 		value:
-			"truncate text-[11px] text-foreground/65 tabular-nums leading-4 group-data-[room=name]/tile:hidden group-data-[room=none]/tile:hidden group-data-[branch=true]/tile:hidden",
+			"truncate text-2xs text-foreground/65 tabular-nums leading-4 group-data-[room=name]/tile:hidden group-data-[room=none]/tile:hidden group-data-[branch=true]/tile:hidden",
 		scale: "flex items-center gap-2 pt-2 text-muted-foreground text-xs",
 		steps: "flex h-2 w-24 overflow-hidden rounded-full",
 		step: "flex-1 bg-(--treemap-fill)",

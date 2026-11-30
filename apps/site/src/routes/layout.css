@@ -22,6 +22,42 @@
 		SFMono-Regular, monospace;
 }
 
+/* Site roles on a 1.125 ratio, headings at 500 (owner, 2026-11-30). Small text uses the shared
+   steps (text-2xs/xs/md/sm) directly; body, lead and heading alias them with site leading. */
+@theme {
+	/* Roles in a component class prop get misread as colours by tailwind-merge: use plain elements. */
+	--text-body: var(--text-sm);
+	--text-body--line-height: 22px;
+	--text-lead: var(--text-base);
+	--text-lead--line-height: 24px;
+	--text-lead--letter-spacing: -0.005em;
+	--text-heading: var(--text-lg);
+	--text-heading--line-height: 26px;
+	--text-heading--letter-spacing: -0.01em;
+	--text-heading--font-weight: 500;
+	--text-section: 20px;
+	--text-section--line-height: 28px;
+	--text-section--letter-spacing: -0.012em;
+	--text-section--font-weight: 500;
+	--text-title: 28px;
+	--text-title--line-height: 34px;
+	--text-title--letter-spacing: -0.02em;
+	--text-title--font-weight: 500;
+	--text-display: 32px;
+	--text-display--line-height: 38px;
+	--text-display--letter-spacing: -0.025em;
+	--text-display--font-weight: 500;
+	--text-hero: 56px;
+	--text-hero--line-height: 58px;
+	--text-hero--letter-spacing: -0.035em;
+	--text-hero--font-weight: 500;
+	/* 8 / 12 / 16 with 4px insets stay concentric. In a component class prop write rounded-md,
+	   rounded-(--radius-card) or rounded-2xl: tailwind-merge does not know these names. */
+	--radius-control: 8px;
+	--radius-card: 12px;
+	--radius-panel: 16px;
+}
+
 @layer base {
 	* {
 		border-color: var(--border);
@@ -41,6 +77,8 @@
 		background: var(--background);
 		color: var(--foreground);
 		font-family: var(--font-body);
+		font-size: var(--text-body);
+		line-height: var(--text-body--line-height);
 		font-synthesis: none;
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
@@ -57,33 +95,40 @@
 	samp {
 		font-family: var(--font-mono);
 	}
+	/* Demos render as a consumer app would: Tailwind's 16px root, not the site's 14px body. */
+	[data-demo-canvas] {
+		font-size: 1rem;
+		line-height: 1.5;
+	}
 	::selection {
 		background: color-mix(in oklch, var(--primary) 22%, transparent);
 	}
 }
 
 @layer components {
-	/* Prose scale: 16px on phones, 15px from 48rem, 1.75 leading. Headings and code size in em from it. */
+	/* Prose: the lead step on phones, body from 48rem, 24px leading (looser than UI body text).
+	   Headings use fixed roles; code and kbd size in em from the paragraph. */
 	.prose-baby {
-		font-size: 16px;
-		line-height: 1.75;
+		font-size: var(--text-lead);
+		line-height: 1.6;
 		@media (width >= 48rem) {
-			font-size: 15px;
+			font-size: var(--text-body);
+			line-height: 24px;
 		}
 	}
 	.prose-baby :where(h2) {
-		margin: 2.5rem 0 1rem;
-		font-size: 1.25em;
-		font-weight: 600;
-		letter-spacing: -0.015em;
-		line-height: 1.4;
+		margin: 2.5rem 0 0.75rem;
+		font-size: var(--text-section);
+		font-weight: var(--text-section--font-weight);
+		letter-spacing: var(--text-section--letter-spacing);
+		line-height: var(--text-section--line-height);
 	}
 	.prose-baby :where(h3) {
 		margin: 2rem 0 0.5rem;
-		font-size: 1.125em;
-		font-weight: 600;
-		letter-spacing: -0.01em;
-		line-height: 1.45;
+		font-size: var(--text-heading);
+		font-weight: var(--text-heading--font-weight);
+		letter-spacing: var(--text-heading--letter-spacing);
+		line-height: var(--text-heading--line-height);
 	}
 	.prose-baby > :where(h2, h3):first-child {
 		margin-top: 0;
@@ -121,7 +166,6 @@
 		margin: 0.75rem 0;
 		padding-left: 1.25rem;
 		color: var(--muted-foreground);
-		line-height: 1.7;
 	}
 	.prose-baby :where(ol) {
 		list-style: decimal;

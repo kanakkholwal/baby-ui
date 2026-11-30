@@ -63,7 +63,7 @@ let playing = $state(false);
 
 <div {@attach tokens} class="flex flex-col gap-16">
 	<section id="radius" class="scroll-mt-24">
-		<h2 class="font-semibold text-foreground text-xl tracking-tight">Radius</h2>
+		<h2 class="text-foreground text-section">Radius</h2>
 		<p class="mt-1 max-w-2xl text-muted-foreground text-sm">
 			One knob, <code class="font-mono text-xs">--radius</code>, sets every step. Nested corners are
 			concentric: the inner radius is the outer one minus the inset.
@@ -79,7 +79,7 @@ let playing = $state(false);
 		</div>
 		<div class="mt-6 grid gap-3 sm:grid-cols-2">
 			<div class="rounded-2xl bg-card p-1">
-				<div class="rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background px-4 py-5 text-sm">
+				<div class="rounded-card bg-background px-4 py-5 text-sm">
 					<p class="font-medium text-foreground">Framed body</p>
 					<p class="mt-1 text-muted-foreground">16 outer, 4 padding, 1 border: 11 inner.</p>
 				</div>
@@ -94,7 +94,7 @@ let playing = $state(false);
 	</section>
 
 	<section id="type" class="scroll-mt-24">
-		<h2 class="font-semibold text-foreground text-xl tracking-tight">Type</h2>
+		<h2 class="text-foreground text-section">Type</h2>
 		<p class="mt-1 max-w-2xl text-muted-foreground text-sm">
 			Four UI sizes and a display ladder. No arbitrary sizes in components.
 		</p>
@@ -111,13 +111,13 @@ let playing = $state(false);
 	</section>
 
 	<section id="elevation" class="scroll-mt-24">
-		<h2 class="font-semibold text-foreground text-xl tracking-tight">Elevation</h2>
+		<h2 class="text-foreground text-section">Elevation</h2>
 		<p class="mt-1 max-w-2xl text-muted-foreground text-sm">
 			Three shadows. Overlays carry no CSS border; the shadow's ring is their edge.
 		</p>
 		<div class="mt-6 grid gap-4 rounded-2xl bg-card p-6 sm:grid-cols-3">
 			{#each SHADOWS as s (s.name)}
-				<div class="rounded-xl bg-background p-4" style:box-shadow="var({s.name})">
+				<div class="rounded-card bg-background p-4" style:box-shadow="var({s.name})">
 					<p class="font-mono text-foreground text-xs">{s.name}</p>
 					<p class="mt-1 text-muted-foreground text-xs">{s.role}</p>
 				</div>
@@ -126,7 +126,7 @@ let playing = $state(false);
 	</section>
 
 	<section id="motion" class="scroll-mt-24">
-		<h2 class="font-semibold text-foreground text-xl tracking-tight">Motion</h2>
+		<h2 class="text-foreground text-section">Motion</h2>
 		<p class="mt-1 max-w-2xl text-muted-foreground text-sm">
 			Four speeds only. Exits undercut entrances; reduced motion keeps opacity and drops travel.
 		</p>

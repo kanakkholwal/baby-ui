@@ -128,7 +128,7 @@ const installCommand = $derived(pmCommand("dlx", installArgs(item.slug), prefs.p
 {/snippet}
 
 {#snippet demoView(Demo: Awaited<ReturnType<DemoLoader>>["default"])}
-	<div class="pointer-events-none flex w-full scale-90 justify-center opacity-90 transition-opacity duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] group-hover/showcase:opacity-100 motion-reduce:transition-none">
+	<div class="pointer-events-none flex w-full scale-90 justify-center text-base opacity-90 transition-opacity duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] group-hover/showcase:opacity-100 motion-reduce:transition-none">
 		<Demo props={demoProps} />
 	</div>
 {/snippet}

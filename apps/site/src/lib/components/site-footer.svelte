@@ -23,14 +23,14 @@ const HEAD = "m-0 mb-4 font-medium text-foreground text-sm";
 </script>
 
 <footer class="px-4 pt-8 pb-4 md:px-8 md:pb-6">
-	<div class="mx-auto max-w-7xl rounded-3xl bg-card p-6 md:p-10">
+	<div class="mx-auto max-w-7xl rounded-panel bg-card p-6 md:p-10">
 		<div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12">
 			<div class="col-span-2 flex flex-col gap-4 md:col-span-4">
 				<a href="/" class="flex w-fit items-center gap-2 rounded-md font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
 					<Logo class="size-6" />
 					Baby UI
 				</a>
-				<p class="m-0 max-w-72 text-pretty text-muted-foreground text-sm leading-6">
+				<p class="m-0 max-w-72 text-pretty text-body text-muted-foreground">
 					Copy-paste components for React and Svelte, built from one spec and one token layer.
 				</p>
 				<div class="flex items-center gap-1.5">
@@ -63,7 +63,7 @@ const HEAD = "m-0 mb-4 font-medium text-foreground text-sm";
 
 			<nav aria-label="Categories" class="col-span-2 md:col-span-4">
 				<p class={HEAD}>Components</p>
-				<ul class="m-0 grid list-none gap-x-6 gap-y-2.5 p-0 sm:grid-cols-2">
+				<ul class="m-0 grid list-none gap-x-6 gap-y-2 p-0 sm:grid-cols-2">
 					{#each page.data.categories ?? [] as group (group.category)}
 						<li>
 							<a href={group.href} class="{LINK} flex items-center justify-between gap-3">
@@ -77,7 +77,7 @@ const HEAD = "m-0 mb-4 font-medium text-foreground text-sm";
 
 			<nav aria-label="Picks" class="md:col-span-2">
 				<p class={HEAD}>Worth a look</p>
-				<ul class="m-0 list-none space-y-2.5 p-0">
+				<ul class="m-0 list-none space-y-2 p-0">
 					{#each page.data.footerPicks ?? [] as pick (pick.slug)}
 						<li><a href={pick.href} class={LINK}>{pick.name}</a></li>
 					{/each}
@@ -86,7 +86,7 @@ const HEAD = "m-0 mb-4 font-medium text-foreground text-sm";
 
 			<nav aria-label="Resources" class="md:col-span-2">
 				<p class={HEAD}>Resources</p>
-				<ul class="m-0 list-none space-y-2.5 p-0">
+				<ul class="m-0 list-none space-y-2 p-0">
 					{#each RESOURCES as link (link.href)}
 						<li>
 							<a

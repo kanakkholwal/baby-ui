@@ -18,7 +18,7 @@ export const slopeChart = tv({
 		],
 		name: "truncate text-muted-foreground",
 		value: "font-medium text-foreground tabular-nums",
-		rank: "inline-flex items-center gap-0.5 text-[11px] tabular-nums data-[move=down]:text-destructive data-[move=level]:text-muted-foreground data-[move=up]:text-success-strong [&_svg]:size-2",
+		rank: "inline-flex items-center gap-0.5 text-2xs tabular-nums data-[move=down]:text-destructive data-[move=level]:text-muted-foreground data-[move=up]:text-success-strong [&_svg]:size-2",
 	},
 	variants: {
 		variant: {

@@ -59,7 +59,7 @@ const demoProps = $derived({ ...item?.defaults, ...extraProps });
 		</Button>
 		<Button {href} size="sm" variant="outline" tabindex={-1} aria-hidden="true">{item?.name ?? slug}</Button>
 	{/snippet}
-	<div bind:this={frame} class="flex h-full max-h-full w-full min-w-0 items-center justify-center">
+	<div bind:this={frame} class="flex h-full max-h-full w-full min-w-0 items-center justify-center text-base">
 		{#if demoPromise}
 			{#await demoPromise}
 				<Spinner size="sm" label="Loading preview" class="text-muted-foreground" />

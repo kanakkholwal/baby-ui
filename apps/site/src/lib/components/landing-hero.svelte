@@ -18,7 +18,7 @@ const count = $derived(`${Math.floor(total / 10) * 10}+`);
 <!-- The header is transparent over this section, so the rays run up behind it and the copy
      clears it with its own top padding. -->
 <section
-	class="relative isolate w-full overflow-x-clip px-4 pt-[calc(var(--header-h)+4.5rem)] pb-20 md:pt-[calc(var(--header-h)+7rem)] md:pb-28"
+	class="relative isolate w-full overflow-x-clip px-4 pt-[calc(var(--header-h)+3.5rem)] pb-16 md:pt-[calc(var(--header-h)+5rem)] md:pb-20"
 >
 	<LightRays
 		tone="spectrum"
@@ -30,7 +30,7 @@ const count = $derived(`${Math.floor(total / 10) * 10}+`);
 	<div class="relative mx-auto flex max-w-4xl flex-col items-center text-center">
 		<a
 			href="/components"
-			class="hero-in group inline-flex items-center gap-2 rounded-full bg-card/80 py-1 pr-3 pl-1 text-muted-foreground text-sm outline-none backdrop-blur-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+			class="hero-in group inline-flex items-center gap-2 rounded-full bg-card/80 py-1 pr-3 pl-1 text-muted-foreground text-md outline-none backdrop-blur-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 		>
 			<span class="rounded-full bg-background px-2 py-0.5 font-medium text-foreground text-xs">Free</span>
 			<HoverMarquee text="{count} components, emails and OG images" class="max-w-56" />
@@ -41,7 +41,7 @@ const count = $derived(`${Math.floor(total / 10) * 10}+`);
 			/>
 		</a>
 		<h1
-			class="hero-in mt-7 mb-0 text-balance font-display font-medium text-[2.5rem] text-foreground leading-[1.04] tracking-[-0.045em] sm:text-7xl lg:text-[5.25rem]"
+			class="hero-in mt-6 mb-0 text-balance font-display text-display text-foreground sm:text-hero"
 			style:--i="1"
 		>
 			UI components
@@ -58,12 +58,12 @@ const count = $derived(`${Math.floor(total / 10) * 10}+`);
 				/>
 			</span>
 		</h1>
-		<p class="hero-in mt-6 max-w-xl text-pretty text-lg text-muted-foreground sm:text-xl" style:--i="2">
+		<p class="hero-in mt-4 max-w-md text-pretty text-lead text-muted-foreground" style:--i="2">
 			Components, agent UI, charts, emails and OG images, installed as source.
 		</p>
-		<div class="hero-in mt-9 flex items-center gap-2.5" style:--i="3">
-			<Button href="/components" variant="dark" size="lg" class="h-11 rounded-full px-6 text-base">Browse components</Button>
-			<Button href="/docs/installation" variant="secondary" size="lg" class="h-11 rounded-full px-6 text-base">Get started</Button>
+		<div class="hero-in mt-8 flex items-center gap-2" style:--i="3">
+			<Button href="/components" variant="dark" size="lg" class="rounded-full">Browse components</Button>
+			<Button href="/docs/installation" variant="secondary" size="lg" class="rounded-full">Get started</Button>
 		</div>
 	</div>
 </section>

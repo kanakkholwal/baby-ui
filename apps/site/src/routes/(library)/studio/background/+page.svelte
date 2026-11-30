@@ -8,7 +8,7 @@ const studio = tv({
 		// Sized by the frame, not the window: a phone-wide frame gets phone-sized type.
 		overlay:
 			"pointer-events-none absolute inset-0 z-10 flex flex-col p-4 @sm:p-6 @lg:p-12",
-		pill: "rounded-full border border-current/25 px-2.5 py-0.5 font-medium text-[10px] @sm:text-xs",
+		pill: "rounded-full border border-current/25 px-2.5 py-0.5 font-medium text-2xs @sm:text-xs",
 		title: "text-balance font-semibold tracking-tight",
 		text: "mt-2 hidden max-w-md text-sm opacity-80 @sm:mt-3 @sm:block @lg:text-base",
 		actions: "mt-4 flex gap-2 @sm:mt-6",
@@ -281,11 +281,11 @@ const code = new LiveCode(() => ({
 					<IconSearch size={14} class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 -mt-1 text-muted-foreground" />
 					<Input size="sm" bind:value={query} placeholder="Filter" aria-label="Filter backgrounds" class="pl-8" />
 				</div>
-				<div class="scrollbar-hide relative min-h-0 flex-1 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background p-1">
+				<div class="scrollbar-hide relative min-h-0 flex-1 overflow-y-auto rounded-card bg-background p-1">
 					{#if activeRow >= 0}
 						<span
 							aria-hidden="true"
-							class="absolute inset-x-1 top-1 h-16 rounded-lg bg-foreground transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none"
+							class="absolute inset-x-1 top-1 h-16 rounded-control bg-foreground transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none"
 							style:transform="translateY({activeRow * ROW_PX}px)"
 						></span>
 					{/if}
@@ -297,7 +297,7 @@ const code = new LiveCode(() => ({
 									type="button"
 									onclick={() => pick(item.spec.slug)}
 									aria-current={active ? "true" : undefined}
-									class="group/scene flex h-16 w-full items-center gap-3 rounded-lg p-1.5 text-left transition-[color,scale] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] not-aria-[current=true]:hover:bg-foreground/[0.06] active:scale-[0.98] motion-reduce:transition-none"
+									class="group/scene flex h-16 w-full items-center gap-3 rounded-control p-1.5 text-left transition-[color,scale] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] not-aria-[current=true]:hover:bg-foreground/[0.06] active:scale-[0.98] motion-reduce:transition-none"
 								>
 									<SceneThumb slug={item.spec.slug} entry={item.entry} props={item.thumb} class="h-full w-16 shrink-0 rounded-md" />
 									<span class="min-w-0 flex-1">
@@ -306,7 +306,7 @@ const code = new LiveCode(() => ({
 												{item.spec.name}
 											</span>
 											{#if item.spec.tier === "pro"}
-												<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-[10px] text-background group-aria-[current=true]/scene:bg-background group-aria-[current=true]/scene:text-foreground">Pro</span>
+												<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-2xs text-background group-aria-[current=true]/scene:bg-background group-aria-[current=true]/scene:text-foreground">Pro</span>
 											{/if}
 										</span>
 										<span class="line-clamp-2 text-muted-foreground text-xs transition-colors group-aria-[current=true]/scene:text-background/70">
@@ -369,7 +369,7 @@ const code = new LiveCode(() => ({
 						</Button>
 					</div>
 				</div>
-				<div class="grid min-h-0 flex-1 place-items-center overflow-hidden rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-2 sm:p-8">
+				<div class="grid min-h-0 flex-1 place-items-center overflow-hidden rounded-card bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-2 sm:p-8">
 					<div class={s.frame()}>
 						{#key current.spec.slug}
 							<LiveComponent slug={current.spec.slug} entry={current.entry} props={live} />
@@ -437,12 +437,12 @@ const code = new LiveCode(() => ({
 						<TabsTrigger value="background">Background</TabsTrigger>
 						<TabsTrigger value="compose">Compose</TabsTrigger>
 					</TabsList>
-					<TabsContent value="background" class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background py-2">
+					<TabsContent value="background" class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-(--radius-card) bg-background py-2">
 						{#key `${current.spec.slug}:${seed}`}
 							<SpecDials spec={current.spec} bind:values />
 						{/key}
 					</TabsContent>
-					<TabsContent value="compose" class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background px-3 py-2">
+					<TabsContent value="compose" class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-(--radius-card) bg-background px-3 py-2">
 						<label class="flex min-h-8 items-center justify-between gap-3">
 							<span class="font-medium text-muted-foreground text-xs">Sample content</span>
 							<Switch size="sm" bind:checked={content} />

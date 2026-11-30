@@ -145,6 +145,7 @@ $effect(() => {
 		{sections}
 		current={page.url.pathname}
 		variant="sidebar"
+		size="sm"
 		connector="curve"
 		bind:open
 		onNavigate={() => onNavigate?.()}

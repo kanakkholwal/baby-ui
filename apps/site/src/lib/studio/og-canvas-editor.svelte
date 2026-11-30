@@ -116,7 +116,7 @@ const SECTION = "font-medium text-foreground text-xs";
 const TAB = "gap-1.5 [&_svg]:size-3.5";
 // List rows and tiles; the same treatment as the background studio's scene library.
 const ROW =
-	"flex w-full min-w-0 rounded-lg text-left transition-colors duration-[var(--duration-dropdown)] hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:bg-foreground/[0.08] motion-reduce:transition-none";
+	"flex w-full min-w-0 rounded-control text-left transition-colors duration-[var(--duration-dropdown)] hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:bg-foreground/[0.08] motion-reduce:transition-none";
 const PRESET_DOCS = OG_PRESETS.map((preset) => preset.doc());
 
 const initial = OG_PRESETS[0]?.doc() ?? blankDoc();
@@ -639,7 +639,7 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 
 <div class="grid min-h-0 flex-1 grid-cols-1 gap-3 xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-2 xl:gap-y-0">
 	<!-- Left: pick a starting layout, or add and order the elements on the card. -->
-	<nav aria-label="Layouts and layers" class="flex min-h-0 flex-col rounded-xl bg-card p-1 xl:col-start-1 xl:row-start-1 xl:rounded-b-none xl:border-b-0">
+	<nav aria-label="Layouts and layers" class="flex min-h-0 flex-col rounded-card bg-card p-1 xl:col-start-1 xl:row-start-1 xl:rounded-b-none xl:border-b-0">
 		<Tabs
 			bind:value={() => leftTab, (next) => {
 				leftTab = next;
@@ -657,12 +657,12 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 				</TabsTrigger>
 			</TabsList>
 
-			<TabsContent value="layouts" class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-[7px] bg-background p-2">
+			<TabsContent value="layouts" class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-md bg-background p-2">
 				<p class="px-1 pb-2 text-muted-foreground text-xs">
 					Pick a starting point. Everything in it stays editable, and Undo brings your card back.
 				</p>
 				{#if lastApplied}
-					<div class="mb-2 flex items-center justify-between gap-2 rounded-lg bg-muted px-2.5 py-1.5 text-xs">
+					<div class="mb-2 flex items-center justify-between gap-2 rounded-control bg-muted px-2.5 py-1.5 text-xs">
 						<span class="truncate">Started from {lastApplied.label}</span>
 						<Button size="xs" variant="ghost" onclick={() => undo("button")}>Undo</Button>
 					</div>
@@ -689,7 +689,7 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 				</ul>
 			</TabsContent>
 
-			<TabsContent value="layers" class="mt-1 flex min-h-0 flex-1 flex-col gap-2 rounded-[7px] bg-background p-2">
+			<TabsContent value="layers" class="mt-1 flex min-h-0 flex-1 flex-col gap-2 rounded-md bg-background p-2">
 				<div class="flex flex-col gap-1.5">
 					<h3 class="px-1 {SECTION}">Add to the card</h3>
 					<div class="grid grid-cols-3 gap-1.5">
@@ -731,7 +731,7 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 							</Button>
 						</li>
 					{:else}
-						<li class="rounded-lg border border-border border-dashed px-3 py-4 text-center text-muted-foreground text-xs">
+						<li class="rounded-control border border-border border-dashed px-3 py-4 text-center text-muted-foreground text-xs">
 							The card is empty. Add text, a shape or an image above, or pick a layout.
 						</li>
 					{/each}
@@ -752,7 +752,7 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 	</nav>
 
 	<!-- Stage: the card being edited, or its rendered PNG. -->
-	<section aria-label="Card" class="flex min-h-[24rem] min-w-0 flex-col rounded-xl bg-card p-1 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+	<section aria-label="Card" class="flex min-h-[24rem] min-w-0 flex-col rounded-card bg-card p-1 xl:col-start-2 xl:row-span-2 xl:row-start-1">
 		<div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 pb-2">
 			<div class="flex items-center gap-1">
 				<Button size="sm" variant="ghost" disabled={!canUndo} onclick={() => undo("button")}>
@@ -785,7 +785,7 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 		</div>
 		<div
 			role="presentation"
-			class="relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-[7px] bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-3 sm:p-6"
+			class="relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-control bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-3 sm:p-6"
 			ondragover={(event) => event.preventDefault()}
 			ondrop={(event) => {
 				event.preventDefault();
@@ -794,7 +794,7 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 		>
 			<div bind:clientWidth={stageWidth} bind:clientHeight={stageHeight} class="absolute inset-3 sm:inset-6"></div>
 			<div
-				class="relative shrink-0 overflow-hidden rounded-lg shadow-sm ring-1 ring-border"
+				class="relative shrink-0 overflow-hidden rounded-control shadow-sm ring-1 ring-border"
 				style:width="{OG_WIDTH * scale}px"
 				style:height="{OG_HEIGHT * scale}px"
 			>
@@ -901,8 +901,8 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 	</section>
 
 	<!-- Right: the selected element's settings, or the card's own when nothing is selected. -->
-	<aside aria-label="Settings" class="flex min-h-0 flex-col rounded-xl bg-card p-1 xl:col-start-1 xl:row-start-2 xl:rounded-t-none">
-		<div class="flex shrink-0 items-center justify-between gap-2 px-2.5 pt-2 pb-1.5">
+	<aside aria-label="Settings" class="flex min-h-0 flex-col rounded-card bg-card p-1 xl:col-start-1 xl:row-start-2 xl:rounded-t-none">
+		<div class="flex shrink-0 items-center justify-between gap-2 px-2.5 pt-2 pb-2">
 			<div class="min-w-0">
 				<p class="truncate font-medium text-foreground text-sm">
 					{selected ? `${KIND_LABEL[selected.kind]}: ${layerName(selected)}` : "Card"}
@@ -915,7 +915,7 @@ const orNumber = (next: number | null, fallback: number) => next ?? fallback;
 				<Button size="sm" variant="ghost" onclick={() => (selectedId = null)}>Done</Button>
 			{/if}
 		</div>
-		<div class="scrollbar-hide flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto rounded-[7px] bg-background p-3">
+		<div class="scrollbar-hide flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto rounded-control bg-background p-3">
 			{#if selected}
 				{@const layer = selected}
 				{#if layer.kind === "text"}

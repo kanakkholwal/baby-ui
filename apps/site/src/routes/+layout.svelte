@@ -71,8 +71,8 @@ afterNavigate(({ from, to, type, shallow }) => {
 		Skip to content
 	</a>
 	{#if !headerless}<SiteHeader />{/if}
-	<!-- Matches SiteHeader's single 56px row; sticky rails and anchors offset by the same value. -->
-	<div id="main-content" tabindex="-1" class={["outline-none [--header-h:3.5rem]", !headerless && !overlayHeader && "pt-(--header-h)"]}>
+	<!-- Matches SiteHeader's single 48px row; sticky rails and anchors offset by the same value. -->
+	<div id="main-content" tabindex="-1" class={["outline-none [--header-h:3rem]", !headerless && !overlayHeader && "pt-(--header-h)"]}>
 		{@render children()}
 	</div>
 {/if}

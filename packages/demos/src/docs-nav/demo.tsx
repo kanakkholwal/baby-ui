@@ -16,6 +16,7 @@ export function DocsNavDemo({ props }: { props: Props }) {
 				sections={DOCS_SECTIONS}
 				current={current}
 				variant={p.variant ?? "default"}
+				size={p.size ?? "default"}
 				connector={p.connector ?? "tick"}
 				rungs={p.rungs ?? false}
 				onNavigate={(href, event) => {

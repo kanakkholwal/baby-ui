@@ -79,7 +79,7 @@ $effect(() => {
 			{#each data.groups as group (group.id)}
 				<TabsContent value={group.id} class="mt-10">
 					<div class="mb-3 flex items-baseline gap-2">
-						<h2 class="font-medium text-base text-foreground tracking-tight">{group.label}</h2>
+						<h2 class="font-medium text-foreground text-lead">{group.label}</h2>
 						<span class="text-muted-foreground text-xs tabular-nums">{group.items.length}</span>
 					</div>
 					<CardGallery items={group.items} mode="grid" />
@@ -90,7 +90,7 @@ $effect(() => {
 		<div class="mt-10"><CardGallery items={data.items} mode="grid" /></div>
 	{/if}
 
-	<section aria-labelledby="category-about" class="mt-12 max-w-2xl text-muted-foreground text-sm leading-relaxed">
+	<section aria-labelledby="category-about" class="mt-12 max-w-2xl text-body text-muted-foreground">
 		<h2 id="category-about" class="font-medium text-base text-foreground">About {heading}</h2>
 		<p class="mt-2">
 			{count} {heading} for React and Svelte, each with a TypeScript and a JavaScript

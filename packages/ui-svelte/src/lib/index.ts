@@ -602,7 +602,7 @@ export { DocsNavList } from "@baby-ui/components/svelte/docs-nav";
 export { type DocsNavMatch, matchesCurrent } from "@baby-ui/components/svelte/docs-nav";
 export { revealCurrent } from "@baby-ui/components/svelte/docs-nav";
 export { type DocsNavIcon, type DocsNavItem, type DocsNavSection } from "@baby-ui/components/svelte/docs-nav";
-export { docsNav, type DocsNavConnector, type DocsNavVariant, type DocsNavRowState, markerWidth, rowState } from "@baby-ui/components/svelte/docs-nav";
+export { docsNav, type DocsNavConnector, type DocsNavVariant, type DocsNavSize, type DocsNavRowState, markerWidth, rowState } from "@baby-ui/components/svelte/docs-nav";
 export { DotMatrixGlow } from "@baby-ui/components/svelte/dot-matrix-glow";
 export { type DotOptions, mountDots } from "@baby-ui/components/svelte/dot-matrix-glow";
 export { dotMatrixGlow, type DotMatrixGlowShape, type DotMatrixGlowSize, type DotMatrixGlowTone, type DotMatrixGlowPosition, DOT_MATRIX_SIZE } from "@baby-ui/components/svelte/dot-matrix-glow";
@@ -1839,7 +1839,7 @@ export { type TableStyle, setTableStyle, getTableStyle } from "@baby-ui/componen
 export { table, type TableVariant, type TableDensity } from "@baby-ui/components/svelte/table";
 export { TableOfContents } from "@baby-ui/components/svelte/table-of-contents";
 export { type TocDepth, type TocItem, type TocRange, type TocRow, type TocTrack, railX, itemPad, buildTrack, itemRail, activeRange, movedUp, rangeFromIds, idsInRange, thumbStyle } from "@baby-ui/components/svelte/table-of-contents";
-export { tableOfContents, type TableOfContentsVariant } from "@baby-ui/components/svelte/table-of-contents";
+export { tableOfContents, type TableOfContentsVariant, type TableOfContentsSize } from "@baby-ui/components/svelte/table-of-contents";
 export { Tabs } from "@baby-ui/components/svelte/tabs";
 export { TabsContent } from "@baby-ui/components/svelte/tabs";
 export { TabsList } from "@baby-ui/components/svelte/tabs";

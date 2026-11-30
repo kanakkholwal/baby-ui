@@ -54,7 +54,7 @@ const name = $derived(filename ? filename.split("/").pop() : null);
 const label = (l: string) => LANG_LABEL[l] ?? l.toUpperCase();
 
 const BODY =
-	"scroll-area overflow-auto py-4 font-mono text-[13px] leading-[1.7] [&_.line]:px-5 [&_.shiki]:bg-transparent [&_pre]:!bg-transparent [&_pre]:!p-0";
+	"scroll-area overflow-auto py-4 font-mono text-md leading-relaxed [&_.line]:px-5 [&_.shiki]:bg-transparent [&_pre]:!bg-transparent [&_pre]:!p-0";
 </script>
 
 <CodeFrame {tabs} bind:active copyText={current.code} analytics={copyEvent}>

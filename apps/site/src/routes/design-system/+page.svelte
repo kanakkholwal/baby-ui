@@ -32,7 +32,7 @@ const SECTIONS = [
 <main class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
 	<header class="max-w-2xl">
 		<p class="font-medium text-muted-foreground text-xs uppercase tracking-wider">Design system</p>
-		<h1 class="mt-2 font-semibold text-3xl text-foreground tracking-tight">One scale, measured</h1>
+		<h1 class="mt-2 text-foreground text-title">One scale, measured</h1>
 		<p class="mt-3 text-muted-foreground">
 			The rules every component follows, rendered with the real components. Numbers on this page are
 			read from the browser, so they always match what ships.
@@ -46,7 +46,7 @@ const SECTIONS = [
 					<li>
 						<a
 							href="#{s.id}"
-							class="block whitespace-nowrap rounded-lg px-2.5 py-1.5 text-muted-foreground text-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+							class="block whitespace-nowrap rounded-control px-2.5 py-1.5 text-muted-foreground text-sm transition-colors hover:bg-accent hover:text-accent-foreground"
 						>
 							{s.label}
 						</a>
@@ -57,7 +57,7 @@ const SECTIONS = [
 
 		<div class="flex min-w-0 flex-col gap-16">
 			<section id="scale" class="scroll-mt-24">
-				<h2 class="font-semibold text-foreground text-xl tracking-tight">Control scale</h2>
+				<h2 class="text-foreground text-section">Control scale</h2>
 				<p class="mt-1 mb-6 max-w-2xl text-muted-foreground text-sm">
 					Five sizes with shadcn's names. Two controls of one size always line up: same height, and a
 					radius held near a quarter of it, so small controls never turn into pills.
@@ -66,7 +66,7 @@ const SECTIONS = [
 			</section>
 
 			<section id="colour" class="scroll-mt-24">
-				<h2 class="font-semibold text-foreground text-xl tracking-tight">Colour</h2>
+				<h2 class="text-foreground text-section">Colour</h2>
 				<p class="mt-1 mb-6 max-w-2xl text-muted-foreground text-sm">
 					Neutral surfaces in distinct steps, one brand accent and four status tones. Text pairs clear
 					4.5:1, focus rings 3:1.
@@ -75,7 +75,7 @@ const SECTIONS = [
 			</section>
 
 			<section id="states" class="scroll-mt-24">
-				<h2 class="font-semibold text-foreground text-xl tracking-tight">States</h2>
+				<h2 class="text-foreground text-section">States</h2>
 				<p class="mt-1 mb-6 max-w-2xl text-muted-foreground text-sm">
 					Every field shares one frame, so a state looks the same on an input, a select and a textarea.
 				</p>
@@ -85,7 +85,7 @@ const SECTIONS = [
 			<Foundations />
 
 			<section id="tokens" class="scroll-mt-24">
-				<h2 class="font-semibold text-foreground text-xl tracking-tight">Every token</h2>
+				<h2 class="text-foreground text-section">Every token</h2>
 				<p class="mt-1 mb-6 max-w-2xl text-muted-foreground text-sm">
 					Each variable the theme declares, read from the token files at build time and grouped by job,
 					beside real components that use it. Values follow the current theme.

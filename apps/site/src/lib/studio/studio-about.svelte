@@ -7,7 +7,7 @@ let { studio }: { studio: Studio } = $props();
 <!-- Server-rendered copy under the tool, so search engines see what the studio does. -->
 <section
 	aria-labelledby="studio-about"
-	class="mx-auto grid w-full max-w-5xl gap-8 px-4 py-12 text-muted-foreground text-sm leading-relaxed sm:grid-cols-2"
+	class="mx-auto grid w-full max-w-5xl gap-8 px-4 py-12 text-body text-muted-foreground sm:grid-cols-2"
 >
 	<div>
 		<h2 id="studio-about" class="font-medium text-base text-foreground">{studio.seo.title}</h2>

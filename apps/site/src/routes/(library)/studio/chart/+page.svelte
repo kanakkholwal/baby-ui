@@ -4,7 +4,7 @@ import { tv, type VariantProps } from "tailwind-variants";
 const stage = tv({
 	slots: {
 		frame:
-			"w-full rounded-xl bg-background p-3 shadow-sm transition-[max-width] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none sm:p-6",
+			"w-full rounded-(--radius-card) bg-background p-3 shadow-sm transition-[max-width] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none sm:p-6",
 	},
 	variants: {
 		frame: {
@@ -335,12 +335,12 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 			type="button"
 			onclick={() => pick(item.spec.slug)}
 			aria-current={item.spec.slug === slug ? "true" : undefined}
-			class="group/kind flex h-12 w-full flex-col justify-center rounded-lg px-3 text-left transition-[color,scale] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] not-aria-[current=true]:hover:bg-foreground/[0.06] active:scale-[0.98] motion-reduce:transition-none"
+			class="group/kind flex h-12 w-full flex-col justify-center rounded-control px-3 text-left transition-[color,scale] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] not-aria-[current=true]:hover:bg-foreground/[0.06] active:scale-[0.98] motion-reduce:transition-none"
 		>
 			<span class="flex items-center gap-1.5">
 				<span class="truncate font-medium text-foreground text-sm transition-colors group-aria-[current=true]/kind:text-background">{item.spec.name}</span>
 				{#if item.spec.tier === "pro"}
-					<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-[10px] text-background group-aria-[current=true]/kind:bg-background group-aria-[current=true]/kind:text-foreground">Pro</span>
+					<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-2xs text-background group-aria-[current=true]/kind:bg-background group-aria-[current=true]/kind:text-foreground">Pro</span>
 				{/if}
 			</span>
 			<span class="truncate text-muted-foreground text-xs transition-colors group-aria-[current=true]/kind:text-background/70">{item.spec.description}</span>
@@ -352,7 +352,7 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 	{#if index >= 0}
 		<span
 			aria-hidden="true"
-			class="absolute inset-x-1 top-1 h-12 rounded-lg bg-foreground transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none"
+			class="absolute inset-x-1 top-1 h-12 rounded-control bg-foreground transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none"
 			style:transform="translateY({index * ROW_PX}px)"
 		></span>
 	{/if}
@@ -368,9 +368,9 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 					<IconSearch size={14} class="pointer-events-none absolute top-1/2 left-3.5 -mt-1 -translate-y-1/2 text-muted-foreground" />
 					<Input size="sm" bind:value={query} placeholder="Filter charts" aria-label="Filter charts" class="pl-8" />
 				</div>
-				<div class="min-h-0 flex-1 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background p-1">
+				<div class="min-h-0 flex-1 overflow-y-auto rounded-card bg-background p-1">
 					{#if shownKinds.length}
-						<p class="px-2.5 pt-1.5 pb-1 font-medium text-muted-foreground text-xs">Your data</p>
+						<p class="px-2.5 pt-2 pb-1 font-medium text-muted-foreground text-xs">Your data</p>
 						<div class="relative">
 							{@render pill(activeKind)}
 							<ul class="relative flex flex-col gap-1 p-1">
@@ -427,7 +427,7 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 						</Button>
 					</div>
 				</div>
-				<div class="grid min-h-0 flex-1 place-items-center overflow-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-2 sm:p-8">
+				<div class="grid min-h-0 flex-1 place-items-center overflow-auto rounded-card bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-2 sm:p-8">
 					<div class={s.frame()}>
 						{#if kind}
 							{@const square = shape !== "series"}
@@ -506,7 +506,7 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 								{:then mod}
 									{#if mod}
 										{@const Demo = mod.default}
-										<div class="flex justify-center"><Demo props={values} /></div>
+										<div class="flex justify-center text-base"><Demo props={values} /></div>
 									{/if}
 								{/await}
 							{/key}
@@ -547,12 +547,12 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 						<TabsTrigger value="style">Style</TabsTrigger>
 						<TabsTrigger value="data" disabled={!kind}>Data</TabsTrigger>
 					</TabsList>
-					<TabsContent value="style" class="mt-1 min-h-0 flex-1 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background py-2">
+					<TabsContent value="style" class="mt-1 min-h-0 flex-1 overflow-y-auto rounded-(--radius-card) bg-background py-2">
 						{#key `${slug}:${seed}`}
 							<SpecDials {spec} bind:values />
 						{/key}
 					</TabsContent>
-					<TabsContent value="data" class="mt-1 min-h-0 flex-1 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background p-2">
+					<TabsContent value="data" class="mt-1 min-h-0 flex-1 overflow-y-auto rounded-(--radius-card) bg-background p-2">
 						{#if kind}
 							<div class="overflow-x-auto">
 								<table class="w-full border-separate border-spacing-1 text-xs">
@@ -688,7 +688,7 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 						: "The documented usage; pass your own data and the props you tuned."}
 				</p>
 				{#if !kind && Object.keys(changed).length}
-					<div class="rounded-lg bg-card p-3">
+					<div class="rounded-control bg-card p-3">
 						<p class="font-medium text-muted-foreground text-xs">Props you changed</p>
 						<code class="mt-1.5 block font-mono text-foreground text-xs leading-relaxed [overflow-wrap:anywhere]">
 							{Object.entries(changed)

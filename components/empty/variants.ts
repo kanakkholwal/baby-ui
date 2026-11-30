@@ -16,7 +16,7 @@ export const empty = tv({
 		],
 		description: [
 			"transition-[translate,opacity,filter] delay-100 duration-(--duration-base) ease-(--ease-ui-out) starting:translate-y-[0.3em] starting:opacity-0 starting:blur-[2px] motion-reduce:transition-none",
-			"text-[0.9375rem]/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+			"text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
 			"group-data-[size=sm]/empty:text-sm/relaxed",
 		],
 		content: [

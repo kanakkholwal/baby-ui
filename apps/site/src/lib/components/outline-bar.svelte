@@ -62,7 +62,7 @@ function closeOnLink(event: MouseEvent) {
 >
 	<Popover bind:open>
 		<PopoverTrigger
-			class="flex h-10 w-full items-center gap-3 rounded-lg text-left text-base text-muted-foreground outline-none transition-colors duration-(--duration-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+			class="flex h-10 w-full items-center gap-3 rounded-md text-left text-md text-muted-foreground outline-none transition-colors duration-(--duration-fast) hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
 		>
 			<svg viewBox="0 0 20 20" aria-hidden="true" class="size-5 shrink-0 -rotate-90">
 				<circle cx="10" cy="10" r={RADIUS} fill="none" stroke="currentColor" stroke-width="2" class="text-foreground/15" />
@@ -97,7 +97,7 @@ function closeOnLink(event: MouseEvent) {
 		>
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -- delegation only; the links handle keys -->
 			<div onclick={closeOnLink}>
-				<TableOfContents {items} variant="straight" indicator={false} label="On this page" />
+				<TableOfContents {items} variant="straight" size="sm" indicator={false} scrollOffset={48} label="On this page" />
 			</div>
 		</PopoverContent>
 	</Popover>

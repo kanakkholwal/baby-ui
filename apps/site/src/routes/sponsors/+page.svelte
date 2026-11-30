@@ -32,7 +32,7 @@ const SLOT_HEIGHT: Record<string, string> = { gold: "h-28", bronze: "h-16" };
 	<!-- Opens like the home hero: quiet, centred, one action. -->
 	<section class="mx-auto flex max-w-3xl flex-col items-center px-4 pt-24 pb-16 text-center md:pt-32">
 		<span class="rounded-full border border-border px-2.5 py-0.5 text-muted-foreground text-xs">Sponsors</span>
-		<h1 class="m-0 mt-5 text-balance font-display font-medium text-4xl text-foreground tracking-[-0.03em] md:text-6xl">
+		<h1 class="m-0 mt-5 text-balance font-display text-display text-foreground md:text-hero">
 			Back the work
 			<span class="block text-muted-foreground">from $3 a month.</span>
 		</h1>
@@ -40,7 +40,7 @@ const SLOT_HEIGHT: Record<string, string> = { gold: "h-28", bronze: "h-16" };
 			Baby UI is built and kept up by one person. If it saved you an afternoon, a small monthly
 			backing keeps new components coming.
 		</p>
-		<div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+		<div class="mt-8 flex flex-wrap items-center justify-center gap-2">
 			<Button href={SPONSORS_URL} target="_blank" rel="noreferrer noopener" size="lg" variant="dark" class="rounded-full px-5">
 				Sponsor on GitHub
 				<IconArrowUpRight aria-hidden="true" />
@@ -57,7 +57,7 @@ const SLOT_HEIGHT: Record<string, string> = { gold: "h-28", bronze: "h-16" };
 				<li class="rounded-2xl bg-card p-1">
 					<div
 						class={[
-							"flex h-full flex-col gap-5 rounded-[calc(var(--radius-2xl)-0.25rem)] border p-5",
+							"flex h-full flex-col gap-5 rounded-card border p-5",
 							featured ? "border-primary/40 bg-popover" : "border-border bg-popover",
 						]}
 					>
@@ -66,10 +66,10 @@ const SLOT_HEIGHT: Record<string, string> = { gold: "h-28", bronze: "h-16" };
 							{#if featured}<Badge size="sm">Good place to start</Badge>{/if}
 						</div>
 						<p class="m-0 flex items-baseline gap-1">
-							<span class="font-display font-medium text-4xl text-foreground tabular-nums tracking-tight">${tier.price}</span>
+							<span class="font-display text-display text-foreground tabular-nums">${tier.price}</span>
 							<span class="text-muted-foreground text-sm">/ month</span>
 						</p>
-						<ul class="m-0 flex flex-1 list-none flex-col gap-2.5 p-0 text-sm">
+						<ul class="m-0 flex flex-1 list-none flex-col gap-2 p-0 text-sm">
 							{#each tier.benefits as benefit (benefit)}
 								<li class="flex gap-2 text-foreground/80">
 									<IconCheck size={16} aria-hidden="true" class="mt-0.5 shrink-0 text-muted-foreground" />
@@ -99,7 +99,7 @@ const SLOT_HEIGHT: Record<string, string> = { gold: "h-28", bronze: "h-16" };
 
 	<section aria-labelledby="wall-heading" class="mx-auto max-w-6xl px-4 pb-24 md:px-8">
 		<div class="mb-10 flex flex-col items-center gap-3 text-center">
-			<h2 id="wall-heading" class="m-0 font-display font-medium text-3xl text-foreground tracking-[-0.03em] md:text-4xl">
+			<h2 id="wall-heading" class="m-0 font-display text-foreground text-section">
 				Our sponsors
 			</h2>
 			<p class="m-0 max-w-md text-pretty text-muted-foreground">
@@ -117,7 +117,7 @@ const SLOT_HEIGHT: Record<string, string> = { gold: "h-28", bronze: "h-16" };
 									href={sponsor.href}
 									target="_blank"
 									rel="noreferrer noopener sponsored"
-									class="grid {SLOT_HEIGHT[wall.tier.id]} place-items-center rounded-xl border border-border bg-card px-4 outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring"
+									class="grid {SLOT_HEIGHT[wall.tier.id]} place-items-center rounded-card border border-border bg-card px-4 outline-none transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring"
 								>
 									{#if sponsor.logo}
 										<img src={sponsor.logo} alt={sponsor.name} class="max-h-[50%] max-w-[70%] object-contain" />
@@ -133,7 +133,7 @@ const SLOT_HEIGHT: Record<string, string> = { gold: "h-28", bronze: "h-16" };
 									href={SPONSORS_URL}
 									target="_blank"
 									rel="noreferrer noopener"
-									class="grid {SLOT_HEIGHT[wall.tier.id]} place-items-center rounded-xl border border-border border-dashed text-muted-foreground text-xs outline-none transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+									class="grid {SLOT_HEIGHT[wall.tier.id]} place-items-center rounded-card border border-border border-dashed text-muted-foreground text-xs outline-none transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 								>
 									<span>Your logo · ${wall.tier.price}/mo</span>
 								</a>

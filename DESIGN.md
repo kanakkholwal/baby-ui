@@ -59,8 +59,10 @@ component's `variants.ts`.
 
 - Satoshi remains the heading face. Product headings prefer medium weight; the Baby UI brand
   mark keeps its established semibold treatment.
-- UI text uses four sizes: `text-xs` 12/16 (meta, badges, kbd), `text-sm` 14/20 (controls,
-  rows, body in components), `text-base` 16/24 (reading text), `text-lg` 18/28 (panel titles).
+- UI text uses six sizes: `text-2xs` 11/16 (counts, tiny badges), `text-xs` 12/16 (meta,
+  badges, kbd), `text-md` 13/20 (dense rows: `sm` sidebars and menus), `text-sm` 14/20
+  (controls, rows, body in components), `text-base` 16/24 (reading text), `text-lg` 18/28
+  (panel titles). `md` sits below `sm` because tailwind-merge only knows those names as sizes.
 - Display uses three: `text-2xl`, `text-4xl`, `text-6xl`, tracking baked into each size.
 - No `text-[Npx]` and no arbitrary `tracking-[...]` in components. Uppercase eyebrows take a
   native step (`tracking-wide` to `tracking-widest`); display headlines may take `tracking-tight`.

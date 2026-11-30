@@ -20,13 +20,14 @@ import { matchesCurrent } from "../match";
 import { revealCurrent } from "../scroll";
 import {
 	type DocsNavConnector,
+	type DocsNavSize,
 	type DocsNavVariant,
 	docsNav,
 	markerWidth,
 	rowState,
 } from "../variants";
 
-export type { DocsNavConnector, DocsNavVariant };
+export type { DocsNavConnector, DocsNavSize, DocsNavVariant };
 
 export type DocsNavIcon = ComponentType<{
 	size?: number;
@@ -68,6 +69,8 @@ export interface DocsNavProps {
 	defaultOpen?: string[];
 	onOpenChange?: (open: string[]) => void;
 	variant?: DocsNavVariant;
+	/** `sm` sets 28px rows and 13px text for dense sidebars. */
+	size?: DocsNavSize;
 	connector?: DocsNavConnector;
 	/** Adds a continuous hairline ladder beside the links; works with either connector. */
 	rungs?: boolean;
@@ -86,6 +89,7 @@ export function DocsNav({
 	defaultOpen,
 	onOpenChange,
 	variant = "default",
+	size = "default",
 	connector = "tick",
 	rungs = false,
 	onNavigate,
@@ -99,7 +103,7 @@ export function DocsNav({
 	);
 	const open = openProp ?? internalOpen;
 	const root = useRef<HTMLElement>(null);
-	const styles = docsNav({ connector, variant });
+	const styles = docsNav({ connector, variant, size });
 
 	const setSection = (id: string, next: boolean) => {
 		const list = next
@@ -127,7 +131,7 @@ export function DocsNav({
 				const sectionCurrent = href
 					? matchesCurrent({ href, match: section.match }, current)
 					: items.some((item) => matchesCurrent(item, current));
-				const sectionStyles = docsNav({ connector, variant, sectionCurrent });
+				const sectionStyles = docsNav({ connector, variant, size, sectionCurrent });
 				const Icon = section.icon;
 				if (href) {
 					return (
@@ -170,6 +174,7 @@ export function DocsNav({
 								items={items}
 								current={current}
 								variant={variant}
+								size={size}
 								connector={connector}
 								rungs={rungs}
 								onNavigate={onNavigate}
@@ -186,6 +191,7 @@ function DocsNavList({
 	items,
 	current,
 	variant,
+	size,
 	connector,
 	rungs,
 	onNavigate,
@@ -193,6 +199,7 @@ function DocsNavList({
 	items: DocsNavItem[];
 	current?: string;
 	variant: DocsNavVariant;
+	size: DocsNavSize;
 	connector: DocsNavConnector;
 	rungs: boolean;
 	onNavigate?: DocsNavProps["onNavigate"];
@@ -212,20 +219,25 @@ function DocsNavList({
 	return (
 		<div
 			ref={list}
-			className={docsNav({ connector, variant }).list()}
+			className={docsNav({ connector, variant, size }).list()}
 			onPointerLeave={() => setHovered(null)}
 		>
 			{pill ? (
 				<div
 					aria-hidden="true"
-					className={docsNav({ connector, variant, hovering: hovered !== null }).pill()}
+					className={docsNav({
+						connector,
+						variant,
+						size,
+						hovering: hovered !== null,
+					}).pill()}
 					style={{ transform: `translateY(${pill.top}px)`, height: pill.height }}
 				/>
 			) : null}
 			{items.map((item, index) => {
 				const active = matchesCurrent(item, current);
 				const state = rowState(active, hovered === index, hovered !== null);
-				const styles = docsNav({ connector, variant, rungs, state });
+				const styles = docsNav({ connector, variant, size, rungs, state });
 				return (
 					<div key={item.href} className={styles.row()}>
 						<span

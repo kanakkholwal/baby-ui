@@ -17,9 +17,9 @@ let { data, children }: LayoutProps = $props();
 			{#snippet failed(error, reset)}
 				<div
 					role="alert"
-					class="mx-auto my-16 flex max-w-md flex-col items-center gap-3 rounded-[1.75rem] bg-card p-8 text-center"
+					class="mx-auto my-16 flex max-w-md flex-col items-center gap-3 rounded-panel bg-card p-8 text-center"
 				>
-					<h1 class="m-0 font-semibold text-foreground text-xl tracking-[-0.015em]">This page crashed</h1>
+					<h1 class="m-0 text-foreground text-section">This page crashed</h1>
 					<p class="m-0 text-pretty text-muted-foreground text-sm">
 						{error instanceof Error && error.message ? error.message : "Something failed while rendering."}
 					</p>

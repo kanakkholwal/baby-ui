@@ -15,6 +15,7 @@ let current = $state("#installation");
 		sections={DOCS_SECTIONS}
 		{current}
 		variant={p.variant ?? "default"}
+		size={p.size ?? "default"}
 		connector={p.connector ?? "tick"}
 		rungs={props.rungs === true}
 		onNavigate={(href, event) => {

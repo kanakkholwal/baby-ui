@@ -24,15 +24,15 @@ const CELLS: Cell[] = [
 ];
 </script>
 
-<section aria-labelledby="home-showcase-heading" class="mx-auto max-w-7xl px-4 pb-24 md:px-8">
+<section aria-labelledby="home-showcase-heading" class="mx-auto max-w-7xl px-4 pb-20 md:px-8">
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
-			<h2 id="home-showcase-heading" class="m-0 font-display font-medium text-3xl text-foreground tracking-[-0.03em] md:text-4xl">Live components</h2>
-			<p class="mt-2 text-muted-foreground">Real components, not screenshots. Drag, press and type.</p>
+			<h2 id="home-showcase-heading" class="m-0 font-display text-foreground text-section">Live components</h2>
+			<p class="mt-2 text-body text-muted-foreground">Real components, not screenshots. Drag, press and type.</p>
 		</div>
 		<a
 			href="/components"
-			class="group inline-flex items-center gap-1.5 rounded-md font-medium text-muted-foreground text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+			class="group inline-flex items-center gap-1.5 rounded-md font-medium text-muted-foreground text-md outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 		>
 			Browse all
 			<IconArrowRight
@@ -43,8 +43,8 @@ const CELLS: Cell[] = [
 		</a>
 	</div>
 
-	<div class="mt-8 rounded-2xl bg-card p-1">
-	<ShowcaseGrid class="overflow-hidden rounded-[calc(var(--radius-2xl)-0.25rem)]">
+	<div class="mt-6 rounded-2xl bg-card p-1">
+	<ShowcaseGrid class="overflow-hidden rounded-(--radius-card)">
 		{#each CELLS as cell (cell.slug)}
 			<ShowcasePanel
 				slug={cell.slug}

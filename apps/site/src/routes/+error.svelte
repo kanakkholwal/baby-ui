@@ -45,7 +45,7 @@ const message = $derived(
 </svelte:head>
 
 <!-- Quiet and centred like the home hero, with the figure explaining what went missing. -->
-<main class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
+<main class="mx-auto flex min-h-[calc(100dvh-var(--header-h))] max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
 	<!-- The figure's box is reserved, so the copy never shifts when it loads. -->
 	<div class="pointer-events-none -mb-4 aspect-[620/440] w-full max-w-72">
 		{#await import("#lib/components/missing-figure.svelte") then { default: MissingFigure }}
@@ -56,7 +56,7 @@ const message = $derived(
 	<span class="rounded-full border border-border px-2.5 py-0.5 font-mono text-muted-foreground text-xs tabular-nums">
 		Error {status}
 	</span>
-	<h1 class="m-0 mt-4 text-balance font-display font-medium text-3xl text-foreground tracking-[-0.03em] md:text-4xl">
+	<h1 class="m-0 mt-4 text-balance font-display text-foreground text-title md:text-display">
 		{title}
 		<span class="block text-muted-foreground">{subtitle}</span>
 	</h1>
@@ -65,7 +65,7 @@ const message = $derived(
 		<p class="mt-2 max-w-full truncate font-mono text-muted-foreground text-xs">{path}</p>
 	{/if}
 
-	<div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+	<div class="mt-6 flex flex-wrap items-center justify-center gap-2">
 		{#if !notFound}
 			<Button size="lg" variant="dark" class="rounded-full px-5" onclick={() => location.reload()}>
 				<IconRefresh />

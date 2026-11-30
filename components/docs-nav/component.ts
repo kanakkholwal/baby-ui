@@ -25,6 +25,13 @@ export const docsNav = defineComponent({
 			control: { kind: "select", options: ["default", "sidebar"] },
 		},
 		{
+			name: "size",
+			type: '"default" | "sm"',
+			description: "`sm` sets 28px rows and 13px text for dense sidebars.",
+			default: "default",
+			control: { kind: "select", options: ["default", "sm"] },
+		},
+		{
 			name: "current",
 			type: "string",
 			description:

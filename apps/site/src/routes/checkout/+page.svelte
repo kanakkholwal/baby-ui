@@ -57,7 +57,7 @@ async function checkout() {
 	/>
 {:else}
 	<main class="mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-24 text-center">
-		<h1 class="font-display font-semibold text-2xl tracking-tight">Pick a plan first</h1>
+		<h1 class="font-display text-title">Pick a plan first</h1>
 		<p class="text-muted-foreground text-sm">This checkout link has no plan we can price.</p>
 		<a href="/pricing" class="text-sm underline underline-offset-2">See plans</a>
 	</main>

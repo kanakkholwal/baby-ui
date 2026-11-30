@@ -9,7 +9,7 @@ export const notificationCenter = tv({
 		trigger: "relative",
 		bell: "transition-[rotate] duration-(--duration-spring-snappy) ease-(--ease-spring-snappy) group-data-[popup-open]/nc:-rotate-12 group-data-[state=open]/nc:-rotate-12 motion-reduce:transition-none",
 		badge: [
-			"absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-foreground px-1 font-medium text-[11px] text-background tabular-nums",
+			"absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-background bg-foreground px-1 font-medium text-2xs text-background tabular-nums",
 			"transition-[scale,opacity] duration-(--duration-spring-snappy) ease-(--ease-spring-snappy) data-[on=false]:scale-60 data-[on=false]:opacity-0 motion-reduce:transition-none",
 		],
 		panel:

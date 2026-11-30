@@ -14,7 +14,7 @@ export const ridgelineChart = tv({
 		baseline: "stroke-border",
 		label:
 			"absolute left-0 -translate-y-full truncate pr-2 text-muted-foreground text-xs leading-4",
-		tick: "fill-muted-foreground text-[11px] tabular-nums",
+		tick: "fill-muted-foreground text-2xs tabular-nums",
 		grid: "stroke-border [stroke-dasharray:2_4]",
 	},
 	variants: {

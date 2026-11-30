@@ -25,12 +25,12 @@ let {
 	{#if outline.length}
 		<div>
 			{#if heading}
-				<p class="mb-3 inline-flex items-center gap-1.5 text-muted-foreground text-sm">
-					<IconAlignLeft size={16} />
+				<p class="mb-2 inline-flex items-center gap-1.5 text-muted-foreground text-md">
+					<IconAlignLeft size={14} />
 					On this page
 				</p>
 			{/if}
-			<TableOfContents items={outline} />
+			<TableOfContents items={outline} size="sm" scrollOffset={48} />
 		</div>
 	{/if}
 	{#if promo}

@@ -217,7 +217,7 @@ const code = new LiveCode(() => ({
 
 <main class="flex flex-col gap-3 p-3 xl:h-[calc(100dvh-var(--header-h))]">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<h1 class="font-medium text-foreground text-sm">OG image studio</h1>
+		<h1 class="font-medium text-body text-foreground">OG image studio</h1>
 		<SegmentControl size="sm" label="Studio mode" options={MODES} current={mode} onPick={switchMode} />
 	</div>
 
@@ -230,7 +230,7 @@ const code = new LiveCode(() => ({
 					<IconSearch size={14} class="pointer-events-none absolute top-1/2 left-3.5 -mt-0.5 -translate-y-1/2 text-muted-foreground" />
 					<Input size="sm" bind:value={query} placeholder="Filter" aria-label="Filter templates" class="pl-8" />
 				</div>
-				<ul class="scrollbar-hide flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background p-1">
+				<ul class="scrollbar-hide flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto rounded-card bg-background p-1">
 					{#each shown as template (template.spec.slug)}
 						{@const active = template.spec.slug === current.spec.slug}
 						<li>
@@ -243,7 +243,7 @@ const code = new LiveCode(() => ({
 							>
 								<span class="truncate">{template.spec.name.replace(/^OG /, "")}</span>
 								{#if template.spec.tier === "pro"}
-									<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-[10px] text-background">Pro</span>
+									<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-2xs text-background">Pro</span>
 								{/if}
 							</Button>
 						</li>
@@ -288,10 +288,10 @@ const code = new LiveCode(() => ({
 						</Button>
 					</div>
 				</div>
-				<div class="relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-3 sm:p-6">
+				<div class="relative grid min-h-0 flex-1 place-items-center overflow-hidden rounded-card bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-3 sm:p-6">
 					<div bind:clientWidth={stageWidth} bind:clientHeight={stageHeight} class="absolute inset-3 sm:inset-6"></div>
 					<div
-						class="relative shrink-0 overflow-hidden rounded-lg shadow-sm ring-1 ring-border"
+						class="relative shrink-0 overflow-hidden rounded-control shadow-sm ring-1 ring-border"
 						style:width="{OG_WIDTH * scale}px"
 						style:height="{OG_HEIGHT * scale}px"
 					>
@@ -332,7 +332,7 @@ const code = new LiveCode(() => ({
 						<IconRefresh />
 					</Button>
 				</div>
-				<div class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background py-2">
+				<div class="scrollbar-hide mt-1 min-h-0 flex-1 overflow-y-auto rounded-card bg-background py-2">
 					{#key `${current.spec.slug}:${seed}`}
 						<SpecDials spec={current.spec} bind:values />
 					{/key}

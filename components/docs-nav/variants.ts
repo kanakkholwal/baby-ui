@@ -23,7 +23,7 @@ export const docsNav = tv({
 		link: "relative z-[1] flex items-center justify-between gap-2 py-1.5 pr-3 pl-7 text-sm outline-none transition-[color,opacity] duration-(--duration-fast) focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none",
 		label:
 			"truncate transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none",
-		badge: "h-4.5 rounded px-1 text-[11px]",
+		badge: "h-4.5 rounded px-1 text-2xs",
 	},
 	variants: {
 		variant: {
@@ -38,6 +38,16 @@ export const docsNav = tv({
 				// Same weight, size and row height as the links inside each section.
 				topLink: "h-8 font-normal text-foreground/80 hover:text-foreground",
 				content: "pt-0 pb-1",
+			},
+		},
+		// After `variant`, so its row heights and text win over the sidebar look.
+		size: {
+			default: {},
+			sm: {
+				trigger: "h-7 text-md",
+				topLink: "h-7 text-md",
+				sectionIcon: "size-3.5",
+				link: "py-1 text-md",
 			},
 		},
 		sectionCurrent: {
@@ -113,6 +123,7 @@ export const docsNav = tv({
 	],
 	defaultVariants: {
 		variant: "default",
+		size: "default",
 		sectionCurrent: false,
 		connector: "tick",
 		rungs: false,
@@ -123,6 +134,7 @@ export const docsNav = tv({
 
 export type DocsNavConnector = NonNullable<VariantProps<typeof docsNav>["connector"]>;
 export type DocsNavVariant = NonNullable<VariantProps<typeof docsNav>["variant"]>;
+export type DocsNavSize = NonNullable<VariantProps<typeof docsNav>["size"]>;
 export type DocsNavRowState = NonNullable<VariantProps<typeof docsNav>["state"]>;
 
 const MARKER_WIDTH: Record<DocsNavConnector, Record<DocsNavRowState, number>> = {

@@ -20,7 +20,7 @@ export const auroraFlow = defineComponent({
 			type: VARIANTS.map((v) => `"${v}"`).join(" | "),
 			description:
 				"`veil` drifts layered light along `direction`; `silk` folds lit fabric that blurs into haze; `borealis` hangs curtains over twinkling stars.",
-			default: "veil",
+			default: "silk",
 			control: { kind: "select", options: VARIANTS },
 		},
 		{

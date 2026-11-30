@@ -106,7 +106,7 @@ function read(host: HTMLElement) {
 	<p class="mt-1 text-muted-foreground text-sm">Each surface is its own step, so nesting reads without a border.</p>
 	<div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
 		{#each SURFACES as name (name)}
-			<div class="overflow-hidden rounded-xl border border-border">
+			<div class="overflow-hidden rounded-card border border-border">
 				<div class="h-20 border-border border-b" style:background="var({name})"></div>
 				<div class="px-3 py-2.5">
 					<p class="font-mono text-foreground text-xs">{name}</p>
@@ -124,7 +124,7 @@ function read(host: HTMLElement) {
 				{@const ratio = ratios[i] ?? 0}
 				<li class="flex items-center gap-4 px-4 py-3">
 					<span
-						class="grid h-9 w-14 shrink-0 place-items-center rounded-lg border border-border font-medium text-sm"
+						class="grid h-9 w-14 shrink-0 place-items-center rounded-control border border-border font-medium text-sm"
 						style:background="var({pair.bg})"
 						style:color="var({pair.fg})"
 					>

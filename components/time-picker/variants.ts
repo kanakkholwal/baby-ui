@@ -17,7 +17,7 @@ export const timePicker = tv({
 		],
 		nowButton: [
 			button({ variant: "ghost" }),
-			"h-6 rounded-md px-2 font-medium text-[11px] text-muted-foreground hover:text-foreground",
+			"h-6 rounded-md px-2 font-medium text-2xs text-muted-foreground hover:text-foreground",
 		],
 	},
 });

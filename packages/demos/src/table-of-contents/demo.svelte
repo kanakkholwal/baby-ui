@@ -41,6 +41,7 @@ let scroller = $state<HTMLElement | null>(null);
 		root={scroller}
 		scrollOffset={0}
 		variant={p.variant ?? "curve"}
+		size={p.size ?? "default"}
 		indicator={props.indicator !== false}
 		class={p.variant === "minimap" ? "shrink-0" : "w-44 shrink-0"}
 	/>

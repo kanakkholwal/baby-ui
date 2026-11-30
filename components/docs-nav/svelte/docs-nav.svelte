@@ -5,7 +5,12 @@ import CollapsibleTrigger from "../../collapsible/svelte/collapsible-trigger.sve
 import { cn } from "../../lib/cn";
 import { matchesCurrent } from "../match";
 import { revealCurrent } from "../scroll";
-import { type DocsNavConnector, type DocsNavVariant, docsNav } from "../variants";
+import {
+	type DocsNavConnector,
+	type DocsNavSize,
+	type DocsNavVariant,
+	docsNav,
+} from "../variants";
 import DocsNavList from "./docs-nav-list.svelte";
 import type { DocsNavSection } from "./types";
 
@@ -15,6 +20,7 @@ let {
 	open = $bindable(),
 	onOpenChange,
 	variant = "default",
+	size = "default",
 	connector = "tick",
 	rungs = false,
 	onNavigate,
@@ -28,6 +34,8 @@ let {
 	open?: string[];
 	onOpenChange?: (open: string[]) => void;
 	variant?: DocsNavVariant;
+	/** `sm` sets 28px rows and 13px text for dense sidebars. */
+	size?: DocsNavSize;
 	connector?: DocsNavConnector;
 	/** Adds a continuous hairline ladder beside the links; works with either connector. */
 	rungs?: boolean;
@@ -39,7 +47,7 @@ let {
 } = $props();
 
 let root = $state<HTMLElement>();
-const styles = $derived(docsNav({ connector, variant }));
+const styles = $derived(docsNav({ connector, variant, size }));
 const expanded = $derived(
 	open ?? sections.filter((section) => !section.href).map((section) => section.id),
 );
@@ -66,7 +74,7 @@ $effect(() => {
 		{@const sectionCurrent = href
 			? matchesCurrent({ href, match: section.match }, current)
 			: items.some((item) => matchesCurrent(item, current))}
-		{@const sectionStyles = docsNav({ connector, variant, sectionCurrent })}
+		{@const sectionStyles = docsNav({ connector, variant, size, sectionCurrent })}
 		{@const Icon = section.icon}
 		{#if href}
 			<div class={sectionStyles.section()}>
@@ -96,7 +104,7 @@ $effect(() => {
 				{/if}
 				</CollapsibleTrigger>
 				<CollapsibleContent class={sectionStyles.content()}>
-					<DocsNavList {items} {current} {variant} {connector} {rungs} {onNavigate} />
+					<DocsNavList {items} {current} {variant} {size} {connector} {rungs} {onNavigate} />
 				</CollapsibleContent>
 			</Collapsible>
 		{/if}

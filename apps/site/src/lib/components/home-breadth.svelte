@@ -73,20 +73,20 @@ const countOf = (category: string) =>
 	categories.find((c) => c.category === category)?.count;
 </script>
 
-<section aria-labelledby="home-breadth-heading" class="mx-auto max-w-7xl px-4 pb-24 md:px-8">
+<section aria-labelledby="home-breadth-heading" class="mx-auto max-w-7xl px-4 pb-20 md:px-8">
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h2
 				id="home-breadth-heading"
-				class="m-0 font-display font-medium text-3xl text-foreground tracking-[-0.03em] md:text-4xl"
+				class="m-0 font-display text-foreground text-section"
 			>
 				Not just buttons and inputs
 			</h2>
-			<p class="mt-2 text-muted-foreground">The areas most libraries leave out, each running live.</p>
+			<p class="mt-2 text-body text-muted-foreground">The areas most libraries leave out, each running live.</p>
 		</div>
 		<a
 			href="/components"
-			class="group inline-flex items-center gap-1.5 rounded-md font-medium text-muted-foreground text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+			class="group inline-flex items-center gap-1.5 rounded-md font-medium text-muted-foreground text-md outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 		>
 			All categories
 			<IconArrowRight
@@ -96,12 +96,12 @@ const countOf = (category: string) =>
 			/>
 		</a>
 	</div>
-	<div class="mt-8 grid gap-3 md:grid-cols-12">
+	<div class="mt-6 grid gap-3 md:grid-cols-12">
 		{#each TILES as tile (tile.category)}
 			<article class="flex min-w-0 flex-col rounded-2xl bg-card p-1 {SPAN[tile.span]}">
 				<a
 					href={hrefOf(tile.category)}
-					class="group flex items-start justify-between gap-4 rounded-xl px-4 py-3 outline-none transition-colors duration-(--duration-fast) hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+					class="group flex items-start justify-between gap-4 rounded-card px-4 py-3 outline-none transition-colors duration-(--duration-fast) hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
 				>
 					<span class="flex flex-col gap-0.5">
 						<span class="font-medium text-foreground">
@@ -109,7 +109,7 @@ const countOf = (category: string) =>
 							{#if countOf(tile.category)}<span class="ml-1 text-muted-foreground tabular-nums">{countOf(tile.category)}</span>{/if}
 							{#if tile.pro}<Badge variant="gold" size="sm" class="ml-1.5 align-middle">Pro</Badge>{/if}
 						</span>
-						<span class="text-muted-foreground text-sm">{tile.text}</span>
+						<span class="text-body text-muted-foreground">{tile.text}</span>
 					</span>
 					<IconArrowRight
 						size={16}
@@ -117,7 +117,7 @@ const countOf = (category: string) =>
 						class="mt-1 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none"
 					/>
 				</a>
-				<div class="relative overflow-hidden rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background {tile.min}">
+				<div class="relative overflow-hidden rounded-card bg-background {tile.min}">
 					{#if tile.slug}
 						<ShowcaseGrid class="h-full">
 							<ShowcasePanel

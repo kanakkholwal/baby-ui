@@ -3,15 +3,15 @@ import { IconArrowRight } from "@baby-ui/icons";
 import { SPONSORS, SPONSORS_URL } from "#lib/sponsors.js";
 </script>
 
-<aside aria-label="Sponsors" class="rounded-2xl bg-card p-1.5">
-	<div class="rounded-[calc(1rem-0.375rem)] bg-background p-4">
+<aside aria-label="Sponsors" class="rounded-panel bg-card p-1">
+	<div class="rounded-card bg-background p-4">
 		<h2 class="m-0 font-medium text-foreground text-sm">Sponsors</h2>
 		{#if SPONSORS.length}
 			<ul class="m-0 mt-3 flex list-none flex-col gap-3 p-0">
 				{#each SPONSORS as sponsor (sponsor.name)}
 					<li>
 						<a href={sponsor.href} target="_blank" rel="noreferrer" class="group flex items-center gap-3 no-underline">
-							<span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted font-medium text-muted-foreground text-xs">
+							<span class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-control bg-muted font-medium text-muted-foreground text-xs">
 								{#if sponsor.logo}
 									<img src={sponsor.logo} alt="" class="size-full object-cover" />
 								{:else}

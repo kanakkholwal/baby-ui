@@ -218,7 +218,7 @@ function active(match: string[]) {
 			aria-hidden={!docsSidebar.current || undefined}
 			class="hidden min-w-0 overflow-clip md:block"
 		>
-			<div class="flex h-14 w-64 items-center justify-between gap-3 px-4">
+			<div class="flex h-12 w-64 items-center justify-between gap-3 px-4">
 				{@render brand()}
 				{@render desktopSidebarToggle()}
 			</div>
@@ -227,7 +227,7 @@ function active(match: string[]) {
 
 		<div
 			class={[
-				"flex h-14 min-w-0 items-center justify-between gap-2 px-4 sm:gap-4 md:px-6",
+				"flex h-12 min-w-0 items-center justify-between gap-2 px-4 sm:gap-4 md:px-6",
 				workspaceShell
 					? "md:bg-background"
 					: "xl:px-8",
@@ -269,7 +269,7 @@ function active(match: string[]) {
 				<NavigationMenuList class="gap-1">
 					{#each GROUPS as group (group.label)}
 						<NavigationMenuItem value={group.label}>
-							<NavigationMenuTrigger size="sm" class="h-7 rounded-full px-2.5 font-medium text-[13px] text-muted-foreground hover:text-foreground data-[popup-open]:text-foreground data-[state=open]:text-foreground">
+							<NavigationMenuTrigger size="sm" class="h-7 rounded-full px-2.5 font-medium text-md text-muted-foreground hover:text-foreground data-[popup-open]:text-foreground data-[state=open]:text-foreground">
 								{group.label}
 							</NavigationMenuTrigger>
 							<NavigationMenuContent>
@@ -296,7 +296,7 @@ function active(match: string[]) {
 										</ul>
 										{#if group.more}
 											<div class="w-44 border-border/60 border-l pl-4">
-												<p class="px-2 pt-2 pb-1.5 text-muted-foreground text-xs">{group.more.heading}</p>
+												<p class="px-2 pt-2 pb-2 text-muted-foreground text-xs">{group.more.heading}</p>
 												<ul class="grid gap-0.5">
 													{#each group.more.links as link (link.href)}
 														<li>
@@ -331,7 +331,7 @@ function active(match: string[]) {
 								aria-current={current ? "page" : undefined}
 								class={navigationMenuTriggerStyle({
 									size: "sm",
-									class: `h-7 rounded-full px-2.5 font-medium text-[13px] ${current ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`,
+									class: `h-7 rounded-full px-2.5 font-medium text-md ${current ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`,
 								})}
 							>
 								{link.label}

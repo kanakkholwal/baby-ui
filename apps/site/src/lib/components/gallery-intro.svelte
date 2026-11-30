@@ -45,8 +45,8 @@ function surprise() {
 					{#if updated}<Badge variant="success" class="tabular-nums">{updated} updated</Badge>{/if}
 				</div>
 			{/if}
-			<h1 class="text-balance font-medium text-2xl text-foreground leading-tight tracking-tight">{title}</h1>
-			<p class="text-pretty text-muted-foreground text-sm leading-6">{description}</p>
+			<h1 class="text-balance text-foreground text-title">{title}</h1>
+			<p class="text-pretty text-body text-muted-foreground">{description}</p>
 			<div class="flex flex-wrap items-center gap-2">
 				<Button variant="outline" size="sm" onclick={surprise}><IconShuffle />Surprise me</Button>
 				<Button href="/docs/installation" size="sm"><IconTerminal2 />Install</Button>
@@ -59,7 +59,7 @@ function surprise() {
 	{#if back}
 		<a
 			href={back.href}
-			class="inline-flex w-fit items-center gap-1 text-muted-foreground text-sm transition-colors hover:text-foreground"
+			class="inline-flex w-fit items-center gap-1 text-muted-foreground text-md transition-colors hover:text-foreground"
 		>
 			<IconArrowLeft size={14} />
 			{back.label}
@@ -75,10 +75,10 @@ function surprise() {
 				{#if updated}<Badge variant="success" class="tabular-nums">{updated} updated</Badge>{/if}
 			</div>
 		{/if}
-		<h1 class="text-balance font-medium text-3xl text-foreground leading-tight tracking-tight">
+		<h1 class="text-balance text-foreground text-title">
 			{title}
 		</h1>
-		<p class="text-pretty text-base text-muted-foreground leading-relaxed">{description}</p>
+		<p class="text-pretty text-lead text-muted-foreground">{description}</p>
 		<div class="mt-1 flex flex-wrap items-center gap-2">
 			<Button variant="outline" size="sm" onclick={surprise}>
 				<IconShuffle />
