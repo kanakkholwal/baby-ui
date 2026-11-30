@@ -4,15 +4,15 @@ export type SilkAuroraOptions = {
 	colors: readonly string[];
 	/** Time multiplier. */
 	speed: number;
-	/** Ribbon and sheen strength, 0 to 2. */
+	/** Fold light strength, 0 to 2. */
 	intensity: number;
 	/** Film grain, 0 to 1. */
 	grain: number;
-	/** Ribbons lean toward the pointer, which lifts a soft sheen. */
+	/** Folds bow toward the pointer. */
 	interactive: boolean;
 };
 
-// The glint takes the sheen colour.
+// Folded fabric: each fold has a lit lip and a shaded rise, blurring and hazing towards the right.
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uResolution;
@@ -28,74 +28,55 @@ uniform vec3 uSheen;
 uniform vec3 uAccent;
 
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(41.93, 289.17))) * 43758.5453123);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	float a = hash(i);
-	float b = hash(i + vec2(1.0, 0.0));
-	float c = hash(i + vec2(0.0, 1.0));
-	float d = hash(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-float fbm(vec2 p) {
-	float value = 0.0;
-	float amp = 0.5;
-	mat2 rot = mat2(0.82, 0.57, -0.57, 0.82);
-	for (int i = 0; i < 5; i++) {
-		value += amp * noise(p);
-		p = rot * p * 2.03;
-		amp *= 0.5;
-	}
-	return value;
-}
-
-float ribbon(vec2 p, float offset, float width, float softness) {
-	float y = p.y + sin(p.x * 1.8 + offset) * 0.18;
-	y += sin(p.x * 4.2 - offset * 0.7) * 0.045;
-	return 1.0 - smoothstep(width, width + softness, abs(y));
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
 }
 
 void main() {
 	vec2 uv = gl_FragCoord.xy / uResolution;
-	float aspect = uResolution.x / max(uResolution.y, 1.0);
-	vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-	vec2 mouse = (uPointer - 0.5) * vec2(aspect, 1.0);
-	float t = uTime * 0.12;
-	float pointerFalloff = 1.0 - smoothstep(0.0, 0.72, length(p - mouse));
-	p += (mouse - p) * pointerFalloff * 0.05 * uPointerStrength;
+	float x = uv.x;
+	float y = 1.0 - uv.y;
+	float t = uTime;
+	vec2 lean = (uv - uPointer) * vec2(uResolution.x / uResolution.y, 1.0);
+	float near = exp(-dot(lean, lean) * 6.0) * uPointerStrength;
 
-	vec2 silk = p;
-	silk.x += fbm(p * 1.6 + vec2(t * 0.8, -t * 0.35)) * 0.16;
-	silk.y += fbm(p * 2.2 + vec2(-t * 0.25, t * 0.7)) * 0.10;
+	float roll = noise(vec2(x * 1.4 + t * 0.05, y * 2.0 - t * 0.04));
+	float fold = y * 4.6 - 1.25 * x * x * (0.9 + 0.2 * sin(t * 0.25)) + 0.4 * roll
+		+ 0.06 * sin(x * 5.0 + t * 0.5 + y * 4.0) + 0.7 - near * 0.2;
+	float along = fract(fold);
 
-	float veilA = ribbon(silk + vec2(-0.18, 0.08), t * 2.1, 0.055, 0.22);
-	float veilB = ribbon(silk * vec2(0.86, 1.18) + vec2(0.2, -0.14), -t * 2.8 + 1.7, 0.038, 0.18);
-	float veilC = ribbon(silk * vec2(1.18, 0.9) + vec2(-0.08, 0.24), t * 1.4 - 2.1, 0.03, 0.16);
+	float blur = smoothstep(0.1, 1.0, x);
+	float steep = mix(6.5, 1.3, blur);
+	float lift = mix(0.25, 1.0, blur);
+	float lip = exp(-along * steep);
+	float rise = smoothstep(1.0 - mix(0.012, 0.75, blur), 1.0, along);
+	float light = lip + rise * lift;
+	// The lip is a hard step where folds wrap; blend it over about 1.5px so it never stair-steps.
+	float seam = 4.6 * 1.5 / uResolution.y;
+	light = mix(lift + exp(-steep), light, smoothstep(0.0, seam, along));
+	light = clamp(light * uIntensity, 0.0, 1.0);
 
-	float atmosphere = fbm(p * 1.35 + vec2(t * 0.22, -t * 0.1));
-	float pearlescent = pow(max(0.0, sin((p.x - p.y) * 7.5 + atmosphere * 4.0 - t * 2.5)), 5.0);
-	float glint = pow(max(0.0, noise(gl_FragCoord.xy * 0.065 + t * 18.0) - 0.72), 5.0);
-
-	vec3 col = mix(uBase, uMid, smoothstep(-0.45, 0.75, p.y + atmosphere * 0.75));
-	col += uAccent * veilA * 0.72 * uIntensity;
-	col += uSheen * veilB * 0.64 * uIntensity;
-	col += mix(uSheen, uAccent, 0.35) * veilC * 0.42 * uIntensity;
-	col += uSheen * pearlescent * 0.075 * uIntensity;
-	col += uSheen * glint * 0.22 * uIntensity;
-	col += uSheen * pointerFalloff * 0.08 * uPointerStrength;
-
-	float vignette = 1.0 - smoothstep(0.22, 1.25, length(p));
-	col *= mix(0.58, 1.06, vignette);
+	vec3 col = mix(uBase, uMid, smoothstep(0.0, 0.8, light));
+	col = mix(col, uSheen, smoothstep(0.75, 1.0, light) * 0.5);
+	col = mix(col, uAccent, smoothstep(0.3, 1.05, x) * (0.2 + 0.8 * light));
+	col = mix(col, mix(uMid, uAccent, x), smoothstep(0.24, 0.0, y) * 0.85);
 
 	col = clamp(col, 0.0, 1.0);
 	col = mix(col, 1.0 - col, uInvert);
 	vec3 srgb = pow(col, vec3(1.0 / 2.2));
-	srgb += (hash(gl_FragCoord.xy + t * 90.0) - 0.5) * 0.08 * uGrain;
+	srgb += (hash(gl_FragCoord.xy + floor(t * 12.0) * 1.37) - 0.5) * 0.08 * uGrain;
 	gl_FragColor = vec4(clamp(srgb, 0.0, 1.0), 1.0);
 }`;
 

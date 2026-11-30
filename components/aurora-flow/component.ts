@@ -1,7 +1,7 @@
 import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
 import { auroraFlow as auroraFlowVariants } from "./variants";
 
-const VARIANTS = ["veil", "silk"];
+const VARIANTS = ["veil", "silk", "borealis"];
 const TONES = ["chart", "accent", "ember", "violet", "pearl", "mono"];
 const SPEEDS = ["slow", "normal", "fast"];
 const POSITIONS = ["absolute", "fixed"];
@@ -10,7 +10,7 @@ export const auroraFlow = defineComponent({
 	slug: "aurora-flow",
 	name: "Aurora Flow",
 	description:
-		"Silk light drifting through a WebGL field, as layered veils or three sheened ribbons, coloured from theme tokens.",
+		"Light drifting through a WebGL field, as layered veils, folded silk or borealis curtains, coloured from theme tokens.",
 	category: "backgrounds",
 	status: "stable",
 	variants: variantsOf(auroraFlowVariants, ["variant", "tone", "speed", "position"]),
@@ -19,14 +19,14 @@ export const auroraFlow = defineComponent({
 			name: "variant",
 			type: VARIANTS.map((v) => `"${v}"`).join(" | "),
 			description:
-				"`veil` drifts layered light along `direction`; `silk` lays three soft ribbons with a pearl sheen.",
+				"`veil` drifts layered light along `direction`; `silk` folds lit fabric that blurs into haze; `borealis` hangs curtains over twinkling stars.",
 			default: "veil",
 			control: { kind: "select", options: VARIANTS },
 		},
 		{
 			name: "tone",
 			type: TONES.map((v) => `"${v}"`).join(" | "),
-			description: "Token palette; each tone has a veil and a silk reading.",
+			description: "Token palette; each tone has a veil, silk and borealis reading.",
 			default: "chart",
 			control: { kind: "select", options: TONES },
 		},
@@ -47,14 +47,14 @@ export const auroraFlow = defineComponent({
 		{
 			name: "intensity",
 			type: "number",
-			description: "Veil or ribbon strength, 0 to 2.",
+			description: "Veil, fold or curtain strength, 0 to 2.",
 			default: 1,
 			control: { kind: "number", min: 0, max: 2, step: 0.1 },
 		},
 		{
 			name: "grain",
 			type: "number",
-			description: "Film grain, 0 to 1. 0.22 for veil, 0.85 for silk.",
+			description: "Film grain, 0 to 1. 0.22 for veil, 0.45 for silk, 0.55 for borealis.",
 			control: { kind: "number", min: 0, max: 1, step: 0.05 },
 		},
 		{
@@ -68,7 +68,7 @@ export const auroraFlow = defineComponent({
 		{
 			name: "interactive",
 			type: "boolean",
-			description: "Veils bend, or ribbons lean, toward the pointer.",
+			description: "Veils bend, folds bow, or curtains stir toward the pointer.",
 			default: true,
 			control: { kind: "boolean" },
 		},
@@ -108,5 +108,14 @@ export const auroraFlow = defineComponent({
 			entry: "AuroraFlow",
 		},
 	},
-	keywords: ["background", "aurora", "webgl", "shader", "gradient", "hero"],
+	keywords: [
+		"background",
+		"aurora",
+		"borealis",
+		"silk",
+		"webgl",
+		"shader",
+		"gradient",
+		"hero",
+	],
 });

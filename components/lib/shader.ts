@@ -41,6 +41,29 @@ export type ShaderHandle = {
 	destroy(): void;
 };
 
+/** GLSL `hash`, smooth value `noise` and per-pixel `grain` (reseeded 12 times a second).
+ * Include after the `uTime` uniform. Arithmetic hash: sin() hashes band on mobile GPUs. */
+export const GLSL_NOISE = `
+float hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+float grain() {
+	return hash(gl_FragCoord.xy * 0.731 + floor(uTime * 12.0) * 1.37) - 0.5;
+}
+`;
+
 const VERTEX = `
 attribute vec2 aPos;
 void main() {

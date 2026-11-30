@@ -44,6 +44,7 @@ export { stepDuration, formatLength, AUDIO_COMPOSER_ICONS } from "@baby-ui/compo
 export { audioComposer, type AudioComposerVariant } from "@baby-ui/components/react/audio-composer";
 export { type AuroraFlowProps, AuroraFlow } from "@baby-ui/components/react/aurora-flow";
 export { type AuroraFlowOptions, mountAuroraFlow } from "@baby-ui/components/react/aurora-flow";
+export { mountBorealis } from "@baby-ui/components/react/aurora-flow";
 export { type SilkAuroraOptions, mountSilkAurora } from "@baby-ui/components/react/aurora-flow";
 export { auroraFlow, type AuroraFlowVariant, type AuroraFlowTone, type AuroraFlowSpeed, type AuroraFlowPosition, auroraColors, AURORA_FLOW_SPEED, AURORA_FLOW_GRAIN } from "@baby-ui/components/react/aurora-flow";
 export { type AuthFormProviderOption, type AuthFormProps, AuthForm } from "@baby-ui/components/react/auth-form";
@@ -169,6 +170,9 @@ export { composer, type ComposerVariant, type ComposerSize, COMPOSER_LINE_HEIGHT
 export { type ConfirmMorphProps, ConfirmMorph } from "@baby-ui/components/react/confirm-morph";
 export { type ConfirmMorphState, type ConfirmMorphMode, type ConfirmMorphFace, type ConfirmOptions, createConfirmMorph } from "@baby-ui/components/react/confirm-morph";
 export { confirmMorph, type ConfirmMorphVariant, type ConfirmMorphSize } from "@baby-ui/components/react/confirm-morph";
+export { type ConstellationProps, Constellation } from "@baby-ui/components/react/constellation";
+export { type ConstellationOptions, mountConstellation } from "@baby-ui/components/react/constellation";
+export { constellation, type ConstellationTone, type ConstellationSpeed, type ConstellationPosition, CONSTELLATION_TOKEN, CONSTELLATION_SPEED } from "@baby-ui/components/react/constellation";
 export { type ContactSectionProps, ContactSection, ContactSectionHeader, ContactSectionTitle, ContactSectionDescription, ContactSectionChannels, ContactSectionChannel, ContactSectionChannelTitle, type ContactSectionChannelLinkProps, ContactSectionChannelLink, ContactSectionChannelDetail, ContactSectionForm, ContactSectionFormTitle, ContactSectionFormDescription } from "@baby-ui/components/react/contact-section";
 export { contactSection, type ContactSectionVariant } from "@baby-ui/components/react/contact-section";
 export { type ContentSectionProps, ContentSection, ContentSectionTitle, ContentSectionBody, ContentSectionMedia, ContentSectionQuote, ContentSectionQuoteText, ContentSectionQuoteAuthor } from "@baby-ui/components/react/content-section";
@@ -192,6 +196,9 @@ export { type CtaSectionProps, CtaSection, type CtaSectionTextProps, CtaSectionC
 export { ctaSection, type CtaSectionVariant } from "@baby-ui/components/react/cta-section";
 export { type CubeTextProps, CubeText } from "@baby-ui/components/react/cube-text";
 export { cubeText, type CubeTextSize, type CubeTextStagger, type CubeGlyph, cubeWords } from "@baby-ui/components/react/cube-text";
+export { type DappledLightProps, DappledLight } from "@baby-ui/components/react/dappled-light";
+export { type DappledLightOptions, mountDappledLight } from "@baby-ui/components/react/dappled-light";
+export { dappledLight, type DappledLightTone, type DappledLightSpeed, type DappledLightPosition, DAPPLED_LIGHT_COLOR, DAPPLED_LIGHT_SPEED } from "@baby-ui/components/react/dappled-light";
 export { useDataTable, flexRender, type DataTableProps, DataTable, DataTableToolbar, type DataTableSearchProps, DataTableSearch, type DataTableViewOptionsProps, DataTableViewOptions, type DataTableColumnHeaderProps, DataTableColumnHeader, dataTableSelectColumn, type DataTableContentProps, DataTableContent, type DataTablePaginationProps, DataTablePagination } from "@baby-ui/components/react/data-table";
 export { type DataTableColumnMeta, dataTableProcessing, type DataTableFeatures, type DataTableInstance, type DataTableColumn, type DataTableRow, type DataTableHeaderContext, type DataTableCellContext, type DataTableColumnDef, type DataTableOptions, createDataTableWorker, isDataTablePending, dataTableColumns, constructDataTable, setDataTableOptions, subscribeDataTable, columnLabel, pinnedOffset, ariaSort, canReorderColumn, type ColumnDrop, columnDropAt, moveColumn, moveColumnBy, SELECT_COLUMN, type DataTableLabels, DATA_TABLE_LABELS, statusMessage, hasError, rangeLabel, DATA_TABLE_ICONS, type RowVirtualizerOptions, createRowVirtualizer, type RowVirtualizerHandle, virtualPadding, scrollRootFor, observeNearEnd, debounce } from "@baby-ui/components/react/data-table";
 export { dataTable, type DataTableDensity, DATA_TABLE_ALIGN, DATA_TABLE_ROW_ESTIMATE } from "@baby-ui/components/react/data-table";
@@ -220,6 +227,8 @@ export { dispersionRays, type DispersionRaysTone, type DispersionRaysSpeed, type
 export { type DitherGradientProps, DitherGradient } from "@baby-ui/components/react/dither-gradient";
 export { type DitherOptions, mountDither } from "@baby-ui/components/react/dither-gradient";
 export { ditherGradient, type DitherGradientTone, type DitherGradientMatrix, type DitherGradientPosition } from "@baby-ui/components/react/dither-gradient";
+export { type DitherWaveProps, DitherWave } from "@baby-ui/components/react/dither-wave";
+export { ditherWave, type DitherWaveTone, type DitherWaveSpeed, type DitherWavePosition, DITHER_WAVE_PATHS } from "@baby-ui/components/react/dither-wave";
 export { type DitheredLogoProps, DitheredLogo } from "@baby-ui/components/react/dithered-logo";
 export { ditheredLogo, type DitheredLogoVariant, type DitheredLogoTone, type DitheredLogoSize } from "@baby-ui/components/react/dithered-logo";
 export { type DocsNavIcon, type DocsNavItem, type DocsNavSection, type DocsNavProps, DocsNav } from "@baby-ui/components/react/docs-nav";
@@ -327,7 +336,11 @@ export { glitchText, type GlitchTextSize, type GlitchTextBlendMode } from "@baby
 export { type GradientHero01Props, GradientHero01, GradientHero01Content, GradientHero01Badge, GradientHero01Title, GradientHero01Description, GradientHero01Actions, type GradientHero01ActionProps, GradientHero01Action, GradientHero01Install, GradientHero01Meta, GradientHero01Media } from "@baby-ui/components/react/gradient-hero-01";
 export { gradientHero01, type GradientHero01Tone, type GradientHero01Size } from "@baby-ui/components/react/gradient-hero-01";
 export { type GrainGradientProps, GrainGradient } from "@baby-ui/components/react/grain-gradient";
-export { grainGradient, type GrainGradientTone, type GrainGradientPosition, grainTexture } from "@baby-ui/components/react/grain-gradient";
+export { type GrainCloudOptions, mountGrainCloud } from "@baby-ui/components/react/grain-gradient";
+export { grainGradient, type GrainGradientVariant, type GrainGradientTone, type GrainGradientPosition, GRAIN_GRADIENT_CLOUD, grainTexture } from "@baby-ui/components/react/grain-gradient";
+export { type HalftoneFieldProps, HalftoneField } from "@baby-ui/components/react/halftone-field";
+export { type HalftoneFieldOptions, mountHalftoneField } from "@baby-ui/components/react/halftone-field";
+export { halftoneField, type HalftoneFieldVariant, type HalftoneFieldTone, type HalftoneFieldSpeed, type HalftoneFieldPosition, HALFTONE_FIELD_COLOR, HALFTONE_FIELD_SPEED, HALFTONE_FIELD_MODE, HALFTONE_FIELD_CELLS } from "@baby-ui/components/react/halftone-field";
 export { type HeatmapChartProps, HeatmapChart, type HeatmapLegendProps, HeatmapLegend } from "@baby-ui/components/react/heatmap-chart";
 export { type HeatmapLevel, HEATMAP_LEVELS, type HeatmapCell, type HeatmapCalendar, localeWeekStart, buildCalendar, seeded, cellSeed, HEATMAP_TIMING, enterDelay, type HeatmapPhase, heatmapNext, LEVEL_PATTERN, type HeatmapWeekStart, heatmapLevelKey, HEATMAP_MARGIN } from "@baby-ui/components/react/heatmap-chart";
 export { runShimmer } from "@baby-ui/components/react/heatmap-chart";
@@ -339,6 +352,9 @@ export { heroStage, type HeroStageMotion } from "@baby-ui/components/react/hero-
 export { type HoldToConfirmProps, HoldToConfirm } from "@baby-ui/components/react/hold-to-confirm";
 export { type HoldOptions, createHold } from "@baby-ui/components/react/hold-to-confirm";
 export { holdToConfirm, type HoldToConfirmVariant, type HoldToConfirmSize } from "@baby-ui/components/react/hold-to-confirm";
+export { type HorizonGridProps, HorizonGrid } from "@baby-ui/components/react/horizon-grid";
+export { type HorizonGridOptions, mountHorizonGrid } from "@baby-ui/components/react/horizon-grid";
+export { horizonGrid, type HorizonGridTone, type HorizonGridSpeed, type HorizonGridPosition, HORIZON_GRID_COLOR, HORIZON_GRID_SPEED } from "@baby-ui/components/react/horizon-grid";
 export { HoverCard, HoverCardTrigger, HoverCardContent } from "@baby-ui/components/react/hover-card";
 export { type HoverMarqueeProps, HoverMarquee } from "@baby-ui/components/react/hover-marquee";
 export { DEFAULT_PIXELS_PER_SECOND, marqueeSeconds, overflowOf } from "@baby-ui/components/react/hover-marquee";
@@ -485,6 +501,9 @@ export { navigationMenuTriggerStyle, type NavigationMenuSize, navigationMenu, ty
 export { type NewsletterSignupProps, NewsletterSignup } from "@baby-ui/components/react/newsletter-signup";
 export { type NewsletterStory, type NewsletterIssue, type NewsletterStatus, SIGNUP_FAILED, SIGNUP_DONE, emailProblem, signupMessages, stackIssues, stackStyle, nudge } from "@baby-ui/components/react/newsletter-signup";
 export { newsletterSignup, type NewsletterSignupVariant } from "@baby-ui/components/react/newsletter-signup";
+export { type NightSkyProps, NightSky } from "@baby-ui/components/react/night-sky";
+export { type NightSkyOptions, mountNightSky } from "@baby-ui/components/react/night-sky";
+export { nightSky, type NightSkyVariant, type NightSkyTone, type NightSkySpeed, type NightSkyPosition, NIGHT_SKY_COLOR, NIGHT_SKY_SPEED, NIGHT_SKY_MODE } from "@baby-ui/components/react/night-sky";
 export { type NotchedShelfProps, NotchedShelf } from "@baby-ui/components/react/notched-shelf";
 export { notchedShelf, type NotchedShelfVariant, type NotchedShelfLayout, type NotchedShelfSize, type NotchedShelfShape, type NotchedShelfAlign, NOTCHED_SHELF_PATHS } from "@baby-ui/components/react/notched-shelf";
 export { type NotificationCenterProps, NotificationCenter } from "@baby-ui/components/react/notification-center";
@@ -670,6 +689,9 @@ export { revealText, type RevealTextVariant, type RevealTextSplit, type RevealTe
 export { type RidgelineChartProps, RidgelineChart } from "@baby-ui/components/react/ridgeline-chart";
 export { type RidgelineSeries, type RidgeStats, type RidgeShape, type RidgeModel, ridgeStats, ridgeModel, ridgeHeight, blendModel, ridgePath, medianTint } from "@baby-ui/components/react/ridgeline-chart";
 export { ridgelineChart, type RidgelineVariant } from "@baby-ui/components/react/ridgeline-chart";
+export { type RidgelinesProps, Ridgelines } from "@baby-ui/components/react/ridgelines";
+export { type RidgelinesOptions, mountRidgelines } from "@baby-ui/components/react/ridgelines";
+export { ridgelines, type RidgelinesTone, type RidgelinesSpeed, type RidgelinesPosition, RIDGELINES_TOKEN, RIDGELINES_SPEED } from "@baby-ui/components/react/ridgelines";
 export { type RingChartProps, RingChart } from "@baby-ui/components/react/ring-chart";
 export { type RingRow, type RingLayout, RING_START, RING_END, expandDelay, sweepDelay, EXPAND_FROM, ringRows, ringLayout } from "@baby-ui/components/react/ring-chart";
 export { ringChart, type RingCap } from "@baby-ui/components/react/ring-chart";
@@ -908,3 +930,6 @@ export { wheelCarousel, type WheelCarouselPhotoSide, type WheelCarouselAspect, t
 export { type WheelOptions, createWheel } from "@baby-ui/components/react/wheel-carousel";
 export { type WheelPickerProps, WheelPicker, type WheelPickerColumnProps, WheelPickerColumn } from "@baby-ui/components/react/wheel-picker";
 export { wheelPicker, type WheelPickerRows, type WheelPickerOption, type NormalizedWheelOption, normalizeWheelOption, nearestEnabled, WHEEL_FLICK } from "@baby-ui/components/react/wheel-picker";
+export { type WindLinesProps, WindLines } from "@baby-ui/components/react/wind-lines";
+export { windLines, type WindLinesTone, type WindLinesSpeed, type WindLinesPosition, WIND_LINES_COLOR, WIND_LINES_SPEED } from "@baby-ui/components/react/wind-lines";
+export { type WindLinesOptions, mountWindLines } from "@baby-ui/components/react/wind-lines";

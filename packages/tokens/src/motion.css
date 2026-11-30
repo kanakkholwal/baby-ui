@@ -2953,6 +2953,31 @@
 	}
 }
 
+/* DitherWave: the sea rises and falls; the foam lags on a longer, offset loop. */
+.dither-wave-tide {
+	animation: dither-wave-tide var(--dither-wave-duration, 7s) ease-in-out infinite alternate;
+}
+
+.dither-wave-tide-slow {
+	animation-duration: calc(var(--dither-wave-duration, 7s) * 1.3);
+	animation-delay: -3s;
+}
+
+@keyframes dither-wave-tide {
+	from {
+		transform: translate3d(0, -6px, 0);
+	}
+	to {
+		transform: translate3d(0, 22px, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dither-wave-tide {
+		animation: none;
+	}
+}
+
 /* GrainGradient: the glow and the shadow edge breathe out of phase; the grain stays still. */
 .grain-gradient-glow {
 	animation: grain-gradient-glow var(--grain-gradient-duration, 12s) ease-in-out infinite

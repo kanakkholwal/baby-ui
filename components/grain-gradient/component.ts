@@ -1,6 +1,7 @@
 import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
 import { grainGradient as grainGradientVariants } from "./variants";
 
+const VARIANTS = ["breathe", "cloud"];
 const TONES = ["spectrum", "cool", "warm", "mono"];
 const POSITIONS = ["absolute", "fixed"];
 
@@ -8,11 +9,19 @@ export const grainGradient = defineComponent({
 	slug: "grain-gradient",
 	name: "Grain Gradient",
 	description:
-		"A full-bleed glow and diffused shadow edge that breathe slowly under a static film grain.",
+		"A full-bleed glow that breathes, or a drifting domain-warped cloud, under a static film grain.",
 	category: "backgrounds",
 	status: "stable",
-	variants: variantsOf(grainGradientVariants, ["tone", "position"]),
+	variants: variantsOf(grainGradientVariants, ["variant", "tone", "position"]),
 	props: [
+		{
+			name: "variant",
+			type: VARIANTS.map((v) => `"${v}"`).join(" | "),
+			description:
+				"`breathe` is a CSS glow and shadow edge; `cloud` a WebGL domain-warped cloud that lights to a pale core.",
+			default: "breathe",
+			control: { kind: "select", options: VARIANTS },
+		},
 		{
 			name: "tone",
 			type: TONES.map((v) => `"${v}"`).join(" | "),
@@ -44,7 +53,7 @@ export const grainGradient = defineComponent({
 		{
 			name: "duration",
 			type: "number",
-			description: "Seconds for one breath.",
+			description: "Seconds for one breath, or for the cloud to drift one step.",
 			default: 12,
 			control: { kind: "number", min: 4, max: 40, step: 2 },
 		},
@@ -65,11 +74,12 @@ export const grainGradient = defineComponent({
 	],
 	motion: {
 		springs: [],
-		reducedMotion: "The glow and the shadow hold still.",
+		reducedMotion: "The glow, the shadow and the cloud hold still.",
 		behaviour: [
 			"The glow and the shadow edge breathe out of phase on CSS keyframes; only translate and scale animate.",
 			"The grain is one seamless feTurbulence tile rendered once and repeated, never animated.",
-			"Colours are theme tokens, so a theme switch recolours it with no script.",
+			"`cloud` warps value noise in WebGL at 30fps, pausing off screen; light themes render it as ink.",
+			"Colours are theme tokens, so a theme switch recolours it.",
 		],
 	},
 	a11y: {
@@ -90,5 +100,5 @@ export const grainGradient = defineComponent({
 			entry: "GrainGradient",
 		},
 	},
-	keywords: ["background", "gradient", "grain", "noise", "film"],
+	keywords: ["background", "gradient", "grain", "noise", "film", "cloud", "webgl"],
 });

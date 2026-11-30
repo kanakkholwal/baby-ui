@@ -12,6 +12,7 @@ export function GrainGradientDemo({ props }: { props: Props }) {
 		<div className="relative h-80 w-full max-w-2xl overflow-hidden rounded-xl border border-border">
 			<GrainGradient
 				position="absolute"
+				variant={p.variant ?? "breathe"}
 				tone={p.tone ?? "spectrum"}
 				angle={Number(props.angle ?? 0)}
 				grain={Number(props.grain ?? 0.35)}

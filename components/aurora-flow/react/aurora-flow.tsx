@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { type CanvasEngine, useCanvasEngine } from "../../lib/react/use-canvas-engine";
 import { type AuroraFlowOptions, mountAuroraFlow } from "../aurora";
+import { mountBorealis } from "../borealis";
 import { mountSilkAurora } from "../silk";
 import {
 	AURORA_FLOW_GRAIN,
@@ -23,19 +24,19 @@ export interface AuroraFlowProps {
 	tone?: AuroraFlowTone;
 	speed?: AuroraFlowSpeed;
 	position?: AuroraFlowPosition;
-	/** Veil or ribbon strength, 0 to 2. */
+	/** Veil, fold or curtain strength, 0 to 2. */
 	intensity?: number;
 	/** Film grain, 0 to 1. Defaults per variant. */
 	grain?: number;
 	/** Veil: flow direction in degrees. */
 	direction?: number;
-	/** Veils bend, or ribbons lean, toward the pointer. */
+	/** Veils bend, folds bow, or curtains stir toward the pointer. */
 	interactive?: boolean;
 	className?: string;
 	children?: ReactNode;
 }
 
-/** Silk light drifting in a WebGL field, as layered veils or three sheened ribbons, from theme tokens. */
+/** Light drifting in a WebGL field, as layered veils, folded silk or borealis curtains, from theme tokens. */
 export function AuroraFlow({ variant = "veil", ...props }: AuroraFlowProps) {
 	// Each variant is its own shader, so a switch remounts the canvas.
 	return <AuroraField key={variant} variant={variant} {...props} />;
@@ -54,7 +55,11 @@ function AuroraField({
 	children,
 }: AuroraFlowProps & { variant: AuroraFlowVariant }) {
 	const mount: CanvasEngine<AuroraFlowOptions> =
-		variant === "silk" ? mountSilkAurora : mountAuroraFlow;
+		variant === "silk"
+			? mountSilkAurora
+			: variant === "borealis"
+				? mountBorealis
+				: mountAuroraFlow;
 	const options: AuroraFlowOptions = {
 		colors: auroraColors(variant, tone),
 		speed: AURORA_FLOW_SPEED[speed],

@@ -1,16 +1,23 @@
 import { tv, type VariantProps } from "tailwind-variants";
 
-/** A glow and a curved shadow edge breathe inside a rotated scene; grain tiles over both. */
+/** `breathe` is a CSS glow and shadow edge; `cloud` a WebGL domain-warped cloud. Grain tiles over both. */
 export const grainGradient = tv({
 	slots: {
 		root: "inset-0 isolate overflow-hidden bg-background",
 		scene: "pointer-events-none absolute -inset-1/2 rotate-[var(--grain-gradient-angle)]",
 		glow: "absolute inset-0 grain-gradient-glow",
 		shadow: "absolute inset-0 grain-gradient-shadow",
+		cloud: "pointer-events-none absolute inset-0",
+		canvas:
+			"block size-full transition-opacity duration-[var(--duration-overlay)] ease-[var(--ease-ui-out)]",
 		grain: "pointer-events-none absolute inset-0 mix-blend-overlay",
 		content: "relative z-10 size-full",
 	},
 	variants: {
+		variant: {
+			breathe: {},
+			cloud: { scene: "hidden" },
+		},
 		tone: {
 			spectrum: {
 				glow: "bg-[image:radial-gradient(circle_at_40%_42%,var(--chart-5),transparent_28%)]",
@@ -37,14 +44,50 @@ export const grainGradient = tv({
 			absolute: { root: "absolute" },
 			fixed: { root: "fixed" },
 		},
+		// The cloud canvas stays transparent until its first frame is drawn.
+		webgl: {
+			true: {},
+			false: { canvas: "opacity-0" },
+		},
 	},
-	defaultVariants: { tone: "spectrum", position: "absolute" },
+	defaultVariants: {
+		variant: "breathe",
+		tone: "spectrum",
+		position: "absolute",
+		webgl: false,
+	},
 });
 
+export type GrainGradientVariant = NonNullable<
+	VariantProps<typeof grainGradient>["variant"]
+>;
 export type GrainGradientTone = NonNullable<VariantProps<typeof grainGradient>["tone"]>;
 export type GrainGradientPosition = NonNullable<
 	VariantProps<typeof grainGradient>["position"]
 >;
+
+/** Cloud surface, body and highlight per tone: the body is the glow colour of `breathe`. */
+export const GRAIN_GRADIENT_CLOUD: Record<
+	GrainGradientTone,
+	readonly [string, string, string]
+> = {
+	spectrum: [
+		"var(--background)",
+		"var(--chart-5)",
+		"color-mix(in oklch, var(--chart-5) 26%, var(--foreground))",
+	],
+	cool: [
+		"var(--background)",
+		"var(--chart-3)",
+		"color-mix(in oklch, var(--chart-3) 26%, var(--foreground))",
+	],
+	warm: [
+		"var(--background)",
+		"var(--chart-4)",
+		"color-mix(in oklch, var(--chart-4) 26%, var(--foreground))",
+	],
+	mono: ["var(--background)", "var(--muted-foreground)", "var(--foreground)"],
+};
 
 const TILE = 160;
 

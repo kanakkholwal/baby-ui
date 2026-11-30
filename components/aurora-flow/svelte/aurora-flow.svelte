@@ -16,13 +16,13 @@ let {
 	tone?: AuroraFlowTone;
 	speed?: AuroraFlowSpeed;
 	position?: AuroraFlowPosition;
-	/** Veil or ribbon strength, 0 to 2. */
+	/** Veil, fold or curtain strength, 0 to 2. */
 	intensity?: number;
 	/** Film grain, 0 to 1. Defaults per variant. */
 	grain?: number;
 	/** Veil: flow direction in degrees. */
 	direction?: number;
-	/** Veils bend, or ribbons lean, toward the pointer. */
+	/** Veils bend, folds bow, or curtains stir toward the pointer. */
 	interactive?: boolean;
 	class?: string;
 	children?: Snippet;

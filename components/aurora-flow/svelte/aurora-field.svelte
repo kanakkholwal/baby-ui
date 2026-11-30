@@ -3,6 +3,7 @@ import type { Snippet } from "svelte";
 import { cn } from "../../lib/cn";
 import { type CanvasEngine, canvasEngine } from "../../lib/svelte/canvas-engine.svelte";
 import { type AuroraFlowOptions, mountAuroraFlow } from "../aurora";
+import { mountBorealis } from "../borealis";
 import { mountSilkAurora } from "../silk";
 import {
 	AURORA_FLOW_GRAIN,
@@ -44,7 +45,11 @@ let canvas: HTMLCanvasElement | undefined = $state();
 // The parent keys this component on `variant`, so the engine choice is fixed for its life.
 // svelte-ignore state_referenced_locally
 const mount: CanvasEngine<AuroraFlowOptions> =
-	variant === "silk" ? mountSilkAurora : mountAuroraFlow;
+	variant === "silk"
+		? mountSilkAurora
+		: variant === "borealis"
+			? mountBorealis
+			: mountAuroraFlow;
 const gl = canvasEngine(
 	mount,
 	() => ({ root, canvas }),

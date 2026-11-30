@@ -10,10 +10,11 @@ export const auroraFlow = tv({
 		content: "relative z-10 size-full",
 	},
 	variants: {
-		/** Veil drifts layered light along `direction`; silk lays three ribbons with a pearl sheen. */
+		/** Veil drifts layered light along `direction`; silk folds lit fabric; borealis hangs curtains over stars. */
 		variant: {
 			veil: {},
 			silk: { fallback: "opacity-50" },
+			borealis: { fallback: "opacity-40" },
 		},
 		tone: {
 			chart: {
@@ -74,15 +75,16 @@ const TONE_HUES: Record<Exclude<AuroraFlowTone, "mono">, readonly [string, strin
 	pearl: ["var(--chart-4)", "var(--primary)"],
 };
 
-/** Shader colours for a tone: veil takes five deepest first, silk base, mid, sheen and accent. */
+/** Shader colours for a tone: veil takes five deepest first; silk shade, hue, sheen and haze;
+ * borealis sky, horizon haze, low and high curtain, star. */
 export function auroraColors(variant: AuroraFlowVariant, tone: AuroraFlowTone): string[] {
 	if (tone === "mono")
 		return variant === "silk"
 			? [
 					"var(--background)",
-					"color-mix(in oklch, var(--foreground) 4%, var(--background))",
-					"color-mix(in oklch, var(--foreground) 11%, var(--background))",
-					"color-mix(in oklch, var(--primary) 14%, var(--background))",
+					"color-mix(in oklch, var(--foreground) 30%, var(--background))",
+					"color-mix(in oklch, var(--foreground) 70%, var(--background))",
+					"var(--foreground)",
 				]
 			: [
 					"var(--background)",
@@ -92,20 +94,28 @@ export function auroraColors(variant: AuroraFlowVariant, tone: AuroraFlowTone): 
 					"var(--foreground)",
 				];
 	const [a, b] = TONE_HUES[tone];
-	return variant === "silk"
-		? [
-				"var(--background)",
-				"color-mix(in oklch, var(--foreground) 6%, var(--background))",
-				`color-mix(in oklch, ${a} 35%, var(--foreground))`,
-				b,
-			]
-		: [
-				"var(--background)",
-				`color-mix(in oklch, ${a} 35%, var(--background))`,
-				a,
-				b,
-				"var(--foreground)",
-			];
+	if (variant === "silk")
+		return [
+			`color-mix(in oklch, ${b} 16%, var(--background))`,
+			a,
+			`color-mix(in oklch, ${a} 45%, var(--foreground))`,
+			`color-mix(in oklch, ${b} 18%, var(--foreground))`,
+		];
+	if (variant === "borealis")
+		return [
+			"var(--background)",
+			`color-mix(in oklch, ${a} 10%, var(--background))`,
+			a,
+			b,
+			"var(--foreground)",
+		];
+	return [
+		"var(--background)",
+		`color-mix(in oklch, ${a} 35%, var(--background))`,
+		a,
+		b,
+		"var(--foreground)",
+	];
 }
 
 /** Time multiplier per speed. */
@@ -118,5 +128,6 @@ export const AURORA_FLOW_SPEED: Record<AuroraFlowSpeed, number> = {
 /** Film grain when `grain` is unset: the silk sheen reads better with more of it. */
 export const AURORA_FLOW_GRAIN: Record<AuroraFlowVariant, number> = {
 	veil: 0.22,
-	silk: 0.85,
+	silk: 0.45,
+	borealis: 0.55,
 };
