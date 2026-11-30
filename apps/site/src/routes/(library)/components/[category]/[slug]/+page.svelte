@@ -19,13 +19,6 @@ import {
 	DrawerTitle,
 } from "@baby-ui/svelte/drawer";
 import { Markdown } from "@baby-ui/svelte/markdown";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@baby-ui/svelte/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@baby-ui/svelte/tabs";
 import { Renderer } from "@docvia/core/svelte";
 import type { Snippet } from "svelte";
@@ -49,6 +42,7 @@ import PreviewToolbar from "#lib/components/preview-toolbar.svelte";
 import ProInstallGate from "#lib/components/pro-install-gate.svelte";
 import PropsRail from "#lib/components/props-rail.svelte";
 import PropsTable from "#lib/components/props-table.svelte";
+import SegmentControl from "#lib/components/segment-control.svelte";
 import Seo from "#lib/components/seo.svelte";
 import { demos } from "#lib/demos.js";
 import type { Heading } from "#lib/docs-nodes.js";
@@ -107,6 +101,12 @@ const playground = $derived(prefs.layout === "playground" && split);
 
 // Framework and language are global preferences, set from the header settings drawer.
 const framework = $derived(prefs.framework);
+// Logos in the text colour: brand colours outshine the heading, and React's cyan fails on white.
+const FRAMEWORK_SEGMENTS = FRAMEWORK_OPTIONS.map(({ id, label, icon }) => ({
+	id,
+	label,
+	icon,
+}));
 const dialect = $derived(prefs.dialect);
 let values = $state<Record<string, unknown>>({});
 
@@ -166,7 +166,6 @@ const tabs = [
 $effect(() => {
 	if (!tabs.some((t) => t.id === tab)) tab = tabs[0]?.id ?? "usage";
 });
-const FRAMEWORKS = FRAMEWORK_OPTIONS;
 const product = $derived(productFor(data.spec.slug));
 const guide = $derived(data.spec.guidance);
 const insteadLine = ({ text, use }: { text: string; use?: string }) => {
@@ -283,7 +282,7 @@ const packs = $derived(packsFor(data.spec.slug));
 
 <main
 	class={[
-		"@container w-full min-w-0 pt-8 pb-16 md:pt-12",
+		"@container w-full min-w-0 pt-6 pb-16",
 		!playground && "mx-auto max-w-5xl",
 	]}
 >
@@ -291,10 +290,6 @@ const packs = $derived(packsFor(data.spec.slug));
 		<ContentPageHeader
 			title={data.spec.name}
 			description={data.spec.description}
-			breadcrumbs={[
-				{ label: CATEGORY_LABEL[data.spec.category], href: categoryHref(data.spec.category) },
-				{ label: data.spec.name },
-			]}
 			anchorId="overview"
 		>
 			{#snippet meta()}
@@ -327,7 +322,7 @@ const packs = $derived(packsFor(data.spec.slug));
 						aria-label="Previous component: {adjacent.prev.name}"
 						class="rounded-full"
 					>
-						<IconArrowLeft size={15} />
+						<IconArrowLeft size={16} />
 					</Button>
 				{/if}
 				{#if adjacent.next}
@@ -338,7 +333,7 @@ const packs = $derived(packsFor(data.spec.slug));
 						aria-label="Next component: {adjacent.next.name}"
 						class="rounded-full"
 					>
-						<IconArrowRight size={15} />
+						<IconArrowRight size={16} />
 					</Button>
 				{/if}
 				<OutlineToggle />
@@ -482,38 +477,21 @@ const packs = $derived(packsFor(data.spec.slug));
 	{/if}
 
 	<section id="installation" class="mt-16 scroll-mt-[calc(var(--header-h)+1.5rem)]">
-		<!-- The framework switch reads as part of the heading: "Installation · Svelte". -->
-		<div class="flex flex-wrap items-center gap-1.5">
-			<h2 class={HEADING}>Installation</h2>
-			<Select
-				bind:value={
-					() => framework,
-					(next) => {
-						const pick = FRAMEWORKS.find((f) => f.id === next);
-						if (pick) prefs.set("framework", pick.id);
-					}
-				}
-				items={FRAMEWORKS.map((f) => ({ value: f.id, label: f.label }))}
-			>
-				<SelectTrigger variant="ghost" size="xs" aria-label="Framework">
-					{@const currentFramework = FRAMEWORKS.find((f) => f.id === framework)}
-					{#if currentFramework}
-						<currentFramework.icon size={12} class={currentFramework.iconClass} />
-					{/if}
-					<SelectValue />
-				</SelectTrigger>
-				<SelectContent align="end" size="xs">
-					{#each FRAMEWORKS as option (option.id)}
-						<SelectItem value={option.id} label={option.label}>
-							<option.icon size={12} class={option.iconClass} />
-							{option.label}
-						</SelectItem>
-					{/each}
-				</SelectContent>
-			</Select>
-		</div>
+		<h2 class={HEADING}>Installation</h2>
+		<!-- Decision (product): two frameworks, so both show and one click switches; no menu. -->
+		{#snippet frameworkSwitch()}
+			<SegmentControl
+				variant="segmented"
+				size="sm"
+				label="Framework"
+				options={FRAMEWORK_SEGMENTS}
+				current={framework}
+				onPick={(id) => prefs.set("framework", id)}
+			/>
+		{/snippet}
 		<div class="mt-4">
 			{#if data.spec.tier === "pro"}
+				<div class="mb-2 flex justify-end">{@render frameworkSwitch()}</div>
 				<ProInstallGate name={data.spec.name} />
 			{:else if port}
 				<InstallBlock
@@ -522,6 +500,7 @@ const packs = $derived(packsFor(data.spec.slug));
 					source={installSourceUrl(data.spec.slug, port.framework)}
 					css={port.css}
 					{dialect}
+					aside={frameworkSwitch}
 				/>
 			{/if}
 		</div>
@@ -673,7 +652,7 @@ const packs = $derived(packsFor(data.spec.slug));
 		<div
 			id="outline-sidebar"
 			inert={!outlineSidebar.current}
-			class="scrollbar-hide sticky top-[calc(var(--header-h)+2.5rem)] max-h-[calc(100dvh-var(--header-h)-4.5rem)] w-(--right-sidebar-width) overflow-y-auto pb-1 pl-8"
+			class="scrollbar-hide sticky top-[calc(var(--header-h)+1.5rem)] max-h-[calc(100dvh-var(--header-h)-3.5rem)] w-(--right-sidebar-width) overflow-y-auto pb-1 pl-8"
 		>
 			<PropsRail slug={data.spec.slug} {outline} />
 		</div>

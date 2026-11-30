@@ -23,12 +23,12 @@ export const toggleGroup = tv({
 				root: "bg-transparent",
 				item: "data-[pressed]:bg-foreground/[0.08] data-[state=on]:bg-foreground/[0.08]",
 			},
-			// One pill slides behind the pressed item, like a segmented control.
+			// One raised pill slides in a pill track; same track, pill and steps as segment Tabs.
 			segmented: {
-				root: "relative isolate bg-muted",
+				root: "relative isolate bg-foreground/[0.06]",
 				item: "relative z-1",
 				indicator: [
-					"pointer-events-none absolute top-0 left-0 block border border-border bg-background shadow-xs",
+					"pointer-events-none absolute top-0 left-0 block bg-background shadow-surface",
 					"data-[ready=true]:transition-[translate,width,height,opacity] data-[ready=true]:duration-(--duration-spring-snappy) data-[ready=true]:ease-(--ease-spring-snappy) motion-reduce:transition-none",
 				],
 			},
@@ -65,6 +65,14 @@ export const toggleGroup = tv({
 	},
 	// Chips drop the shared rim: the group grows with its rows and each chip is a full pill.
 	compoundVariants: [
+		{
+			variant: "segmented",
+			class: { root: "rounded-full", item: "rounded-full", indicator: "rounded-full" },
+		},
+		{ variant: "segmented", size: "sm", class: { item: "h-7 px-2.5" } },
+		{ variant: "segmented", size: "default", class: { root: "p-1", item: "h-7 px-4" } },
+		{ variant: "segmented", size: "lg", class: { root: "p-1", item: "h-8 px-4" } },
+		{ variant: "segmented", size: "xl", class: { item: "h-10 px-5" } },
 		{ variant: "chip", class: { root: "h-auto rounded-none p-0", item: "rounded-full" } },
 	],
 	defaultVariants: { variant: "default", size: "default" },

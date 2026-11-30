@@ -45,12 +45,19 @@ import { mode, setMode } from "mode-watcher";
 import AccountMenu from "#lib/components/account-menu.svelte";
 import BookmarksLink from "#lib/components/bookmarks-link.svelte";
 import Logo from "#lib/components/logo.svelte";
+import OutlineMenu from "#lib/components/outline-menu.svelte";
+import PageCrumbs from "#lib/components/page-crumbs.svelte";
 import SettingsPopover from "#lib/components/settings-popover.svelte";
 import SidebarToggleIcon from "#lib/components/sidebar-toggle-icon.svelte";
 import SiteSearch from "#lib/components/site-search.svelte";
-import { docsSidebar, playgroundDocsDrawer } from "#lib/docs-sidebar.svelte.js";
+import {
+	docsSidebar,
+	outlineSidebar,
+	playgroundDocsDrawer,
+} from "#lib/docs-sidebar.svelte.js";
 import { GITHUB_URL, githubStars } from "#lib/github-stars.js";
 import { mobileNav } from "#lib/mobile-nav.svelte.js";
+import { pageOutline } from "#lib/page-outline.svelte.js";
 import { prefs } from "#lib/preferences.svelte.js";
 import { type NavIcon, siteNav } from "#lib/registry.js";
 import { page } from "$app/state";
@@ -242,7 +249,7 @@ function active(match: string[]) {
 					aria-label="Open navigation"
 					class="size-9 rounded-full bg-foreground/[0.04] text-foreground/75 hover:bg-foreground/[0.07] hover:text-foreground md:hidden"
 				>
-					<IconMenu2 class="size-[1.125rem]" />
+					<IconMenu2 class="size-4" />
 				</Button>
 			{/if}
 			{#if workspaceShell}
@@ -257,6 +264,15 @@ function active(match: string[]) {
 						{@render brand()}
 					</div>
 				{/if}
+				<div class="hidden min-w-0 items-center gap-3 lg:flex">
+					<PageCrumbs class="min-w-0 truncate text-md" />
+					{#if pageOutline.items.length}
+						<!-- The open rail already lists the outline from xl up. -->
+						<div class={["min-w-0 max-w-56", libraryShell && outlineSidebar.current && "xl:hidden"]}>
+							<OutlineMenu place="header" />
+						</div>
+					{/if}
+				</div>
 			{:else}
 				{@render brand()}
 			{/if}

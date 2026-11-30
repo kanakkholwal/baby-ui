@@ -68,7 +68,7 @@ const LABEL = "text-muted-foreground text-xs";
 					style:background="linear-gradient(145deg, color-mix(in oklch, {theme.swatch} 60%, white), {theme.swatch})"
 					class="grid size-6 place-items-center rounded-full text-white outline-2 outline-offset-2 outline-transparent transition-[outline-color,scale] duration-(--duration-fast) hover:scale-110 focus-visible:outline-ring aria-pressed:outline-foreground/50 motion-reduce:transition-none"
 				>
-					{#if prefs.theme === theme.id}<IconCheck size={11} />{/if}
+					{#if prefs.theme === theme.id}<IconCheck size={12} />{/if}
 				</button>
 			{/each}
 		</div>

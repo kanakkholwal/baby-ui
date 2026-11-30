@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Skeleton } from "@baby-ui/svelte/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@baby-ui/svelte/tabs";
+import type { Snippet } from "svelte";
 import { track } from "#lib/analytics.js";
 import type { InstallSource } from "#lib/source.js";
 import CodeBlock from "./code-block.svelte";
@@ -14,6 +15,7 @@ let {
 	source,
 	css = [],
 	dialect = "ts",
+	aside,
 }: {
 	slug: string;
 	dependencies: string[];
@@ -22,6 +24,8 @@ let {
 	/** Class and keyframe names the item adds to the global stylesheet. */
 	css?: string[];
 	dialect?: string;
+	/** Shares the method row, at its right end. */
+	aside?: Snippet;
 } = $props();
 
 const cache = new Map<string, Promise<InstallSource>>();
@@ -59,10 +63,16 @@ const manual = (step: string) => ({
 	variant="segment"
 	size="sm"
 >
-	<TabsList aria-label="Install method" class="self-start">
-		<TabsTrigger value="cli">CLI</TabsTrigger>
-		<TabsTrigger value="manual">Manual</TabsTrigger>
-	</TabsList>
+	<div class="flex items-center justify-between gap-2">
+		<!-- TabsList fills its parent, so it gets the free space and the aside keeps its own. -->
+		<div class="min-w-0 flex-1">
+			<TabsList aria-label="Install method">
+				<TabsTrigger value="cli">CLI</TabsTrigger>
+				<TabsTrigger value="manual">Manual</TabsTrigger>
+			</TabsList>
+		</div>
+		{@render aside?.()}
+	</div>
 	<TabsContent value="cli">
 		<InstallCommand {slug} />
 		<p class="mt-2 text-muted-foreground text-xs leading-relaxed">

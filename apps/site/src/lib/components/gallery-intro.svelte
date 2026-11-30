@@ -1,28 +1,20 @@
 <script lang="ts">
-import { IconArrowLeft, IconShuffle, IconTerminal2 } from "@baby-ui/icons";
-import { Badge } from "@baby-ui/svelte/badge";
+import { IconShuffle, IconTerminal2 } from "@baby-ui/icons";
 import { Button } from "@baby-ui/svelte/button";
 import type { CardItem } from "#lib/registry.js";
 import { goto } from "$app/navigation";
+import ContentPageHeader from "./content-page-header.svelte";
 
 let {
 	title,
 	description,
 	items,
-	back,
-	compact = false,
 }: {
 	title: string;
 	description: string;
-	/** What "Surprise me" picks from, and what the new/updated badge counts. */
+	/** What "Surprise me" picks from. */
 	items: CardItem[];
-	/** A link up one level, at the tile's top. */
-	back?: { label: string; href: string };
-	compact?: boolean;
 } = $props();
-
-const fresh = $derived(items.filter((item) => item.isNew).length);
-const updated = $derived(items.filter((item) => item.isUpdated).length);
 
 function surprise() {
 	const pick = items[Math.floor(Math.random() * items.length)];
@@ -30,65 +22,22 @@ function surprise() {
 }
 </script>
 
-{#if compact}
-	<header class="py-6">
-		{#if back}
-			<a href={back.href} class="mb-4 inline-flex w-fit items-center gap-1 text-muted-foreground text-xs transition-colors hover:text-foreground">
-				<IconArrowLeft size={14} />
-				{back.label}
-			</a>
-		{/if}
-		<div class="flex max-w-2xl flex-col gap-3">
-			{#if fresh || updated}
-				<div class="flex flex-wrap gap-1.5">
-					{#if fresh}<Badge variant="info" class="tabular-nums">{fresh} new</Badge>{/if}
-					{#if updated}<Badge variant="success" class="tabular-nums">{updated} updated</Badge>{/if}
-				</div>
-			{/if}
-			<h1 class="text-balance text-foreground text-title">{title}</h1>
-			<p class="text-pretty text-body text-muted-foreground">{description}</p>
-			<div class="flex flex-wrap items-center gap-2">
-				<Button variant="outline" size="sm" onclick={surprise}><IconShuffle />Surprise me</Button>
-				<Button href="/docs/installation" size="sm"><IconTerminal2 />Install</Button>
-			</div>
-		</div>
-	</header>
-{:else}
-	<!-- Text sits low in the tile, so the page opens on previews and the copy leads into them. -->
-	<div class="flex min-h-80 flex-col justify-between gap-6 px-1 pb-2">
-	{#if back}
-		<a
-			href={back.href}
-			class="inline-flex w-fit items-center gap-1 text-muted-foreground text-md transition-colors hover:text-foreground"
-		>
-			<IconArrowLeft size={14} />
-			{back.label}
-		</a>
-	{:else}
-		<span></span>
-	{/if}
-
-	<div class="flex flex-col gap-4">
-		{#if fresh || updated}
-			<div class="flex flex-wrap gap-1.5">
-				{#if fresh}<Badge variant="info" class="tabular-nums">{fresh} new</Badge>{/if}
-				{#if updated}<Badge variant="success" class="tabular-nums">{updated} updated</Badge>{/if}
-			</div>
-		{/if}
-		<h1 class="text-balance text-foreground text-title">
-			{title}
-		</h1>
-		<p class="text-pretty text-lead text-muted-foreground">{description}</p>
-		<div class="mt-1 flex flex-wrap items-center gap-2">
-			<Button variant="outline" size="sm" onclick={surprise}>
+<div class="@container">
+	<ContentPageHeader {title} {description}>
+		{#snippet actions()}
+			<Button
+				variant="secondary"
+				size="icon-sm"
+				class="rounded-full"
+				aria-label="Surprise me"
+				title="Surprise me: open a random component"
+				onclick={surprise}
+			>
 				<IconShuffle />
-				Surprise me
 			</Button>
-			<Button href="/docs/installation" size="sm">
-				<IconTerminal2 />
-				Install
+			<Button href="/docs/installation" variant="secondary" size="sm" class="rounded-full">
+				<IconTerminal2 />Install
 			</Button>
-		</div>
-	</div>
-	</div>
-{/if}
+		{/snippet}
+	</ContentPageHeader>
+</div>

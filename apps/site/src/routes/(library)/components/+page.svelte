@@ -1,7 +1,6 @@
 <script lang="ts">
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@baby-ui/svelte/tabs";
-import CardGallery from "#lib/components/card-gallery.svelte";
 import GalleryIntro from "#lib/components/gallery-intro.svelte";
+import GalleryTabs from "#lib/components/gallery-tabs.svelte";
 import Seo from "#lib/components/seo.svelte";
 import { CATEGORY_LABEL, componentCountLabel } from "#lib/registry.js";
 import { breadcrumbLd, collectionLd } from "#lib/seo.js";
@@ -9,12 +8,10 @@ import type { PageProps } from "./$types";
 
 let { data }: PageProps = $props();
 
-let activeGroup = $state("");
-
 const total = $derived(data.sections.reduce((n, s) => n + s.items.length, 0));
 const fresh = $derived(data.fresh);
 const SUMMARY = $derived(
-	`${total} components, charts included, each with a React and a Svelte port built from the same spec.`,
+	`${total} components, each with a React and a Svelte port built from one spec.`,
 );
 const groups = $derived([
 	...(fresh.length ? [{ id: "new", label: "Newly added", items: fresh }] : []),
@@ -28,10 +25,6 @@ const everything = $derived(data.sections.flatMap((s) => s.items));
 const DESCRIPTION = $derived(
 	`Browse ${componentCountLabel(total)} animated, accessible React and Svelte components: controls, blocks, charts, text effects, backgrounds and AI agent UI.`,
 );
-$effect(() => {
-	if (!groups.some((group) => group.id === activeGroup))
-		activeGroup = groups[0]?.id ?? "";
-});
 </script>
 
 <Seo
@@ -54,27 +47,6 @@ $effect(() => {
 		title="React & Svelte components, built to stay yours."
 		description={SUMMARY}
 		items={everything}
-		compact
 	/>
-	<Tabs bind:value={activeGroup} variant="underline">
-		<div class="sticky top-(--header-h) z-20 bg-background/95 pt-5 backdrop-blur-md">
-			<TabsList aria-label="Component categories" class="min-w-full justify-start">
-				{#each groups as group (group.id)}
-					<TabsTrigger value={group.id}>
-						{group.label}
-						<span class="text-xs tabular-nums">{group.items.length}</span>
-					</TabsTrigger>
-				{/each}
-			</TabsList>
-		</div>
-		{#each groups as group (group.id)}
-			<TabsContent value={group.id} class="mt-10">
-				<div class="mb-3 flex items-baseline gap-2">
-					<h2 class="font-medium text-foreground text-lead">{group.label}</h2>
-					<span class="text-muted-foreground text-xs tabular-nums">{group.items.length}</span>
-				</div>
-				<CardGallery items={group.items} mode="grid" />
-			</TabsContent>
-		{/each}
-	</Tabs>
+	<GalleryTabs {groups} label="Component categories" />
 </main>

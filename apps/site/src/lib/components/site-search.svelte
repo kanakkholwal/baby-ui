@@ -156,7 +156,7 @@ function go(href: string) {
 	aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
 	title="Search ({mac ? "⌘K" : "Ctrl K"})"
 	class={expanded
-		? "w-full justify-start rounded-control bg-background px-2.5 text-md text-muted-foreground shadow-xs hover:bg-background hover:text-foreground"
+		? "w-full justify-start gap-2 rounded-md bg-background px-2 [&_svg]:size-4 text-md text-muted-foreground shadow-xs hover:bg-background hover:text-foreground"
 		: "size-8 shrink-0 rounded-full bg-foreground/[0.045] text-foreground/70 hover:bg-foreground/[0.075] hover:text-foreground"}
 >
 	<IconSearch size={14} />

@@ -93,7 +93,7 @@ const button =
 						}}
 						class={button}
 					>
-						<ActionIcon size={15} />
+						<ActionIcon size={16} />
 					</TooltipTrigger>
 					<TooltipContent side="top">{action.label}</TooltipContent>
 				</Tooltip>
@@ -113,7 +113,7 @@ const button =
 							onclick={() => track("preview_action", { action: "new_tab" })}
 							class={button}
 						>
-							<IconArrowUpRight size={15} />
+							<IconArrowUpRight size={16} />
 						</a>
 					{/snippet}
 				</TooltipTrigger>

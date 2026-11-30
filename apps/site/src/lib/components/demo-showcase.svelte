@@ -53,7 +53,7 @@ const NUMBERED =
 	"[counter-reset:line] [&_.line]:before:mr-5 [&_.line]:before:inline-block [&_.line]:before:w-5 [&_.line]:before:text-right [&_.line]:before:text-muted-foreground/50 [&_.line]:before:content-[counter(line)] [&_.line]:before:[counter-increment:line]";
 </script>
 
-<!-- Decision (architecture): concentric radii, outer 24px minus the 8px rim = 16px stage, which is also the pill tabs' corner. -->
+<!-- Decision (architecture): concentric radii, 16px panel minus the 4px rim = 12px stage. -->
 <div class="rounded-panel bg-card p-1" data-slot="demo-showcase">
 	<div class="flex items-center justify-between gap-2 pb-2">
 		<Tabs
@@ -68,7 +68,7 @@ const NUMBERED =
 			size="sm"
 			class="min-w-0"
 		>
-			<TabsList aria-label="Component views" class="rounded-full [&_[data-slot=tabs-indicator]]:rounded-full">
+			<TabsList aria-label="Component views" class="rounded-full bg-transparent [&_[data-slot=tabs-indicator]]:rounded-full">
 				<TabsTrigger value="preview" class="rounded-full">
 					<IconEye size={14} />
 					Preview
@@ -92,7 +92,7 @@ const NUMBERED =
 						aria-controls="demo-controls"
 						onclick={() => (open = !open)}
 					>
-						<IconAdjustmentsHorizontal size={15} />
+						<IconAdjustmentsHorizontal size={16} />
 					</Button>
 				{/if}
 				<PreviewToolbar bind:viewport {href} onReload={() => reloadKey++} />

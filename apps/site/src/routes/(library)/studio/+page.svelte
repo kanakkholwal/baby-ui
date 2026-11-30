@@ -36,7 +36,7 @@ const iconFor = (slug: string) => STUDIOS.find((studio) => studio.slug === slug)
 	]}
 />
 
-<main class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+<main class="mx-auto w-full max-w-6xl px-4 pt-6 pb-12 sm:px-6">
 	<h1 class="text-foreground text-title">Studio</h1>
 	<p class="mt-2 max-w-xl text-muted-foreground">
 		Free design tools: an OG image generator, a chart maker and an animated background

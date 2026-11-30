@@ -36,7 +36,7 @@ import { SPONSORS, SPONSORS_URL } from "#lib/sponsors.js";
 		>
 			Become a sponsor
 			<IconArrowRight
-				size={15}
+				size={16}
 				aria-hidden="true"
 				class="text-primary transition-transform duration-(--duration-fast) ease-(--ease-ui-out) group-hover:translate-x-0.5 motion-reduce:transition-none"
 			/>

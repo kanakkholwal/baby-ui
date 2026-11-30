@@ -9,7 +9,7 @@ export const docsNav = tv({
 			"h-8 w-full justify-start gap-1.5 pr-3 pl-1.5 font-semibold text-xs text-muted-foreground hover:text-foreground",
 		count:
 			"inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground/[0.06] px-1 font-medium text-xs text-foreground/70 tabular-nums",
-		sectionIcon: "size-4 shrink-0 text-muted-foreground",
+		sectionIcon: "size-4 shrink-0",
 		sectionLabel: "min-w-0",
 		topLink:
 			"flex h-8 items-center gap-2 rounded-lg px-2 font-medium text-sm outline-none transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
@@ -32,7 +32,7 @@ export const docsNav = tv({
 				root: "gap-0.5",
 				section: "border-t-0 py-0.5 first:pt-0",
 				trigger:
-					"h-8 rounded-lg px-2 font-normal text-foreground/80 text-sm normal-case tracking-normal hover:bg-foreground/[0.04] hover:text-foreground [&>[data-slot=collapsible-icon]]:order-last [&>[data-slot=collapsible-icon]]:ml-auto [&>[data-slot=collapsible-icon]]:duration-[var(--duration-dropdown)] [&[data-panel-open]>[data-slot=collapsible-icon]]:duration-[var(--duration-collapse)] [&[data-state=open]>[data-slot=collapsible-icon]]:duration-[var(--duration-collapse)]",
+					"h-8 gap-2 rounded-lg px-2 font-normal text-foreground/80 text-sm normal-case tracking-normal hover:bg-foreground/[0.04] hover:text-foreground [&>[data-slot=collapsible-icon]]:order-last [&>[data-slot=collapsible-icon]]:ml-auto [&>[data-slot=collapsible-icon]]:duration-[var(--duration-dropdown)] [&[data-panel-open]>[data-slot=collapsible-icon]]:duration-[var(--duration-collapse)] [&[data-state=open]>[data-slot=collapsible-icon]]:duration-[var(--duration-collapse)]",
 				count: "ml-auto mr-1 bg-transparent text-muted-foreground",
 				sectionLabel: "flex-1 truncate",
 				// Same weight, size and row height as the links inside each section.
@@ -44,10 +44,9 @@ export const docsNav = tv({
 		size: {
 			default: {},
 			sm: {
-				trigger: "h-7 text-md",
-				topLink: "h-7 text-md",
-				sectionIcon: "size-3.5",
-				link: "py-1 text-md",
+				trigger: "h-7 font-medium text-md",
+				topLink: "h-7 font-medium text-md",
+				link: "py-1 font-medium text-md",
 			},
 		},
 		sectionCurrent: {
@@ -99,6 +98,14 @@ export const docsNav = tv({
 			class: {
 				topLink: "text-foreground/80 hover:bg-foreground/[0.04] hover:text-foreground",
 			},
+		},
+		// `sm` rows rest at medium, so the current one steps up to stay distinct.
+		{ size: "sm", state: "active", class: { link: "font-semibold" } },
+		{
+			variant: "sidebar",
+			size: "sm",
+			sectionCurrent: true,
+			class: { trigger: "font-semibold", topLink: "font-semibold" },
 		},
 		{
 			connector: "tick",

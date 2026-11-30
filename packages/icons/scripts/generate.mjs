@@ -33,7 +33,9 @@ function source(ref) {
 		const icon = SOLAR.icons[name];
 		if (!icon) throw new Error(`icons.json: Solar has no "${name}"`);
 		const size = `0 0 ${icon.width ?? SOLAR.width ?? 24} ${icon.height ?? SOLAR.height ?? 24}`;
-		return `<svg viewBox="${size}">${icon.body}</svg>`;
+		// Solar's 0.5 second tone is 2.1:1 in muted grey at 16px; 0.75 clears 3:1 in both themes.
+		const body = icon.body.replaceAll('opacity=".5"', 'opacity=".75"');
+		return `<svg viewBox="${size}">${body}</svg>`;
 	}
 	if (set === "simple") {
 		const svg = readFileSync(require.resolve(`simple-icons/icons/${name}.svg`), "utf8");

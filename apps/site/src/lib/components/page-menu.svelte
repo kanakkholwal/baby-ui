@@ -126,7 +126,7 @@ const trail = "ms-auto shrink-0 text-muted-foreground/70";
 					<a {...props} href={markdownUrl} target="_blank" rel="noopener">
 						<IconFileText size={16} class={lead} />
 						<span class="font-medium">View as Markdown</span>
-						<IconArrowUpRight size={13} class={trail} />
+						<IconArrowUpRight size={14} class={trail} />
 					</a>
 				{/snippet}
 			</DropdownMenuItem>
@@ -153,7 +153,7 @@ const trail = "ms-auto shrink-0 text-muted-foreground/70";
 								</svg>
 							{/if}
 							<span class="font-medium">Open in {agent.label}</span>
-							<IconArrowUpRight size={13} class={trail} />
+							<IconArrowUpRight size={14} class={trail} />
 						</a>
 					{/snippet}
 				</DropdownMenuItem>

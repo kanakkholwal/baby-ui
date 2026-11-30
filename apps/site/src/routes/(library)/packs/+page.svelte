@@ -14,7 +14,7 @@ const SHOWN = 5;
 />
 
 <main class="w-full min-w-0 py-6 xl:col-span-2">
-	<header class="flex flex-col gap-1.5 pt-6 pb-6">
+	<header class="flex flex-col gap-1.5 pb-6">
 		<h1 class="m-0 font-display text-foreground text-title">Packs</h1>
 		<p class="m-0 max-w-xl text-pretty text-muted-foreground text-sm">
 			Components that build one kind of screen together. Install a whole pack with one command.
@@ -47,7 +47,7 @@ const SHOWN = 5;
 						<span class="inline-flex items-center gap-1 text-foreground">
 							Open
 							<IconArrowRight
-								size={13}
+								size={14}
 								aria-hidden="true"
 								class="transition-transform duration-(--duration-fast) group-hover:translate-x-0.5 motion-reduce:transition-none"
 							/>

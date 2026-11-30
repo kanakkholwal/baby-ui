@@ -115,6 +115,7 @@ in this table; never add `[height:var(...)]!` or a second scale.
   squares included) and `full` (pill or circle); the default stays on the ladder (user, 2026-11-26).
 - Only Button, Badge and Select have the `xs` step; every other control's smallest size is `sm`.
 - A group (ToggleGroup, segmented Tabs) is the control height in total: rim plus items.
+  `segmented` ToggleGroup and `segment` Tabs share one look: capsule track, raised pill, no border.
 - Text entry is `text-base` below `md` and the table's size from `md` up; iOS zooms under 16px.
 - Popup rows pair with their trigger's size: `xs` 24, `sm` 28, `default` 32, `lg` 36, `xl` 40.
 - Every axis that scales a component's footprint is `size`, and its middle step is `default`

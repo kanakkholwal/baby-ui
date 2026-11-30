@@ -1,11 +1,10 @@
 <script lang="ts">
-import { IconChevronRight } from "@baby-ui/icons";
 import type { Snippet } from "svelte";
+import PageCrumbs from "./page-crumbs.svelte";
 
 let {
 	title,
 	description,
-	breadcrumbs,
 	meta,
 	actions,
 	outline,
@@ -15,7 +14,6 @@ let {
 	anchorId?: string;
 	title: string;
 	description?: string;
-	breadcrumbs: { label: string; href?: string }[];
 	meta?: Snippet;
 	actions?: Snippet;
 	/** Sits right under the breadcrumb: the small-screen outline. */
@@ -25,25 +23,12 @@ let {
 
 <!-- `contents`: the sticky outline then sticks for the whole page, not just this header's height. -->
 <header class="contents">
-	<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-md">
-		{#each breadcrumbs as item, index (item.label)}
-			{#if index > 0}<IconChevronRight size={12} class="text-muted-foreground" />{/if}
-			{#if item.href}
-				<a
-					href={item.href}
-					class="text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground motion-reduce:transition-none"
-				>
-					{item.label}
-				</a>
-			{:else}
-				<span aria-current="page" class="font-medium text-foreground">{item.label}</span>
-			{/if}
-		{/each}
-	</nav>
+	<!-- From lg the site header carries the trail. -->
+	<PageCrumbs class="mb-4 text-md lg:hidden" />
 
 	{#if outline}{@render outline()}{/if}
 
-	<div id={anchorId} class="mt-4 scroll-mt-[calc(var(--header-h)+1.5rem)] grid min-w-0 gap-x-6 @xl:grid-cols-[minmax(0,1fr)_auto]">
+	<div id={anchorId} class={["scroll-mt-[calc(var(--header-h)+1.5rem)] grid min-w-0 gap-x-6 @xl:grid-cols-[minmax(0,1fr)_auto]", outline && "mt-4 lg:mt-0"]}>
 		<div class="flex min-w-0 flex-wrap items-center gap-3 @xl:col-start-1 @xl:row-start-1">
 			<h1 class="text-balance text-foreground text-title">{title}</h1>
 			{@render meta?.()}

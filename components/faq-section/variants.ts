@@ -24,8 +24,10 @@ export const faqSection = tv({
 			"size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) [*:hover>&]:translate-x-0.5",
 		grid: "mx-auto grid w-full max-w-280 gap-10 px-6 py-20 @3xl/faq:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] @3xl/faq:gap-16",
 		rail: "grid content-start gap-8",
-		topics: "h-auto w-full flex-col items-stretch",
-		topic: "w-full justify-between",
+		// Stacked, so the track takes nested corners instead of the group's capsule.
+		topics:
+			"h-auto w-full flex-col items-stretch rounded-xl [&_[data-slot=toggle-group-indicator]]:rounded-lg",
+		topic: "rounded-lg w-full justify-between",
 		count: "text-muted-foreground text-xs tabular-nums",
 		// Every topic's list shares one cell; only the active one is open, so height eases between them.
 		stage: "grid content-start",

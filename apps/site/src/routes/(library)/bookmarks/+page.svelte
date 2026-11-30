@@ -107,7 +107,7 @@ $effect(() => {
 
 <!-- A full-height column, so the install island can rest at the bottom of the workspace. -->
 <main class="flex min-h-[calc(100dvh-var(--header-h)-0.5rem)] w-full min-w-0 flex-col py-6 xl:col-span-2">
-	<header class="flex flex-wrap items-end justify-between gap-4 pt-6 pb-6">
+	<header class="flex flex-wrap items-end justify-between gap-4 pb-6">
 		<div class="flex flex-col gap-1.5">
 			<h1 class="m-0 font-display text-foreground text-title">Bookmarks</h1>
 			<p class="m-0 text-muted-foreground text-sm">

@@ -10,7 +10,12 @@ export type SegmentOption<T extends string = string> = {
 </script>
 
 <script lang="ts" generics="T extends string">
-import { ToggleGroup, ToggleGroupItem, type ToggleGroupSize } from "@baby-ui/svelte/toggle-group";
+import {
+	ToggleGroup,
+	ToggleGroupItem,
+	type ToggleGroupSize,
+	type ToggleGroupVariant,
+} from "@baby-ui/svelte/toggle-group";
 
 let {
 	options,
@@ -18,12 +23,14 @@ let {
 	onPick,
 	label = "Options",
 	size = "default",
+	variant = "default",
 }: {
 	options: SegmentOption<T>[];
 	current: T;
 	onPick: (id: T) => void;
 	label?: string;
 	size?: ToggleGroupSize;
+	variant?: ToggleGroupVariant;
 } = $props();
 
 // Resolving through `options` narrows the group's string back to T without a cast.
@@ -34,10 +41,10 @@ function pick(next: string | string[]) {
 </script>
 
 <!-- Clicking the pressed item clears a single group; a segment always keeps one choice. -->
-<ToggleGroup bind:value={() => current, pick} {label} {size}>
+<ToggleGroup bind:value={() => current, pick} {label} {size} {variant}>
 	{#each options as option (option.id)}
 		{@const Glyph = option.icon}
-		<ToggleGroupItem value={option.id} class="pointer-coarse:h-8">
+		<ToggleGroupItem value={option.id} class={variant === "segmented" ? undefined : "pointer-coarse:h-8"}>
 			<Glyph class={option.iconClass} />
 			{option.label}
 		</ToggleGroupItem>

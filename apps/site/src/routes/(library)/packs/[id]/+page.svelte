@@ -13,7 +13,7 @@ let { data }: PageProps = $props();
 <Seo title="{data.pack.label} pack" description={data.pack.blurb} />
 
 <main class="w-full min-w-0 py-6 xl:col-span-2">
-	<header class="flex flex-col gap-4 pt-6 pb-6">
+	<header class="flex flex-col gap-4 pb-6">
 		<Button href="/packs" variant="ghost" size="sm" class="-ms-2.5 self-start rounded-full text-muted-foreground">
 			<IconArrowLeft aria-hidden="true" />
 			Packs

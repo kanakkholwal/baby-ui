@@ -1,7 +1,7 @@
 <script lang="ts">
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@baby-ui/svelte/tabs";
 import CardGallery from "#lib/components/card-gallery.svelte";
 import GalleryIntro from "#lib/components/gallery-intro.svelte";
+import GalleryTabs from "#lib/components/gallery-tabs.svelte";
 import Seo from "#lib/components/seo.svelte";
 import {
 	breadcrumbLd,
@@ -12,15 +12,11 @@ import {
 import type { PageProps } from "./$types";
 
 let { data }: PageProps = $props();
-let activeGroup = $state("");
 
 const label = $derived(data.label);
 const path = $derived(data.path);
 const topLevel = $derived(data.topLevel);
 const heading = $derived(topLevel ? label : `${label} Components`);
-const back = $derived(
-	topLevel ? undefined : { label: "Components", href: "/components" },
-);
 const count = $derived(data.items.length);
 const description = $derived(
 	metaDescription(
@@ -28,11 +24,6 @@ const description = $derived(
 		`${count} components for React and Svelte, via the shadcn CLI.`,
 	),
 );
-$effect(() => {
-	if (data.groups && !data.groups.some((group) => group.id === activeGroup)) {
-		activeGroup = data.groups[0]?.id ?? "";
-	}
-});
 </script>
 
 <Seo
@@ -63,31 +54,11 @@ $effect(() => {
 />
 
 <main class="w-full min-w-0 py-6 xl:col-span-2">
-	<GalleryIntro title={label} description={data.blurb} items={data.items} {back} compact />
+	<GalleryIntro title={label} description={data.blurb} items={data.items} />
 	{#if data.groups}
-		<Tabs bind:value={activeGroup} variant="underline">
-			<div class="sticky top-(--header-h) z-20 bg-background/95 pt-5 backdrop-blur-md">
-				<TabsList aria-label="{label} groups" class="min-w-full justify-start">
-					{#each data.groups as group (group.id)}
-						<TabsTrigger value={group.id}>
-							{group.label}
-							<span class="text-xs tabular-nums">{group.items.length}</span>
-						</TabsTrigger>
-					{/each}
-				</TabsList>
-			</div>
-			{#each data.groups as group (group.id)}
-				<TabsContent value={group.id} class="mt-10">
-					<div class="mb-3 flex items-baseline gap-2">
-						<h2 class="font-medium text-foreground text-lead">{group.label}</h2>
-						<span class="text-muted-foreground text-xs tabular-nums">{group.items.length}</span>
-					</div>
-					<CardGallery items={group.items} mode="grid" />
-				</TabsContent>
-			{/each}
-		</Tabs>
+		<GalleryTabs groups={data.groups} label="{label} groups" />
 	{:else}
-		<div class="mt-10"><CardGallery items={data.items} mode="grid" /></div>
+		<div class="mt-6"><CardGallery items={data.items} mode="grid" /></div>
 	{/if}
 
 	<section aria-labelledby="category-about" class="mt-12 max-w-2xl text-body text-muted-foreground">

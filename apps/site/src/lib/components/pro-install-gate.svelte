@@ -16,7 +16,7 @@ let { name }: { name: string } = $props();
 	</div>
 	<div class="relative z-1 flex max-w-md flex-col items-center">
 		<span class="grid size-11 place-items-center rounded-full border border-primary/25 bg-primary/10 text-primary shadow-xs">
-			<IconLock size={17} />
+			<IconLock size={16} />
 		</span>
 		<p class="mt-4 font-medium text-foreground text-sm">Source code is part of Pro</p>
 		<p class="mt-2 text-body text-muted-foreground">
