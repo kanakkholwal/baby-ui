@@ -93,6 +93,8 @@ const ICONS = `(() => {
 		const d = (svg.querySelector("path")?.getAttribute("d") ?? svg.innerHTML).slice(0, 28);
 		const where = (host.dataset.slot ?? host.getAttribute("role") ?? host.tagName.toLowerCase()) + (host.getAttribute("aria-label") ? ' "' + host.getAttribute("aria-label").slice(0, 24) + '"' : "");
 		if (!text) {
+			// A wide host with no text is a trigger with a trailing chevron, not an icon button.
+			if (host.getBoundingClientRect().width > box.width * 3) continue;
 			const r = host.getBoundingClientRect();
 			const s = getComputedStyle(host);
 			const x = r.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft) + (r.width - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / 2;
@@ -115,6 +117,8 @@ const ICONS = `(() => {
 		const metric = canvas.measureText("H");
 		const baseline = line.top + metric.fontBoundingBoxAscent;
 		const cap = baseline - metric.actualBoundingBoxAscent / 2;
+		// Stacked layouts (icon above, or beside a multi-line block) do not share a line with the text.
+		if (box.bottom < line.top || box.top > line.bottom || line.height > box.height * 2.5) continue;
 		const dy = cy - cap;
 		if (Math.abs(dy) > 0.75) out.push({ where, d, dx: 0, dy: +dy.toFixed(1), kind: "text" });
 	}

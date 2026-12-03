@@ -15,16 +15,16 @@ export const composer = tv({
 		content: "flex min-w-0 items-end gap-2",
 		contentField: "min-w-0 flex-1",
 		footer:
-			"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-1 sm:has-[[data-slot=composer-footer-note]]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+			"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-1 sm:has-[[data-slot=composer-footer-note]]:grid-cols-[auto_minmax(0,1fr)_auto]",
 		footerStart: "flex min-w-0 items-center gap-1 [&>*]:min-w-0",
 		footerNote:
 			"col-start-2 hidden min-w-0 truncate text-center text-muted-foreground text-xs sm:block",
 		footerEnd: "col-end-[-1] flex shrink-0 items-center justify-self-end gap-1.5",
 		actionsTrigger:
 			"shrink-0 rounded-full bg-muted hover:bg-foreground/[0.08] data-[popup-open]:bg-foreground/[0.08] data-[state=open]:bg-foreground/[0.08] [&>svg]:transition-[rotate] [&>svg]:duration-(--duration-fast) [&>svg]:ease-(--ease-spring-snappy) data-[popup-open]:[&>svg]:rotate-45 data-[state=open]:[&>svg]:rotate-45 motion-reduce:[&>svg]:transition-none",
-		chip: "inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full px-2.5 font-medium text-muted-foreground text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[popup-open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] motion-reduce:transition-none [&>span]:truncate [&_svg]:size-4 [&_svg]:shrink-0",
+		chip: "inline-flex min-w-0 items-center gap-1.5 rounded-full font-medium text-muted-foreground text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[popup-open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] motion-reduce:transition-none [&>span]:truncate [&_svg]:size-4 [&_svg]:shrink-0",
 		modelTrigger:
-			"inline-flex h-8 min-w-0 max-w-52 items-center gap-1 rounded-full px-2.5 font-medium text-muted-foreground text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[popup-open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] motion-reduce:transition-none [&>span]:truncate",
+			"inline-flex min-w-0 max-w-52 items-center gap-1 rounded-full font-medium text-muted-foreground text-sm outline-none transition-colors duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[popup-open]:bg-foreground/[0.06] data-[state=open]:bg-foreground/[0.06] motion-reduce:transition-none [&>span]:truncate",
 		modelContent: "w-56 gap-0 p-1",
 		modelItem:
 			"w-full flex-row-reverse items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-colors duration-(--duration-fast) ease-(--ease-ui-out) has-[[data-checked]]:bg-foreground/[0.06] has-[[data-state=checked]]:bg-foreground/[0.06] motion-reduce:transition-none",
@@ -70,25 +70,36 @@ export const composer = tv({
 			bare: {
 				root: "rounded-(--composer-radius) bg-popover p-2 shadow-(--overlay-shadow)",
 			},
-			// The field (header and content) is its own hairline surface; the footer sits under it, unframed.
+			// The field is its own hairline surface, the footer unframed under it. Its corner is one step past
+			// --radius-3xl so the inline send, inset 6px, stays concentric.
 			split: {
 				root: [
-					"isolate grid before:-z-10 before:col-start-1 before:row-[1/3] before:rounded-(--composer-radius) before:border before:border-foreground/10 before:bg-popover before:shadow-xs before:transition-[border-color] before:content-[''] has-[textarea:focus-visible]:before:border-foreground/20",
+					"isolate grid grid-cols-1 *:col-start-1 before:-z-10 before:col-start-1 before:row-[1/3] before:rounded-[calc(var(--radius-3xl)+0.25rem)] before:border before:border-foreground/10 before:bg-popover before:shadow-xs before:transition-[border-color] before:content-[''] has-[textarea:focus-visible]:before:border-foreground/20",
 					"[&>[data-slot=composer-header]]:row-start-1 [&>[data-slot=composer-header]]:px-2 [&>[data-slot=composer-content]]:row-start-2 [&>[data-slot=composer-footer]]:row-start-3",
 				],
 				content: "py-1.5 ps-2 pe-1.5",
 				footer: "px-2 pt-2",
 			},
 		},
+		// One height per size for every footer control (the control ladder): plus, chips, model and send.
 		size: {
-			sm: { submit: "size-8", actionsTrigger: "size-8" },
+			sm: {
+				submit: "size-8",
+				actionsTrigger: "size-8",
+				chip: "h-8 px-2.5",
+				modelTrigger: "h-8 px-2.5",
+			},
 			default: {
 				submit: "size-9",
 				actionsTrigger: "size-9",
+				chip: "h-9 px-3",
+				modelTrigger: "h-9 px-3",
 			},
 			lg: {
 				submit: "size-10",
 				actionsTrigger: "size-10",
+				chip: "h-10 px-3.5",
+				modelTrigger: "h-10 px-3.5",
 			},
 		},
 		status: {
