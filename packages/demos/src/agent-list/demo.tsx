@@ -21,9 +21,10 @@ import {
 	AgentListTrigger,
 	Button,
 	Composer,
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterEnd,
 	ComposerSubmit,
-	ComposerToolbar,
 } from "@baby-ui/react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { DEMO_AGENTS, type DemoAgent } from "../data/agent-list";
@@ -153,10 +154,12 @@ export function AgentListDemo({ props }: { props: Record<string, unknown> }) {
 			</AgentListRows>
 			<AgentListFooter>
 				<Composer value={draft} onValueChange={setDraft} onSubmit={queue}>
-					<ComposerInput placeholder="Queue another task…" />
-					<ComposerToolbar>
-						<ComposerSubmit />
-					</ComposerToolbar>
+					<ComposerContent placeholder="Queue another task…" />
+					<ComposerFooter>
+						<ComposerFooterEnd>
+							<ComposerSubmit />
+						</ComposerFooterEnd>
+					</ComposerFooter>
 				</Composer>
 			</AgentListFooter>
 		</AgentList>

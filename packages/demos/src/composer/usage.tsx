@@ -1,19 +1,25 @@
 "use client";
 
 import {
+	Avatar,
+	AvatarFallback,
+	Button,
 	Composer,
 	ComposerActions,
 	ComposerAttachment,
-	ComposerChip,
-	ComposerContext,
+	type ComposerAttachmentData,
+	ComposerContent,
 	ComposerEffort,
-	ComposerFiles,
 	ComposerFooter,
-	ComposerInput,
+	ComposerFooterEnd,
+	ComposerFooterNote,
+	ComposerFooterStart,
+	ComposerHeader,
 	ComposerMenuHint,
 	ComposerMenuIcon,
 	ComposerMenuItem,
 	ComposerMenuLabel,
+	ComposerMenuText,
 	ComposerMenuTitle,
 	ComposerMode,
 	ComposerModelContent,
@@ -22,15 +28,62 @@ import {
 	ComposerModelLabel,
 	ComposerModelPicker,
 	ComposerModelTrigger,
+	type ComposerStatus,
 	ComposerSubmit,
-	ComposerToolbar,
-	ComposerTools,
-	ComposerVoice,
+	type ComposerVariant,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
+	initials,
+	Lightbox,
+	LightboxBody,
+	LightboxClose,
+	LightboxContent,
+	LightboxCounter,
+	LightboxNext,
+	LightboxPrevious,
+	LightboxStage,
+	LightboxToolbar,
+	type Mention,
 } from "@baby-ui/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+	COMPOSER_ATTACHMENTS,
+	COMPOSER_COMMANDS,
+	COMPOSER_EFFORTS,
+	COMPOSER_MODELS,
+	COMPOSER_PATHS,
+	COMPOSER_PERMISSIONS,
+	COMPOSER_PICKS,
+	COMPOSER_PLUGINS,
+	COMPOSER_SUGGESTIONS,
+	kindOf,
+} from "../data/composer";
+import { MENTION_CHANNELS, MENTION_PEOPLE } from "../data/mentions";
+
+// Demo preview for a mention: the person or channel it names, from the sample data.
+function MentionCard({ mention }: { mention: Mention }) {
+	const person = MENTION_PEOPLE.find((entry) => entry.id === mention.id);
+	const channel = MENTION_CHANNELS.find((entry) => entry.id === mention.id);
+	const command = COMPOSER_COMMANDS[0]?.items.find((entry) => entry.id === mention.id);
+	return (
+		<div className="flex items-center gap-2.5">
+			<Avatar className="size-9">
+				<AvatarFallback>
+					{mention.kind === "person" ? initials(mention.label) : mention.char}
+				</AvatarFallback>
+			</Avatar>
+			<div className="grid min-w-0">
+				<span className="truncate font-medium text-sm">
+					{mention.kind === "person" ? mention.label : `${mention.char}${mention.label}`}
+				</span>
+				<span className="truncate text-muted-foreground text-xs">
+					{person?.role ?? channel?.description ?? command?.detail}
+				</span>
+			</div>
+		</div>
+	);
+}
 
 function Icon({ d, className }: { d: string; className?: string }) {
 	return (
@@ -49,242 +102,298 @@ function Icon({ d, className }: { d: string; className?: string }) {
 	);
 }
 
-const PATHS = {
-	branch:
-		"M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9",
-	folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z",
-	clip: "M21 12.5 12.7 20.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8",
-	goal: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12h.01M12 3v3M12 18v3M3 12h3M18 12h3",
-	plan: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
-	gauge: "M12 14l4-4M3.5 14a9 9 0 1 1 17 0",
-	manual:
-		"M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9c0 5-6 5-12 6",
-	route: "M7 5v10a3 3 0 0 0 3 3h7M17 5v14M4 8l3-3 3 3M14 16l3 3 3-3",
-	shield: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6ZM9 12l2 2 4-4",
-	file: "M6 3h8l5 5v13H6zM14 3v5h5",
-	sheet: "M4 4h16v16H4zM4 10h16M10 4v16",
-	slides: "M3 5h18v11H3zM8 21h8M12 16v5",
-	code: "m8 8-4 4 4 4M16 8l4 4-4 4",
-	chat: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z",
-	infinity: "M18.2 8.5a4 4 0 1 0 0 7c2.5-2 3.8-7-6.2-7s-8.7 5-6.2 7a4 4 0 1 0 0-7",
-};
-
-const PLUGINS = [
-	{
-		name: "Documents",
-		hint: "Create and edit documents",
-		icon: PATHS.file,
-		tone: "bg-muted-foreground",
-	},
-	{
-		name: "Spreadsheets",
-		hint: "Generate spreadsheets",
-		icon: PATHS.sheet,
-		tone: "bg-chart-1",
-	},
-	{
-		name: "Presentations",
-		hint: "Create marketing assets",
-		icon: PATHS.slides,
-		tone: "bg-chart-5",
-	},
-	{
-		name: "Code blocks",
-		hint: "Write and edit existing code",
-		icon: PATHS.code,
-		tone: "bg-chart-3",
-	},
+// The reply arc the demo plays after a send; the component only renders the status it is given.
+const SCRIPT: [ComposerStatus, number][] = [
+	["sending", 700],
+	["thinking", 1600],
+	["streaming", 2200],
 ];
 
-const PERMISSIONS = [
-	{ name: "Auto", hint: "Agent decides by itself", icon: PATHS.gauge },
-	{ name: "Manual", hint: "Always ask before making a change", icon: PATHS.manual },
-	{ name: "Plan mode", hint: "Create a plan before proceeding", icon: PATHS.route },
-	{ name: "Bypass all", hint: "Agent handles permission decisions", icon: PATHS.shield },
-];
-
-const MODELS = [
-	{ value: "fable-5", name: "Fable 5" },
-	{ value: "sonnet-5", name: "Sonnet 5" },
-	{ value: "gpt-5-6-mini", name: "GPT-5.6 Mini" },
-];
-
-const EFFORTS = ["Minimal", "Low", "Medium", "High", "Extra high", "Max"];
-
-type Option = { name: string; icon: string };
-
-function Pick({
-	options,
-	value,
-	onChange,
+export function Example({
+	send,
+	status: forced,
+	variant,
 }: {
-	options: Option[];
-	value: string;
-	onChange: (next: string) => void;
+	send?: (text: string) => void;
+	status?: ComposerStatus;
+	variant?: ComposerVariant;
 }) {
-	const current = options.find((option) => option.name === value) ?? options[0];
-	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger
-				render={<ComposerChip icon={<Icon d={current?.icon ?? ""} />} menu />}
-			>
-				{value}
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="start" side="top" size="sm" className="w-max min-w-40">
-				{options.map((option) => (
-					<ComposerMenuItem key={option.name} onClick={() => onChange(option.name)}>
-						<ComposerMenuIcon>
-							<Icon d={option.icon} className="size-4" />
-						</ComposerMenuIcon>
-						<ComposerMenuTitle>{option.name}</ComposerMenuTitle>
-					</ComposerMenuItem>
-				))}
-			</DropdownMenuContent>
-		</DropdownMenu>
-	);
-}
-
-const BRANCHES = [
-	{ name: "Main", icon: PATHS.branch },
-	{ name: "feature/pricing", icon: PATHS.branch },
-];
-const PROJECTS = [
-	{ name: "project-sea", icon: PATHS.folder },
-	{ name: "docs", icon: PATHS.folder },
-];
-const AGENTS = [
-	{ name: "Agent", icon: PATHS.infinity },
-	{ name: "Ask", icon: PATHS.chat },
-	{ name: "Plan", icon: PATHS.plan },
-];
-
-export function Example({ send }: { send?: (text: string) => void }) {
 	const [value, setValue] = useState("");
-	const [files, setFiles] = useState<string[]>([]);
-	const [branch, setBranch] = useState("Main");
-	const [project, setProject] = useState("project-sea");
-	const [agent, setAgent] = useState("Agent");
-	const [mode, setMode] = useState("Auto");
-	const [model, setModel] = useState("fable-5");
+	const [files, setFiles] = useState<ComposerAttachmentData[]>(COMPOSER_ATTACHMENTS);
+	const [mode, setMode] = useState("Bypass all");
+	const [model, setModel] = useState("gpt-5-6-mini");
 	const [effort, setEffort] = useState(2);
-	const permission = PERMISSIONS.find((entry) => entry.name === mode) ?? PERMISSIONS[0];
+	const [status, setStatus] = useState<ComposerStatus>("idle");
+	const [viewer, setViewer] = useState<number | null>(null);
+	const [note, setNote] = useState("");
+	const images = files.flatMap((file) =>
+		file.src ? [{ src: file.src, alt: file.name }] : [],
+	);
+	const timers = useRef<number[]>([]);
+	const picks = useRef(0);
+	const permission =
+		COMPOSER_PERMISSIONS.find((entry) => entry.name === mode) ?? COMPOSER_PERMISSIONS[0];
+
+	// Uploads land one at a time: the first file still climbing advances, the rest wait.
+	const uploading = files.some((file) => file.progress !== undefined);
+	useEffect(() => {
+		if (!uploading) return;
+		const tick = window.setInterval(() => {
+			setFiles((all) => {
+				const index = all.findIndex((file) => file.progress !== undefined);
+				if (index < 0) return all;
+				return all.map((file, i) => {
+					if (i !== index) return file;
+					const next = (file.progress ?? 0) + 12;
+					return { ...file, progress: next >= 100 ? undefined : next };
+				});
+			});
+		}, 120);
+		return () => window.clearInterval(tick);
+	}, [uploading]);
+
+	const clear = () => {
+		for (const id of timers.current) window.clearTimeout(id);
+		timers.current = [];
+	};
+	useEffect(() => clear, []);
+
+	const play = () => {
+		clear();
+		let at = 0;
+		for (const [step, ms] of SCRIPT) {
+			timers.current.push(window.setTimeout(() => setStatus(step), at));
+			at += ms;
+		}
+		timers.current.push(window.setTimeout(() => setStatus("idle"), at));
+	};
+
+	const paste = (picked: File[]) => {
+		setFiles((all) => [
+			...all,
+			...picked.map((file, i) => ({
+				id: `paste-${Date.now()}-${i}`,
+				name: file.name || "Pasted image.png",
+				kind: kindOf(file),
+				src: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+				progress: 0,
+			})),
+		]);
+	};
+
+	const attach = () => {
+		const pick = COMPOSER_PICKS[picks.current % COMPOSER_PICKS.length];
+		picks.current += 1;
+		if (!pick) return;
+		setFiles((all) => [...all, { ...pick, id: `pick-${picks.current}`, progress: 0 }]);
+	};
 
 	return (
-		<Composer value={value} onValueChange={setValue} onSubmit={(text) => send?.(text)}>
-			<ComposerFooter>
-				<Pick options={BRANCHES} value={branch} onChange={setBranch} />
-				<Pick options={PROJECTS} value={project} onChange={setProject} />
-				<span className="ms-auto flex items-center gap-2">
-					<Pick options={AGENTS} value={agent} onChange={setAgent} />
-					<ComposerContext percent={57} className="ms-0" />
-				</span>
-			</ComposerFooter>
-			<ComposerFiles>
-				{files.map((name) => (
-					<ComposerAttachment
-						key={name}
-						name={name}
-						icon={<Icon d={PATHS.sheet} />}
-						onRemove={() => setFiles((all) => all.filter((entry) => entry !== name))}
-					/>
-				))}
-			</ComposerFiles>
-			<ComposerInput placeholder="Hi, what do you need today?" minRows={1} />
-			<ComposerToolbar>
-				<ComposerActions>
-					<ComposerMenuLabel>Add</ComposerMenuLabel>
-					<ComposerMenuItem
-						onClick={() => setFiles((all) => [...all, `file-${all.length + 1}.xlsx`])}
-					>
-						<ComposerMenuIcon>
-							<Icon d={PATHS.clip} className="size-4" />
-						</ComposerMenuIcon>
-						<ComposerMenuTitle>Files and folders</ComposerMenuTitle>
-					</ComposerMenuItem>
-					<ComposerMenuItem>
-						<ComposerMenuIcon>
-							<Icon d={PATHS.goal} className="size-4" />
-						</ComposerMenuIcon>
-						<ComposerMenuTitle>Goal</ComposerMenuTitle>
-						<ComposerMenuHint>Set a goal for faster results</ComposerMenuHint>
-					</ComposerMenuItem>
-					<ComposerMenuItem>
-						<ComposerMenuIcon>
-							<Icon d={PATHS.plan} className="size-4" />
-						</ComposerMenuIcon>
-						<ComposerMenuTitle>Plan mode</ComposerMenuTitle>
-						<ComposerMenuHint>Manage complex tasks</ComposerMenuHint>
-					</ComposerMenuItem>
-					<ComposerMenuLabel>Plugins</ComposerMenuLabel>
-					{PLUGINS.map((plugin) => (
-						<ComposerMenuItem key={plugin.name}>
-							<ComposerMenuIcon>
-								<span
-									className={`grid size-4 place-items-center rounded text-white ${plugin.tone}`}
-								>
-									<Icon d={plugin.icon} className="size-2.5" />
-								</span>
-							</ComposerMenuIcon>
-							<ComposerMenuTitle>{plugin.name}</ComposerMenuTitle>
-							<ComposerMenuHint>{plugin.hint}</ComposerMenuHint>
-						</ComposerMenuItem>
+		<div className="flex w-full flex-col items-center gap-5">
+			<p className="text-balance text-center font-medium text-2xl text-foreground tracking-tight">
+				What should we work on?
+			</p>
+			<Composer
+				variant={variant}
+				value={value}
+				onValueChange={setValue}
+				status={forced ?? status}
+				onStop={() => {
+					clear();
+					setStatus("idle");
+				}}
+				onRetry={play}
+				onAttach={paste}
+				pasteFormat="markdown"
+				onSubmit={(text) => {
+					send?.(text);
+					setFiles([]);
+					play();
+				}}
+			>
+				<ComposerHeader>
+					{files.map((file) => (
+						<ComposerAttachment
+							key={file.id}
+							attachment={file}
+							onRemove={() => setFiles((all) => all.filter((f) => f.id !== file.id))}
+							onOpen={() =>
+								file.src
+									? setViewer(images.findIndex((image) => image.src === file.src))
+									: setNote(`Previewing ${file.name}`)
+							}
+						/>
 					))}
-				</ComposerActions>
-				<DropdownMenu>
-					<DropdownMenuTrigger
-						render={<ComposerMode icon={<Icon d={permission?.icon ?? PATHS.gauge} />} />}
-					>
-						{mode}
-					</DropdownMenuTrigger>
-					<DropdownMenuContent
-						align="start"
-						side="top"
-						size="sm"
-						className="w-max min-w-72"
-					>
-						<ComposerMenuLabel className="flex items-center justify-between">
-							Permissions
-							<span className="font-normal">Learn more</span>
-						</ComposerMenuLabel>
-						{PERMISSIONS.map((entry) => (
-							<ComposerMenuItem key={entry.name} onClick={() => setMode(entry.name)}>
+				</ComposerHeader>
+				<ComposerContent
+					placeholder="Hi, what do you need today? Try @, # or /"
+					people={MENTION_PEOPLE}
+					channels={MENTION_CHANNELS}
+					triggers={COMPOSER_COMMANDS}
+					renderMentionCard={(mention) => <MentionCard mention={mention} />}
+					onMentionAdd={(mention) => setNote(`Notified ${mention.label}`)}
+					onMentionClick={(mention) =>
+						setNote(
+							`Opened ${mention.kind === "person" ? mention.label : `${mention.char}${mention.label}`}`,
+						)
+					}
+				>
+					{variant === "split" ? <ComposerSubmit /> : null}
+				</ComposerContent>
+				<ComposerFooter>
+					<ComposerFooterStart>
+						<ComposerActions>
+							<ComposerMenuLabel>Add</ComposerMenuLabel>
+							<ComposerMenuItem onClick={attach}>
 								<ComposerMenuIcon>
-									<Icon d={entry.icon} className="size-4" />
+									<Icon d={COMPOSER_PATHS.clip} />
 								</ComposerMenuIcon>
-								<ComposerMenuTitle>{entry.name}</ComposerMenuTitle>
-								<ComposerMenuHint>{entry.hint}</ComposerMenuHint>
+								<ComposerMenuTitle>Files and folders</ComposerMenuTitle>
 							</ComposerMenuItem>
-						))}
-					</DropdownMenuContent>
-				</DropdownMenu>
-				<ComposerTools>
-					<ComposerModelPicker>
-						<ComposerModelTrigger>
-							{MODELS.find((entry) => entry.value === model)?.name}
-						</ComposerModelTrigger>
-						<ComposerModelContent>
-							<ComposerModelLabel>Models</ComposerModelLabel>
-							<ComposerModelGroup value={model} onValueChange={setModel}>
-								{MODELS.map((entry) => (
-									<ComposerModelItem
-										key={entry.value}
-										value={entry.value}
-										label={entry.name}
+							<ComposerMenuItem>
+								<ComposerMenuIcon>
+									<Icon d={COMPOSER_PATHS.goal} />
+								</ComposerMenuIcon>
+								<ComposerMenuTitle>Goal</ComposerMenuTitle>
+								<ComposerMenuHint>Set a goal for faster results</ComposerMenuHint>
+							</ComposerMenuItem>
+							<ComposerMenuItem onClick={() => setMode("Plan mode")}>
+								<ComposerMenuIcon>
+									<Icon d={COMPOSER_PATHS.plan} />
+								</ComposerMenuIcon>
+								<ComposerMenuTitle>Plan mode</ComposerMenuTitle>
+								<ComposerMenuHint>Manage complex tasks</ComposerMenuHint>
+							</ComposerMenuItem>
+							<ComposerMenuLabel>Plugins</ComposerMenuLabel>
+							{COMPOSER_PLUGINS.map((plugin) => (
+								<ComposerMenuItem key={plugin.name}>
+									<ComposerMenuIcon>
+										<span
+											className={`grid size-5 place-items-center rounded-md text-white ${plugin.tone}`}
+										>
+											<Icon d={plugin.icon} className="size-3" />
+										</span>
+									</ComposerMenuIcon>
+									<ComposerMenuTitle>{plugin.name}</ComposerMenuTitle>
+									<ComposerMenuHint>{plugin.hint}</ComposerMenuHint>
+								</ComposerMenuItem>
+							))}
+						</ComposerActions>
+						<DropdownMenu>
+							<DropdownMenuTrigger
+								render={
+									<ComposerMode
+										icon={<Icon d={permission?.icon ?? COMPOSER_PATHS.gauge} />}
 									/>
+								}
+							>
+								{mode}
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="start" side="top" className="w-max min-w-64">
+								<ComposerMenuLabel>
+									Permissions
+									<a href="#permissions">
+										Learn more<span className="sr-only"> about permissions</span>
+									</a>
+								</ComposerMenuLabel>
+								{COMPOSER_PERMISSIONS.map((entry) => (
+									<ComposerMenuItem
+										key={entry.name}
+										active={entry.name === mode}
+										onClick={() => setMode(entry.name)}
+									>
+										<ComposerMenuIcon>
+											<Icon d={entry.icon} />
+										</ComposerMenuIcon>
+										<ComposerMenuText>
+											<ComposerMenuTitle>{entry.name}</ComposerMenuTitle>
+											<ComposerMenuHint>{entry.hint}</ComposerMenuHint>
+										</ComposerMenuText>
+									</ComposerMenuItem>
 								))}
-							</ComposerModelGroup>
-							<ComposerEffort
-								value={effort}
-								onValueChange={setEffort}
-								levels={EFFORTS.length}
-								format={(n) => EFFORTS[n] ?? ""}
-							/>
-						</ComposerModelContent>
-					</ComposerModelPicker>
-					<ComposerVoice />
-					<ComposerSubmit />
-				</ComposerTools>
-			</ComposerToolbar>
-		</Composer>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</ComposerFooterStart>
+					{variant === "split" ? (
+						<ComposerFooterNote>
+							Agents can make mistakes. Check important work.
+						</ComposerFooterNote>
+					) : null}
+					<ComposerFooterEnd>
+						<ComposerModelPicker>
+							<ComposerModelTrigger>
+								{COMPOSER_MODELS.find((entry) => entry.value === model)?.name}
+							</ComposerModelTrigger>
+							<ComposerModelContent>
+								<ComposerModelLabel>Models</ComposerModelLabel>
+								<ComposerModelGroup value={model} onValueChange={setModel}>
+									{COMPOSER_MODELS.map((entry) => (
+										<ComposerModelItem
+											key={entry.value}
+											value={entry.value}
+											label={entry.name}
+										/>
+									))}
+								</ComposerModelGroup>
+								<ComposerEffort
+									value={effort}
+									onValueChange={setEffort}
+									levels={COMPOSER_EFFORTS.length}
+									format={(n) => COMPOSER_EFFORTS[n] ?? ""}
+								/>
+							</ComposerModelContent>
+						</ComposerModelPicker>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							aria-label="Start voice input"
+							className="rounded-full"
+						>
+							<Icon d={COMPOSER_PATHS.mic} />
+						</Button>
+						{variant === "split" ? null : <ComposerSubmit />}
+					</ComposerFooterEnd>
+				</ComposerFooter>
+			</Composer>
+			<Lightbox
+				images={images}
+				open={viewer !== null}
+				onOpenChange={(next) => {
+					if (!next) setViewer(null);
+				}}
+				index={viewer ?? 0}
+				onIndexChange={setViewer}
+			>
+				<LightboxContent>
+					<LightboxToolbar>
+						<LightboxPrevious />
+						<LightboxCounter />
+						<LightboxNext />
+						<LightboxClose className="ms-auto" />
+					</LightboxToolbar>
+					<LightboxBody>
+						<LightboxStage />
+					</LightboxBody>
+				</LightboxContent>
+			</Lightbox>
+			<p className="h-5 text-muted-foreground text-sm" aria-live="polite">
+				{note}
+			</p>
+			<div className="flex flex-wrap justify-center gap-2">
+				{COMPOSER_SUGGESTIONS.map((text) => (
+					<Button
+						key={text}
+						type="button"
+						variant="outline"
+						size="sm"
+						roundness="full"
+						onClick={() => setValue(text)}
+					>
+						{text}
+					</Button>
+				))}
+			</div>
+		</div>
 	);
 }

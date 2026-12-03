@@ -3,10 +3,10 @@
 import {
 	Composer,
 	ComposerActions,
-	ComposerChip,
-	ComposerContext,
+	ComposerContent,
 	ComposerFooter,
-	ComposerInput,
+	ComposerFooterEnd,
+	ComposerFooterStart,
 	ComposerMenuIcon,
 	ComposerMenuItem,
 	ComposerMenuLabel,
@@ -18,16 +18,12 @@ import {
 	ComposerModelPicker,
 	ComposerModelTrigger,
 	ComposerSubmit,
-	ComposerToolbar,
-	ComposerTools,
-	ComposerVoice,
 	Conversation,
 	ConversationContent,
 	ConversationFooter,
 	ConversationScrollButton,
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuTrigger,
+	type ConversationSize,
+	type ConversationVariant,
 	Message,
 	MessageBubble,
 	MessageContent,
@@ -57,74 +53,26 @@ function Icon({ d, className }: { d: string; className?: string }) {
 }
 
 const PATHS = {
-	branch:
-		"M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9",
-	folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z",
 	clip: "M21 12.5 12.7 20.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8",
-	infinity: "M18.2 8.5a4 4 0 1 0 0 7c2.5-2 3.8-7-6.2-7s-8.7 5-6.2 7a4 4 0 1 0 0-7",
-	chat: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z",
 	plan: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2",
 };
 
-type Option = { name: string; icon: string };
-
-const BRANCHES: Option[] = [
-	{ name: "Main", icon: PATHS.branch },
-	{ name: "feature/pricing", icon: PATHS.branch },
-];
-const PROJECTS: Option[] = [
-	{ name: "project-sea", icon: PATHS.folder },
-	{ name: "docs", icon: PATHS.folder },
-];
-const AGENTS: Option[] = [
-	{ name: "Agent", icon: PATHS.infinity },
-	{ name: "Ask", icon: PATHS.chat },
-	{ name: "Plan", icon: PATHS.plan },
-];
 const MODELS = [
 	{ value: "fable-5", name: "Fable 5" },
 	{ value: "sonnet-5", name: "Sonnet 5" },
 ];
 
-function Pick({
-	options,
-	value,
-	onChange,
+export function Example({
+	variant,
+	size,
 }: {
-	options: Option[];
-	value: string;
-	onChange: (next: string) => void;
+	variant?: ConversationVariant;
+	size?: ConversationSize;
 }) {
-	const current = options.find((option) => option.name === value) ?? options[0];
-	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger
-				render={<ComposerChip icon={<Icon d={current?.icon ?? ""} />} menu />}
-			>
-				{value}
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="start" side="top" size="sm" className="w-max min-w-40">
-				{options.map((option) => (
-					<ComposerMenuItem key={option.name} onClick={() => onChange(option.name)}>
-						<ComposerMenuIcon>
-							<Icon d={option.icon} className="size-4" />
-						</ComposerMenuIcon>
-						<ComposerMenuTitle>{option.name}</ComposerMenuTitle>
-					</ComposerMenuItem>
-				))}
-			</DropdownMenuContent>
-		</DropdownMenu>
-	);
-}
-
-export function Example() {
 	const [turns, setTurns] = useState([
 		{ id: 1, text: "Redesign the pricing page hero and tighten the CTA copy." },
 	]);
 	const [thinking, setThinking] = useState(true);
-	const [branch, setBranch] = useState("Main");
-	const [project, setProject] = useState("project-sea");
-	const [agent, setAgent] = useState("Agent");
 	const [model, setModel] = useState("fable-5");
 
 	// Stands in for your request: the reply lands after a moment and the thinking row goes away.
@@ -135,7 +83,7 @@ export function Example() {
 	}, [thinking]);
 
 	return (
-		<Conversation className="h-[26rem] w-full max-w-xl">
+		<Conversation variant={variant} size={size} className="h-[26rem] w-full max-w-xl">
 			<ConversationContent>
 				{turns.map((turn) => (
 					<Message key={turn.id} align="end" animated={false}>
@@ -157,31 +105,28 @@ export function Example() {
 			<ConversationScrollButton />
 			<ConversationFooter>
 				<Composer
+					variant="plain"
+					status={thinking ? "thinking" : "idle"}
+					onStop={() => setThinking(false)}
 					onSubmit={(text) => {
 						setTurns((all) => [...all, { id: all.length + 1, text }]);
 						setThinking(true);
 					}}
 				>
+					<ComposerContent placeholder="Ask me anything" minRows={1} />
 					<ComposerFooter>
-						<Pick options={BRANCHES} value={branch} onChange={setBranch} />
-						<Pick options={PROJECTS} value={project} onChange={setProject} />
-						<span className="ms-auto flex items-center gap-2">
-							<Pick options={AGENTS} value={agent} onChange={setAgent} />
-							<ComposerContext percent={57} className="ms-0" />
-						</span>
-					</ComposerFooter>
-					<ComposerInput placeholder="Ask me anything" minRows={1} />
-					<ComposerToolbar>
-						<ComposerActions>
-							<ComposerMenuLabel>Add</ComposerMenuLabel>
-							<ComposerMenuItem>
-								<ComposerMenuIcon>
-									<Icon d={PATHS.clip} className="size-4" />
-								</ComposerMenuIcon>
-								<ComposerMenuTitle>Files and folders</ComposerMenuTitle>
-							</ComposerMenuItem>
-						</ComposerActions>
-						<ComposerTools>
+						<ComposerFooterStart>
+							<ComposerActions>
+								<ComposerMenuLabel>Add</ComposerMenuLabel>
+								<ComposerMenuItem>
+									<ComposerMenuIcon>
+										<Icon d={PATHS.clip} className="size-4" />
+									</ComposerMenuIcon>
+									<ComposerMenuTitle>Files and folders</ComposerMenuTitle>
+								</ComposerMenuItem>
+							</ComposerActions>
+						</ComposerFooterStart>
+						<ComposerFooterEnd>
 							<ComposerModelPicker>
 								<ComposerModelTrigger>
 									{MODELS.find((entry) => entry.value === model)?.name}
@@ -199,10 +144,9 @@ export function Example() {
 									</ComposerModelGroup>
 								</ComposerModelContent>
 							</ComposerModelPicker>
-							<ComposerVoice />
 							<ComposerSubmit />
-						</ComposerTools>
-					</ComposerToolbar>
+						</ComposerFooterEnd>
+					</ComposerFooter>
 				</Composer>
 			</ConversationFooter>
 		</Conversation>

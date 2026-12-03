@@ -2,9 +2,10 @@
 import {
 	Button,
 	Composer,
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterEnd,
 	ComposerSubmit,
-	ComposerToolbar,
 	formatStepTime,
 	PlanRunner,
 	PlanRunnerBody,
@@ -97,10 +98,12 @@ const current = $derived(Math.min(done + 1, plan.length));
 		</PlanRunnerSteps>
 		<PlanRunnerSteer>
 			<Composer bind:value={draft} onSubmit={steer} disabled={runState !== "running" || finished}>
-				<ComposerInput placeholder="Steer the next step…" />
-				<ComposerToolbar>
-					<ComposerSubmit />
-				</ComposerToolbar>
+				<ComposerContent placeholder="Steer the next step…" />
+				<ComposerFooter>
+					<ComposerFooterEnd>
+						<ComposerSubmit />
+					</ComposerFooterEnd>
+				</ComposerFooter>
 			</Composer>
 		</PlanRunnerSteer>
 	</PlanRunnerBody>

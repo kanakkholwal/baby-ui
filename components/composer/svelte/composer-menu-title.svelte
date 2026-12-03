@@ -12,4 +12,4 @@ let {
 const ctx = composerState("ComposerMenuTitle");
 </script>
 
-<span class={cn(ctx.styles.menuTitle(), classProp)} {...rest}>{@render children?.()}</span>
+<span data-slot="composer-menu-title" class={cn(ctx.styles.menuTitle(), classProp)} {...rest}>{@render children?.()}</span>

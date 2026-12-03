@@ -19,7 +19,8 @@ scroll rounding without feeling loose.
 - `ConversationContent`: the scrollable transcript itself (`role="log"`, live region).
 - `ConversationEmpty`: placeholder shown before the first turn; an `Empty`, so fill it with
   `EmptyHeader`, `EmptyTitle` and `EmptyDescription`.
-- `ConversationScrollButton`: the jump-to-latest control; appears only once detached.
+- `ConversationScrollButton`: the jump-to-latest control; appears only once detached, over the transcript and never over the footer.
+- `ConversationFooter`: the row under the transcript for a `Composer`. Inside `framed`, use `Composer variant="plain"` so the rims don't stack.
 
 ```tsx
 <Conversation>

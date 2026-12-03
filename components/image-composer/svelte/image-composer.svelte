@@ -19,8 +19,10 @@ let {
 	...rest
 }: Omit<
 	ComponentProps<typeof Composer>,
-	"onSubmit" | "variant" | "class" | "children"
+	"onSubmit" | "variant" | "class" | "children" | "status"
 > & {
+	/** A run is in progress: send becomes stop. */
+	loading?: boolean;
 	/** The chosen shape's value; bindable. Starts at the first shape. */
 	shape?: string;
 	shapes?: ImageShape[];
@@ -59,7 +61,7 @@ const root = $derived(imageComposer({ variant }).root());
 		{...rest}
 		bind:value
 		variant="bare"
-		{loading}
+		status={loading ? "streaming" : "idle"}
 		onSubmit={(prompt) => onSubmit?.(prompt, current)}
 	>
 		{@render children?.()}

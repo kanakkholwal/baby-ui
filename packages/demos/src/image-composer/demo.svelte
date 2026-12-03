@@ -1,8 +1,9 @@
 <script lang="ts">
 import {
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterStart,
 	ComposerSubmit,
-	ComposerToolbar,
 	ImageComposer,
 	ImageComposerModel,
 	ImageComposerShapes,
@@ -27,13 +28,15 @@ let making = $state(false);
 			setTimeout(() => (making = false), 3000);
 		}}
 	>
-		<ComposerInput placeholder="Describe the picture you want" minRows={2} />
-		<ComposerToolbar>
-			<ImageComposerShapes />
+		<ComposerContent placeholder="Describe the picture you want" minRows={2} />
+		<ComposerFooter>
+			<ComposerFooterStart>
+				<ImageComposerShapes />
+			</ComposerFooterStart>
 			<ImageComposerTools>
 				<ImageComposerModel>SDXL Turbo</ImageComposerModel>
 				<ComposerSubmit />
 			</ImageComposerTools>
-		</ComposerToolbar>
+		</ComposerFooter>
 	</ImageComposer>
 </div>

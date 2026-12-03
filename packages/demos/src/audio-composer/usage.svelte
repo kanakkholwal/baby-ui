@@ -4,9 +4,10 @@ import {
 	AudioComposerDuration,
 	AudioComposerStyle,
 	AudioComposerTools,
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterStart,
 	ComposerSubmit,
-	ComposerToolbar,
 } from "@baby-ui/svelte";
 </script>
 
@@ -14,12 +15,14 @@ import {
 	presets={["Cinematic", "Lo-fi", "Ambient"]}
 	onSubmit={(prompt, { duration, preset }) => console.log(prompt, duration, preset)}
 >
-	<ComposerInput placeholder="Describe the sound you want" />
-	<ComposerToolbar>
-		<AudioComposerDuration />
-		<AudioComposerStyle />
+	<ComposerContent placeholder="Describe the sound you want" />
+	<ComposerFooter>
+		<ComposerFooterStart>
+			<AudioComposerDuration />
+			<AudioComposerStyle />
+		</ComposerFooterStart>
 		<AudioComposerTools>
 			<ComposerSubmit />
 		</AudioComposerTools>
-	</ComposerToolbar>
+	</ComposerFooter>
 </AudioComposer>

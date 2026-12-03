@@ -11,7 +11,7 @@ export const attachment = defineComponent({
 		"Composable file attachments for chat: chips in a scrolling composer row, full rows or image tiles, with an upload ring, a file-type badge, retry and a remove that folds the chip away.",
 	category: "agents",
 	status: "stable",
-	variants: variantsOf(attachmentVariants, ["variant", "status"]),
+	variants: variantsOf(attachmentVariants, ["variant", "status", "kind"]),
 	props: [
 		{
 			name: "variant",
@@ -28,6 +28,20 @@ export const attachment = defineComponent({
 				"Attachment: uploading shows a progress ring (a bar on `card`), error tints the edge and offers AttachmentRetry.",
 			default: "ready",
 			control: { kind: "select", options: STATUSES },
+		},
+		{
+			name: "kind",
+			type: '"image" | "document" | "spreadsheet" | "presentation" | "code" | "video" | "file"',
+			description:
+				"Attachment: the badge tint and duotone glyph, and the ready meta line. Defaults to what the name's extension implies.",
+			control: { kind: "none" },
+		},
+		{
+			name: "AttachmentOpen",
+			type: "button",
+			description:
+				"Makes the whole attachment a button under its content, for your own preview or lightbox; remove and retry stay on top.",
+			control: { kind: "none" },
 		},
 		{
 			name: "progress",

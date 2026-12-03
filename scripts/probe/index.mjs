@@ -10,6 +10,8 @@ console errors, the demo renders inside its frame and the page has no horizontal
   slug ...       components to check, e.g. \`pnpm probe button signature-pad\`
   --all          every component in the catalog
   --dials        also operate every select and switch control and flag ones that change nothing
+  --icons        flag icons whose drawn ink sits over 0.75px off their control's centre
+                 (or, beside text, off the text's cap-height centre)
   --url=URL      check a running site instead (e.g. --url=http://site.baby-ui.localhost);
                  without it, the last \`pnpm build\` is served from apps/site/.svelte-kit
   --width=PX     viewport width (default 1280); try 390 for phone layout
@@ -59,6 +61,64 @@ const CANVAS = `(() => {
 		pageScroll: document.documentElement.scrollWidth - innerWidth > 1,
 		html: c.innerHTML.length + ":" + [...c.innerHTML].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0),
 	};
+})()`;
+
+// Optical centring: an icon's drawn ink (path box, not its viewBox) against the control's centre,
+// or for icon + text, against the text's cap-height centre. Offsets over 0.75px are reported.
+const ICONS = `(() => {
+	const CONTROL = "button, a, [role=menuitem], [role=option], [role=tab], [role=switch], [data-slot=badge], [data-slot$=trigger], [data-slot$=chip]";
+	const out = [];
+	const canvas = document.createElement("canvas").getContext("2d");
+	for (const svg of document.querySelectorAll("svg")) {
+		const box = svg.getBoundingClientRect();
+		if (box.width < 8 || box.width > 40 || box.height < 8) continue;
+		if (!svg.checkVisibility?.({ opacityProperty: true, visibilityProperty: true })) continue;
+		// Faded-out faces (a button's paused loading spinner) are not what the eye sees.
+		let faded = false;
+		for (let el = svg; el && !faded; el = el.parentElement) faded = parseFloat(getComputedStyle(el).opacity) < 0.05;
+		if (faded) continue;
+		// getBBox ignores masks and clip paths, so a masked glyph would measure its unmasked shapes.
+		if (svg.querySelector("mask, clipPath")) continue;
+		const host = svg.closest(CONTROL);
+		if (!host) continue;
+		let ink;
+		try { ink = svg.getBBox(); } catch { continue; }
+		const m = svg.getScreenCTM();
+		if (!m || !ink.width || !ink.height) continue;
+		const cx = m.a * (ink.x + ink.width / 2) + m.c * (ink.y + ink.height / 2) + m.e;
+		const cy = m.b * (ink.x + ink.width / 2) + m.d * (ink.y + ink.height / 2) + m.f;
+		const seen = (el) => el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) && !el.closest("svg, .sr-only");
+		const textWalker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() && seen(n.parentElement) ? 1 : 2 });
+		const text = !!textWalker.nextNode();
+		const d = (svg.querySelector("path")?.getAttribute("d") ?? svg.innerHTML).slice(0, 28);
+		const where = (host.dataset.slot ?? host.getAttribute("role") ?? host.tagName.toLowerCase()) + (host.getAttribute("aria-label") ? ' "' + host.getAttribute("aria-label").slice(0, 24) + '"' : "");
+		if (!text) {
+			const r = host.getBoundingClientRect();
+			const s = getComputedStyle(host);
+			const x = r.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft) + (r.width - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / 2;
+			const y = r.top + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop) + (r.height - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / 2;
+			const icons = [...host.querySelectorAll("svg")].filter((other) => other.getBoundingClientRect().width >= 8 && other.checkVisibility?.({ opacityProperty: true })).length;
+			const dx = icons > 1 ? 0 : cx - x, dy = cy - y;
+			if (Math.abs(dx) > 0.75 || Math.abs(dy) > 0.75) out.push({ where, d, dx: +dx.toFixed(1), dy: +dy.toFixed(1), kind: "icon" });
+			continue;
+		}
+		// The text node nearest the icon: its baseline from font metrics, then the cap-height centre.
+		const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() && seen(n.parentElement) ? 1 : 2 });
+		const node = walker.nextNode();
+		if (!node) continue;
+		const range = document.createRange();
+		range.selectNodeContents(node);
+		const line = range.getClientRects()[0];
+		if (!line) continue;
+		const s = getComputedStyle(node.parentElement);
+		canvas.font = s.font;
+		const metric = canvas.measureText("H");
+		const baseline = line.top + metric.fontBoundingBoxAscent;
+		const cap = baseline - metric.actualBoundingBoxAscent / 2;
+		const dy = cy - cap;
+		if (Math.abs(dy) > 0.75) out.push({ where, d, dx: 0, dy: +dy.toFixed(1), kind: "text" });
+	}
+	return out;
 })()`;
 
 async function settle(page) {
@@ -148,6 +208,12 @@ async function check(page, item) {
 			if (c.pageScroll) problems.push("page scrolls horizontally");
 		}
 		if (flag("dials") && !c.missing) warnings.push(...(await operateDials(page)));
+		if (flag("icons"))
+			for (const hit of await page.evaluate(ICONS)) {
+				warnings.push(
+					`icon off-centre ${hit.kind} ${hit.where} dx=${hit.dx} dy=${hit.dy} [${hit.d}]`,
+				);
+			}
 		problems.push(
 			...page.errors.map((e) => `console: ${e.split("\n")[0].slice(0, 160)}`),
 		);

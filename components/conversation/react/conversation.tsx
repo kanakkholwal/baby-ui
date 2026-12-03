@@ -6,18 +6,23 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
-	useId,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
+import { Button } from "../../button/react/button";
 import { Empty } from "../../empty/react/empty";
 import { cn } from "../../lib/cn";
 import { ScrollArea } from "../../scroll-area/react/scroll-area";
 import { createRail, type RailState } from "../rail";
-import { type ConversationVariant, conversation, conversationRail } from "../variants";
+import {
+	type ConversationSize,
+	type ConversationVariant,
+	conversation,
+	conversationRail,
+} from "../variants";
 
-export type { ConversationVariant };
+export type { ConversationSize, ConversationVariant };
 
 type ConversationCtx = {
 	follow: boolean;
@@ -29,6 +34,7 @@ type ConversationCtx = {
 	scrollingToBottomRef: React.MutableRefObject<boolean>;
 	scrollToBottom: (behavior?: ScrollBehavior) => void;
 	variant: ConversationVariant;
+	styles: ReturnType<typeof conversation>;
 	viewport: HTMLDivElement | null;
 	setViewport: (el: HTMLDivElement | null) => void;
 };
@@ -47,8 +53,10 @@ export interface ConversationProps extends Omit<ComponentProps<"div">, "children
 	threshold?: number;
 	/** Fires when the reader leaves the newest message (false) or returns to it (true). */
 	onFollowChange?: (following: boolean) => void;
-	/** `framed` is a muted card around the transcript and footer; `plain` has no surface. */
+	/** `framed` is Card's rim around the transcript, with the footer in the rim; `plain` has no surface. */
 	variant?: ConversationVariant;
+	/** How wide the transcript column grows before it centres. */
+	size?: ConversationSize;
 }
 
 /** Follows new turns while the reader is already at the bottom, and stops the moment
@@ -57,10 +65,12 @@ export function Conversation({
 	children,
 	threshold = 80,
 	onFollowChange,
-	variant = "framed",
+	variant = "plain",
+	size = "default",
 	className,
 	...props
 }: ConversationProps) {
+	const styles = conversation({ variant, size });
 	const [follow, setFollow] = useState(true);
 	const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
 	const reported = useRef(true);
@@ -97,10 +107,11 @@ export function Conversation({
 			scrollingToBottomRef,
 			scrollToBottom,
 			variant,
+			styles,
 			viewport,
 			setViewport,
 		}),
-		[follow, atBottom, threshold, scrollToBottom, variant, viewport],
+		[follow, atBottom, threshold, scrollToBottom, variant, styles, viewport],
 	);
 
 	return (
@@ -109,7 +120,8 @@ export function Conversation({
 				data-slot="conversation"
 				data-state={follow ? "following" : "paused"}
 				data-variant={variant}
-				className={cn(conversation({ variant }).root(), className)}
+				data-size={size}
+				className={cn(styles.root(), className)}
 				{...props}
 			>
 				{children}
@@ -141,6 +153,7 @@ export function ConversationContent({
 		viewportRef,
 		scrollingToBottomRef,
 		setViewport,
+		styles,
 	} = useConversation();
 	const [scrollable, setScrollable] = useState(false);
 	const previousScrollTop = useRef(0);
@@ -219,7 +232,7 @@ export function ConversationContent({
 			data-slot="conversation-content"
 			data-state={follow ? "following" : "paused"}
 			maxHeight="none"
-			className={cn("min-h-0 flex-1", className)}
+			className={cn(styles.content(), className)}
 			viewportRef={(el) => {
 				viewportRef.current = el;
 				setViewport(el);
@@ -247,10 +260,7 @@ export function ConversationContent({
 			<div
 				ref={transcriptRef}
 				data-slot="conversation-transcript"
-				className={cn(
-					"mx-auto flex min-h-full w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6",
-					transcriptClassName,
-				)}
+				className={cn(styles.transcript(), transcriptClassName)}
 			>
 				{children}
 			</div>
@@ -260,11 +270,11 @@ export function ConversationContent({
 
 /** The strip under the transcript, for a Composer. It stays put while the transcript scrolls. */
 export function ConversationFooter({ className, ...props }: ComponentProps<"div">) {
-	const variant = useConversation().variant;
+	const { styles } = useConversation();
 	return (
 		<div
 			data-slot="conversation-footer"
-			className={cn(conversation({ variant }).footer(), className)}
+			className={cn(styles.footer(), className)}
 			{...props}
 		/>
 	);
@@ -296,17 +306,19 @@ export function ConversationScrollButton({
 	onClick,
 	...props
 }: ConversationScrollButtonProps) {
-	const { follow, atBottom, scrollToBottom } = useConversation();
+	const { follow, atBottom, scrollToBottom, styles } = useConversation();
 	const visible = !follow && !atBottom;
-	const labelId = useId();
 
 	return (
-		<div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-4">
-			<button
+		<div className={styles.scrollDock()}>
+			<Button
 				type="button"
+				variant="secondary"
+				size="icon"
+				roundness="full"
 				data-slot="conversation-scroll-button"
 				data-state={visible ? "visible" : "hidden"}
-				aria-labelledby={labelId}
+				aria-label={label}
 				aria-hidden={!visible}
 				disabled={!visible}
 				tabIndex={visible ? undefined : -1}
@@ -317,19 +329,10 @@ export function ConversationScrollButton({
 					scrollToBottom(reducedMotion ? "auto" : "smooth");
 					onClick?.();
 				}}
-				className={cn(
-					"pointer-events-auto inline-flex size-9 items-center justify-center rounded-full bg-popover text-foreground shadow-(--overlay-shadow) transition-[opacity,translate] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] hover:bg-accent motion-reduce:transition-none",
-					visible
-						? "translate-y-0 opacity-100"
-						: "pointer-events-none translate-y-1.5 opacity-0",
-					className,
-				)}
+				className={cn(styles.scrollButton(), className)}
 				{...props}
 			>
-				<span id={labelId} className="sr-only">
-					{label}
-				</span>
-				<svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
+				<svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
 					<path
 						d="M8 3.5V13M4 9l4 4 4-4"
 						stroke="currentColor"
@@ -338,7 +341,7 @@ export function ConversationScrollButton({
 						strokeLinejoin="round"
 					/>
 				</svg>
-			</button>
+			</Button>
 		</div>
 	);
 }

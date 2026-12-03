@@ -12,7 +12,7 @@ let {
 const ctx = composerState("ComposerFooter");
 </script>
 
-<!-- The row around the card: chips on the left, the context ring on the right. -->
+<!-- The bottom row:ComposerFooterStart on the left, ComposerFooterEnd on the right. It never wraps. -->
 <div data-slot="composer-footer" class={cn(ctx.styles.footer(), classProp)} {...rest}>
 	{@render children?.()}
 </div>

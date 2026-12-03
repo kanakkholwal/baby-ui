@@ -16,6 +16,7 @@ let {
 	maxHeight,
 	bare = false,
 	class: classProp,
+	fullscreen = false,
 }: {
 	framework: Framework;
 	slug: string;
@@ -28,6 +29,7 @@ let {
 	/** No rim and no dot grid: the canvas fills a frame the caller already draws. */
 	bare?: boolean;
 	class?: string;
+	fullscreen?: boolean;
 } = $props();
 
 const react = $derived(framework === "react" && !content);
@@ -62,6 +64,7 @@ $effect(() => {
 			bare
 				? "min-h-80 rounded-[inherit]"
 				: "min-h-88 rounded-control bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]",
+				fullscreen && "min-h-[calc(100dvh-2rem)]"
 		]}
 	>
 		{#if content}

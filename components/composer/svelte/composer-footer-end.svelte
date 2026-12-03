@@ -9,10 +9,10 @@ let {
 	children,
 	...rest
 }: HTMLAttributes<HTMLDivElement> & { children?: Snippet } = $props();
-const ctx = composerState("ComposerTools");
+const ctx = composerState("ComposerFooterEnd");
 </script>
 
-<!-- The group on the right of the toolbar: the model, voice and send. -->
-<div data-slot="composer-tools" class={cn(ctx.styles.tools(), classProp)} {...rest}>
+<!-- The model, voice and send; it keeps its full width. -->
+<div data-slot="composer-footer-end" class={cn(ctx.styles.footerEnd(), classProp)} {...rest}>
 	{@render children?.()}
 </div>

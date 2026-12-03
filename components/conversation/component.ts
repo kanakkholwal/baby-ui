@@ -1,4 +1,8 @@
-import { defineComponent } from "@baby-ui/registry-schema";
+import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
+import { conversation as conversationVariants } from "./variants";
+
+const VARIANTS = ["framed", "plain"];
+const SIZES = ["sm", "default", "full"];
 
 export const conversation = defineComponent({
 	slug: "conversation",
@@ -7,7 +11,24 @@ export const conversation = defineComponent({
 		"Transcript viewport that follows new turns only when the reader is at the bottom.",
 	category: "agents",
 	status: "stable",
+	variants: variantsOf(conversationVariants, ["variant", "size"]),
 	props: [
+		{
+			name: "variant",
+			type: VARIANTS.map((v) => `"${v}"`).join(" | "),
+			description:
+				"Conversation: framed sets the transcript in a card rim with the footer in the rim; plain has no surface.",
+			default: "plain",
+			control: { kind: "select", options: VARIANTS },
+		},
+		{
+			name: "size",
+			type: SIZES.map((v) => `"${v}"`).join(" | "),
+			description:
+				"Conversation: how wide the transcript column grows before it centres.",
+			default: "default",
+			control: { kind: "select", options: SIZES },
+		},
 		{
 			name: "threshold",
 			type: "number",

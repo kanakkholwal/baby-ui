@@ -5,5 +5,5 @@ import ComposerChip from "./composer-chip.svelte";
 let props: ComponentProps<typeof ComposerChip> = $props();
 </script>
 
-<!-- The mode chip in the toolbar, such as permissions. It shows only while the card is expanded. -->
-<ComposerChip data-composer="mode" {...props} />
+<!-- The mode chip, such as permissions; render it through a DropdownMenuTrigger child. -->
+<ComposerChip data-composer="mode" menu {...props} />

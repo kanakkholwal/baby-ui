@@ -22,8 +22,10 @@ let {
 	...rest
 }: Omit<
 	ComponentProps<typeof Composer>,
-	"onSubmit" | "variant" | "class" | "children"
+	"onSubmit" | "variant" | "class" | "children" | "status"
 > & {
+	/** A run is in progress: send becomes stop. */
+	loading?: boolean;
 	/** The style choices, e.g. "Cinematic" or "Lo-fi". */
 	presets: string[];
 	/** The chosen style; bindable. Starts at the first one. */
@@ -80,7 +82,7 @@ const root = $derived(audioComposer({ variant }).root());
 		{...rest}
 		bind:value
 		variant="bare"
-		{loading}
+		status={loading ? "streaming" : "idle"}
 		onSubmit={(prompt) => onSubmit?.(prompt, { duration, preset: chosen })}
 	>
 		{@render children?.()}

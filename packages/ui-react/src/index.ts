@@ -36,9 +36,9 @@ export { type AspectRatioProps, AspectRatio, type AspectRatioImageProps, AspectR
 export { aspectRatio, type AspectRatioMotion, type AspectRatioFit } from "@baby-ui/components/react/aspect-ratio";
 export { AssetMenu, AssetMenuTrigger, AssetMenuContent, AssetMenuLabel, AssetMenuSeparator, AssetMenuPreview, AssetMenuCopyItem, AssetMenuLinkItem } from "@baby-ui/components/react/asset-menu";
 export { assetMenu, type AssetMenuVariant } from "@baby-ui/components/react/asset-menu";
-export { type AttachmentsProps, Attachments, type AttachmentProps, Attachment, type AttachmentPreviewProps, AttachmentPreview, AttachmentContent, AttachmentName, type AttachmentMetaProps, AttachmentMeta, AttachmentProgress, AttachmentRemove, AttachmentRetry } from "@baby-ui/components/react/attachment";
+export { type AttachmentsProps, Attachments, type AttachmentProps, Attachment, type AttachmentPreviewProps, AttachmentPreview, AttachmentContent, AttachmentName, type AttachmentMetaProps, AttachmentMeta, AttachmentProgress, AttachmentRemove, AttachmentRetry, AttachmentOpen } from "@baby-ui/components/react/attachment";
 export { type AttachmentLabels, ATTACHMENT_LABELS } from "@baby-ui/components/react/attachment";
-export { attachments, attachment, type AttachmentsVariant, type AttachmentVariant, type AttachmentStatus, ATTACHMENT_ICON, fileType } from "@baby-ui/components/react/attachment";
+export { attachments, attachment, type AttachmentsVariant, type AttachmentVariant, type AttachmentStatus, type AttachmentKind, ATTACHMENT_ERROR_ICON, ATTACHMENT_GLYPHS, attachmentKind, fileType } from "@baby-ui/components/react/attachment";
 export { useAudioComposer, AudioComposer, AudioComposerDuration, AudioComposerStyle, AudioComposerTools } from "@baby-ui/components/react/audio-composer";
 export { stepDuration, formatLength, AUDIO_COMPOSER_ICONS } from "@baby-ui/components/react/audio-composer";
 export { audioComposer, type AudioComposerVariant } from "@baby-ui/components/react/audio-composer";
@@ -164,9 +164,9 @@ export { comparisonTable, type ComparisonTableVariant } from "@baby-ui/component
 export { type ComposedChartProps, ComposedChart, type SeriesBarProps, SeriesBar } from "@baby-ui/components/react/composed-chart";
 export { seriesBarWidth, seriesBarOffset, seriesBarDelay, localProgress } from "@baby-ui/components/react/composed-chart";
 export { seriesBar, type SeriesBarVariant } from "@baby-ui/components/react/composed-chart";
-export { type ComposerProps, Composer, type ComposerInputProps, ComposerInput, ComposerToolbar, type ComposerActionsProps, ComposerActions, ComposerMenuLabel, ComposerMenuItem, ComposerMenuIcon, ComposerMenuTitle, ComposerMenuHint, ComposerModelPicker, ComposerModelTrigger, ComposerModelContent, ComposerModelLabel, ComposerModelGroup, ComposerModelItem, type ComposerEffortProps, ComposerEffort, type ComposerSubmitProps, ComposerSubmit, ComposerTools, ComposerVoice, ComposerFiles, ComposerAttachment, ComposerFooter, ComposerChip, ComposerMode, ComposerContext } from "@baby-ui/components/react/composer";
-export { type ComposerSnapshot, settleComposer, snapshotComposer, playComposer } from "@baby-ui/components/react/composer";
-export { composer, type ComposerVariant, type ComposerSize, COMPOSER_LINE_HEIGHT, CONTEXT_RING_LENGTH, contextOffset } from "@baby-ui/components/react/composer";
+export { type ComposerProps, Composer, type ComposerHeaderProps, ComposerHeader, ComposerAttachment, type ComposerContentProps, ComposerContent, ComposerFooter, ComposerFooterStart, ComposerFooterNote, ComposerFooterEnd, type ComposerActionsProps, ComposerActions, ComposerMenuLabel, ComposerMenuSeparator, ComposerMenuItem, ComposerMenuIcon, ComposerMenuText, ComposerMenuTitle, ComposerMenuHint, ComposerChip, ComposerMode, ComposerModelPicker, ComposerModelTrigger, ComposerModelContent, ComposerModelLabel, ComposerModelGroup, ComposerModelItem, type ComposerEffortProps, ComposerEffort, type ComposerSubmitProps, ComposerSubmit } from "@baby-ui/components/react/composer";
+export { type ComposerPasteFormat, htmlToMarkdown, pastedText, pastedFiles, insertAtCaret } from "@baby-ui/components/react/composer";
+export { composer, type ComposerVariant, type ComposerSize, type ComposerStatus, type ComposerAttachmentData, attachmentStatus, type ComposerSubmitMode, submitMode } from "@baby-ui/components/react/composer";
 export { type ConfirmMorphProps, ConfirmMorph } from "@baby-ui/components/react/confirm-morph";
 export { type ConfirmMorphState, type ConfirmMorphMode, type ConfirmMorphFace, type ConfirmOptions, createConfirmMorph } from "@baby-ui/components/react/confirm-morph";
 export { confirmMorph, type ConfirmMorphVariant, type ConfirmMorphSize } from "@baby-ui/components/react/confirm-morph";
@@ -184,7 +184,7 @@ export { type ContextMeterProps, ContextMeter, ContextMeterHeader, ContextMeterI
 export { contextMeter, type ContextMeterVariant, type ContextSegment, formatTokens, segmentColor, CONTEXT_METER_ICONS } from "@baby-ui/components/react/context-meter";
 export { type ConversationProps, Conversation, type ConversationContentProps, ConversationContent, ConversationFooter, ConversationEmpty, type ConversationScrollButtonProps, ConversationScrollButton, type ConversationRailProps, ConversationRail } from "@baby-ui/components/react/conversation";
 export { type RailState, createRail } from "@baby-ui/components/react/conversation";
-export { conversation, type ConversationVariant, conversationRail } from "@baby-ui/components/react/conversation";
+export { conversation, type ConversationVariant, type ConversationSize, conversationRail } from "@baby-ui/components/react/conversation";
 export { type CopyButtonProps, CopyButton } from "@baby-ui/components/react/copy-button";
 export { type CountdownProps, Countdown } from "@baby-ui/components/react/countdown";
 export { type CountdownUnit, COUNTDOWN_UNITS, UNIT_NAMES, toEpoch, sortUnits, countdownParts, spokenCountdown, createCountdownClock } from "@baby-ui/components/react/countdown";
@@ -469,8 +469,8 @@ export { isCurrentSection, groupHrefs, currentHref, capsuleBox } from "@baby-ui/
 export { EXPAND_OPEN_MS, EXPAND_CLOSE_MS, type ExpandSide, expandSide, slideBox, placeMark } from "@baby-ui/components/react/mega-navbar";
 export { megaNavbar, type MegaNavbarVariant } from "@baby-ui/components/react/mega-navbar";
 export { type MentionInputProps, MentionInput } from "@baby-ui/components/react/mention-input";
-export { type MentionKind, type MentionPerson, type MentionChannel, type Mention, type MentionValue, type MentionTrigger, type MentionSuggestion, EMPTY_MENTIONS, mentionText, serializeMentions, reconcileMentions, findTrigger, suggestMentions, insertMention, snapOutOfMentions } from "@baby-ui/components/react/mention-input";
-export { mentionInput, type MentionInputSize } from "@baby-ui/components/react/mention-input";
+export { type MentionKind, type MentionPerson, type MentionChannel, type MentionItem, type MentionTriggerConfig, type Mention, type MentionValue, type MentionTrigger, type MentionSuggestion, EMPTY_MENTIONS, mentionText, peopleTrigger, channelTrigger, mentionTriggers, syncMentions, serializeMentions, reconcileMentions, findTrigger, suggestMentions, insertMention, snapOutOfMentions, mentionKey, mentionKeyAt, mentionChip, mentionAtCaret, MENTION_CARD_OPEN_MS, MENTION_CARD_CLOSE_MS } from "@baby-ui/components/react/mention-input";
+export { mentionInput, type MentionInputSize, type MentionInputVariant } from "@baby-ui/components/react/mention-input";
 export { type MessageGroupProps, MessageGroup, type MessageProps, Message, MessageAvatar, MessageContent, type MessageBubbleProps, MessageBubble, MessageHeader, MessageFooter, MessageMarker, MessageTyping } from "@baby-ui/components/react/message";
 export { message, type MessageAlign, type MessageMotion, messageBubble, type MessageBubbleVariant, messageMarker } from "@baby-ui/components/react/message";
 export { type MessageActionsProps, MessageActions, MessageActionsBar, MessageActionsCopy, MessageActionsRegenerate, MessageActionsVersions, MessageActionsFeedback, MessageActionsSpeak, MessageActionsFeedbackPanel } from "@baby-ui/components/react/message-actions";
@@ -692,6 +692,9 @@ export { ridgelineChart, type RidgelineVariant } from "@baby-ui/components/react
 export { type RidgelinesProps, Ridgelines } from "@baby-ui/components/react/ridgelines";
 export { type RidgelinesOptions, mountRidgelines } from "@baby-ui/components/react/ridgelines";
 export { ridgelines, type RidgelinesTone, type RidgelinesSpeed, type RidgelinesPosition, RIDGELINES_TOKEN, RIDGELINES_SPEED } from "@baby-ui/components/react/ridgelines";
+export { RimLight, RimLightBeam, RimLightContent } from "@baby-ui/components/react/rim-light";
+export { type RimLightBox, type RimLightLayer, type RimLightBeamOptions, blurId, rimLightBlurs, rimLightLayers } from "@baby-ui/components/react/rim-light";
+export { rimLight, rimLightBeam, type RimLightVariant, type RimLightBeamVariant, type RimLightBeamTone, RIM_LIGHT_STOPS } from "@baby-ui/components/react/rim-light";
 export { type RingChartProps, RingChart } from "@baby-ui/components/react/ring-chart";
 export { type RingRow, type RingLayout, RING_START, RING_END, expandDelay, sweepDelay, EXPAND_FROM, ringRows, ringLayout } from "@baby-ui/components/react/ring-chart";
 export { ringChart, type RingCap } from "@baby-ui/components/react/ring-chart";

@@ -1,9 +1,10 @@
 "use client";
 
 import {
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterStart,
 	ComposerSubmit,
-	ComposerToolbar,
 	ImageComposer,
 	ImageComposerModel,
 	ImageComposerShapes,
@@ -30,14 +31,16 @@ export function ImageComposerDemo({ props }: { props: Props }) {
 					setTimeout(() => setMaking(false), 3000);
 				}}
 			>
-				<ComposerInput placeholder="Describe the picture you want" minRows={2} />
-				<ComposerToolbar>
-					<ImageComposerShapes />
+				<ComposerContent placeholder="Describe the picture you want" minRows={2} />
+				<ComposerFooter>
+					<ComposerFooterStart>
+						<ImageComposerShapes />
+					</ComposerFooterStart>
 					<ImageComposerTools>
 						<ImageComposerModel>SDXL Turbo</ImageComposerModel>
 						<ComposerSubmit />
 					</ImageComposerTools>
-				</ComposerToolbar>
+				</ComposerFooter>
 			</ImageComposer>
 		</div>
 	);

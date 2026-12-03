@@ -3,7 +3,9 @@
 import {
 	type CSSProperties,
 	type KeyboardEvent as ReactKeyboardEvent,
+	type MouseEvent as ReactMouseEvent,
 	type ReactNode,
+	useEffect,
 	useId,
 	useLayoutEffect,
 	useRef,
@@ -12,28 +14,44 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "../../avatar/react/avatar";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/react/use-controllable";
+import { Popover, PopoverContent } from "../../popover/react/popover";
 import {
 	EMPTY_MENTIONS,
 	findTrigger,
 	initials,
 	insertMention,
+	MENTION_CARD_CLOSE_MS,
+	MENTION_CARD_OPEN_MS,
 	type Mention,
 	type MentionChannel,
 	type MentionKind,
 	type MentionPerson,
+	type MentionTriggerConfig,
 	type MentionValue,
+	mentionAtCaret,
+	mentionChip,
+	mentionKey,
+	mentionKeyAt,
+	mentionTriggers,
 	reconcileMentions,
 	snapOutOfMentions,
 	suggestMentions,
+	syncMentions,
 } from "../mention";
-import { type MentionInputSize, mentionInput } from "../variants";
+import {
+	type MentionInputSize,
+	type MentionInputVariant,
+	mentionInput,
+} from "../variants";
 
 export type {
 	Mention,
 	MentionChannel,
 	MentionInputSize,
+	MentionInputVariant,
 	MentionKind,
 	MentionPerson,
+	MentionTriggerConfig,
 	MentionValue,
 };
 
@@ -45,7 +63,16 @@ export interface MentionInputProps {
 	people?: MentionPerson[];
 	/** Channels offered after `#`; leave it out to turn channel mentions off. */
 	channels?: MentionChannel[];
+	/** Any other trigger characters, e.g. `/` for commands; they follow `people` and `channels`. */
+	triggers?: MentionTriggerConfig[];
 	onMentionAdd?: (mention: Mention) => void;
+	/** Called when a mention in the text is clicked; tokens show a pointer when set. */
+	onMentionClick?: (
+		mention: Mention,
+		event: ReactMouseEvent<HTMLTextAreaElement>,
+	) => void;
+	/** Preview shown on hover, or while the caret rests against a mention. Leave it out for none. */
+	renderMentionCard?: (mention: Mention) => ReactNode;
 	/** With `submitOnEnter`, Enter submits and Shift+Enter adds a line. */
 	onSubmit?: (value: MentionValue) => void;
 	submitOnEnter?: boolean;
@@ -56,6 +83,7 @@ export interface MentionInputProps {
 	/** Which side of the field the suggestions open on. */
 	side?: "top" | "bottom";
 	size?: MentionInputSize;
+	variant?: MentionInputVariant;
 	maxSuggestions?: number;
 	disabled?: boolean;
 	/** Submits the text with mentions as typed. */
@@ -74,6 +102,7 @@ export function MentionInput({
 	onValueChange,
 	people,
 	channels,
+	triggers,
 	onMentionAdd,
 	onSubmit,
 	submitOnEnter = false,
@@ -82,29 +111,44 @@ export function MentionInput({
 	maxRows = 8,
 	side = "bottom",
 	size = "default",
+	variant = "field",
 	maxSuggestions = 6,
+	onMentionClick,
+	renderMentionCard,
 	disabled = false,
 	name,
 	"aria-label": ariaLabel = "Message",
 	className,
 }: MentionInputProps) {
-	const [current, commit] = useControllable(value, defaultValue, onValueChange);
+	const [raw, commit] = useControllable(value, defaultValue, onValueChange);
+	// Highlights follow the text: a value replaced from outside drops tokens no longer at their offsets.
+	const current = syncMentions(raw);
 	const [caret, setCaret] = useState<number | null>(null);
 	const [active, setActive] = useState(0);
 	const [dismissed, setDismissed] = useState<number | null>(null);
+	const [hovered, setHovered] = useState<string>();
+	const [card, setCard] = useState<{ key: string; via: "pointer" | "caret" } | null>(
+		null,
+	);
+	const cardTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+	const cardId = `${useId()}-card`;
+	const cardMention = card
+		? current.mentions.find((m) => mentionKey(m) === card.key)
+		: undefined;
 	const areaRef = useRef<HTMLTextAreaElement>(null);
 	const mirrorRef = useRef<HTMLDivElement>(null);
+	const anchorRef = useRef<HTMLSpanElement>(null);
 	const pendingCaret = useRef<number | null>(null);
 	const lastCaret = useRef(0);
 	const listId = useId();
 
-	const kinds = { person: !!people, channel: !!channels };
+	const allTriggers = mentionTriggers(people, channels, triggers);
 	const trigger =
-		caret === null ? null : findTrigger(current.text, caret, current.mentions, kinds);
+		caret === null
+			? null
+			: findTrigger(current.text, caret, current.mentions, allTriggers);
 	const open = !!trigger && trigger.start !== dismissed;
-	const suggestions = trigger
-		? suggestMentions(trigger, people ?? [], channels ?? [], maxSuggestions)
-		: [];
+	const suggestions = trigger ? suggestMentions(trigger, maxSuggestions) : [];
 	const activeIndex = Math.min(active, Math.max(0, suggestions.length - 1));
 
 	useLayoutEffect(() => {
@@ -134,7 +178,25 @@ export function MentionInput({
 			area.setSelectionRange(start, end);
 		lastCaret.current = area.selectionStart;
 		setCaret(start === end ? start : null);
+		if (!renderMentionCard) return;
+		const near = start === end ? mentionAtCaret(start, current.mentions) : undefined;
+		if (near) setCard({ key: mentionKey(near), via: "caret" });
+		else if (card?.via === "caret") setCard(null);
 	};
+	// Hover interest opens after a pause and closes with room to move onto the card.
+	const scheduleCard = (key: string | undefined) => {
+		clearTimeout(cardTimer.current);
+		if (!renderMentionCard || key === card?.key) return;
+		cardTimer.current = setTimeout(
+			() => setCard(key ? { key, via: "pointer" } : null),
+			key ? MENTION_CARD_OPEN_MS : MENTION_CARD_CLOSE_MS,
+		);
+	};
+	useEffect(() => () => clearTimeout(cardTimer.current), []);
+	const keyAt = (event: { clientX: number; clientY: number }) =>
+		mirrorRef.current
+			? mentionKeyAt(mirrorRef.current, event.clientX, event.clientY)
+			: undefined;
 
 	const onKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
 		const area = event.currentTarget;
@@ -151,6 +213,11 @@ export function MentionInput({
 				choose(activeIndex);
 				return;
 			}
+		}
+		if (card && !open && event.key === "Escape") {
+			event.preventDefault();
+			setCard(null);
+			return;
 		}
 		if (open && event.key === "Escape") {
 			event.preventDefault();
@@ -195,26 +262,47 @@ export function MentionInput({
 			submitOnEnter &&
 			event.key === "Enter" &&
 			!event.shiftKey &&
-			!event.nativeEvent.isComposing
+			// keyCode 229 catches Safari delivering compositionend before the confirming Enter.
+			!event.nativeEvent.isComposing &&
+			event.keyCode !== 229
 		) {
 			event.preventDefault();
 			onSubmit?.(current);
 		}
 	};
 
-	const s = mentionInput({ size });
+	const s = mentionInput({ size, variant });
 	const mirror: ReactNode[] = [];
+	// A zero-width marker before the open trigger is the popover anchor, so the list follows the caret line.
+	const plain = (from: number, to: number) => {
+		const mark = open && trigger && trigger.start >= from && trigger.start < to;
+		if (!mark || !trigger) {
+			mirror.push(current.text.slice(from, to));
+			return;
+		}
+		mirror.push(current.text.slice(from, trigger.start));
+		mirror.push(<span key="anchor" ref={anchorRef} />);
+		mirror.push(current.text.slice(trigger.start, to));
+	};
 	let at = 0;
 	for (const m of current.mentions) {
-		mirror.push(current.text.slice(at, m.start));
+		plain(at, m.start);
 		mirror.push(
-			<span key={`${m.start}:${m.id}`} data-mention="" className={s.chip()}>
+			<span
+				key={mentionKey(m)}
+				data-mention={mentionKey(m)}
+				data-hovered={
+					hovered === mentionKey(m) || card?.key === mentionKey(m) || undefined
+				}
+				className={s.chip()}
+			>
 				{current.text.slice(m.start, m.end)}
 			</span>,
 		);
 		at = m.end;
 	}
-	mirror.push(`${current.text.slice(at)} `);
+	plain(at, current.text.length);
+	mirror.push(" ");
 	const rows = { "--mi-min": minRows, "--mi-max": maxRows } as CSSProperties;
 	const activeId =
 		open && suggestions[activeIndex] ? `${listId}-${activeIndex}` : undefined;
@@ -233,6 +321,8 @@ export function MentionInput({
 					aria-controls={open ? listId : undefined}
 					aria-autocomplete="list"
 					aria-activedescendant={activeId}
+					aria-describedby={cardMention ? cardId : undefined}
+					data-over-mention={(onMentionClick && hovered) || undefined}
 					rows={minRows}
 					disabled={disabled}
 					placeholder={placeholder}
@@ -252,29 +342,61 @@ export function MentionInput({
 						lastCaret.current = event.target.selectionStart;
 						setActive(0);
 						setDismissed(null);
+						setCard(null);
 					}}
 					onSelect={syncCaret}
 					onKeyDown={onKeyDown}
-					onBlur={() => setCaret(null)}
+					onBlur={() => {
+						setCaret(null);
+						if (card?.via === "caret") setCard(null);
+					}}
+					onPointerMove={(event) => {
+						const key = keyAt(event);
+						setHovered(key);
+						scheduleCard(key);
+					}}
+					onPointerLeave={() => {
+						setHovered(undefined);
+						scheduleCard(undefined);
+					}}
+					onClick={(event) => {
+						const key = keyAt(event);
+						const mention = current.mentions.find((m) => mentionKey(m) === key);
+						if (mention) onMentionClick?.(mention, event);
+					}}
 					onScroll={(event) => {
 						if (mirrorRef.current)
 							mirrorRef.current.scrollTop = event.currentTarget.scrollTop;
 					}}
 				/>
 			</div>
-			{open && (
-				<div
+			<Popover
+				open={open}
+				modal={false}
+				onOpenChange={(next) => {
+					if (!next) setDismissed(trigger?.start ?? null);
+				}}
+			>
+				<PopoverContent
+					anchor={anchorRef}
+					side={side}
+					align="start"
+					sideOffset={6}
+					initialFocus={false}
+					finalFocus={false}
 					id={listId}
 					role="listbox"
-					data-side={side}
-					aria-label={trigger?.kind === "person" ? "People" : "Channels"}
-					className={s.list()}
+					aria-label={trigger?.config.label ?? "Suggestions"}
+					className={cn(
+						s.list(),
+						"max-h-[min(16rem,var(--available-height))] max-w-(--available-width)",
+					)}
 				>
 					{suggestions.length === 0 && <div className={s.empty()}>No matches</div>}
 					{suggestions.map((item, index) => (
 						// biome-ignore lint/a11y/useKeyWithClickEvents: the textarea drives the list with aria-activedescendant
 						<div
-							key={`${item.kind}:${item.id}`}
+							key={`${item.char}${item.id}`}
 							id={`${listId}-${index}`}
 							role="option"
 							tabIndex={-1}
@@ -285,24 +407,50 @@ export function MentionInput({
 							onPointerMove={() => setActive(index)}
 							onClick={() => choose(index)}
 						>
-							{item.kind === "person" ? (
-								<Avatar size="sm" className="size-6 text-xs">
+							{trigger?.config.display === "avatar" ? (
+								<Avatar size="sm" className={s.avatar()}>
 									<AvatarFallback>{initials(item.label)}</AvatarFallback>
 									{item.avatar && <AvatarImage src={item.avatar} alt="" />}
 								</Avatar>
 							) : (
 								<span aria-hidden className={s.hash()}>
-									#
+									{item.char}
 								</span>
 							)}
-							<span className="grid min-w-0">
-								<span className="truncate">{item.label}</span>
+							<span className={s.text()}>
+								<span className={s.label()}>{item.label}</span>
 								{item.detail && <span className={s.detail()}>{item.detail}</span>}
 							</span>
 						</div>
 					))}
-				</div>
-			)}
+				</PopoverContent>
+			</Popover>
+			{renderMentionCard ? (
+				<Popover
+					open={!!cardMention}
+					modal={false}
+					onOpenChange={(next) => {
+						if (!next) setCard(null);
+					}}
+				>
+					<PopoverContent
+						anchor={() => (card ? mentionChip(mirrorRef.current, card.key) : null)}
+						side="top"
+						align="start"
+						sideOffset={6}
+						initialFocus={false}
+						finalFocus={false}
+						id={cardId}
+						role="tooltip"
+						size="sm"
+						className={s.card()}
+						onPointerEnter={() => clearTimeout(cardTimer.current)}
+						onPointerLeave={() => scheduleCard(undefined)}
+					>
+						{cardMention ? renderMentionCard(cardMention) : null}
+					</PopoverContent>
+				</Popover>
+			) : null}
 			{name && <input type="hidden" name={name} value={current.text} />}
 		</div>
 	);

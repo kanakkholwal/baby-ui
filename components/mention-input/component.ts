@@ -2,6 +2,7 @@ import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
 import { mentionInput as mentionInputVariants } from "./variants";
 
 const SIZES = ["sm", "default", "lg"];
+const VARIANTS = ["field", "ghost"];
 const SIDES = ["bottom", "top"];
 
 export const mentionInput = defineComponent({
@@ -11,7 +12,7 @@ export const mentionInput = defineComponent({
 		"A textarea with @ people and # channel mentions that move and delete as single tokens.",
 	category: "advanced",
 	status: "stable",
-	variants: variantsOf(mentionInputVariants, ["size"]),
+	variants: variantsOf(mentionInputVariants, ["variant", "size"]),
 	props: [
 		{
 			name: "value",
@@ -35,9 +36,30 @@ export const mentionInput = defineComponent({
 			control: { kind: "none" },
 		},
 		{
+			name: "triggers",
+			type: "MentionTriggerConfig[]",
+			description:
+				"Any other trigger characters: `{ char, kind, items, label?, spaces?, display? }`, e.g. `/` for commands. Mentions record their `char`.",
+			control: { kind: "none" },
+		},
+		{
 			name: "onMentionAdd",
 			type: "(mention: Mention) => void",
 			description: "Called when a suggestion is chosen, e.g. to notify the person.",
+			control: { kind: "none" },
+		},
+		{
+			name: "onMentionClick",
+			type: "(mention: Mention, event: MouseEvent) => void",
+			description:
+				"Called when a mention in the text is clicked; tokens show a pointer when set.",
+			control: { kind: "none" },
+		},
+		{
+			name: "renderMentionCard / mentionCard",
+			type: "(mention: Mention) => ReactNode / Snippet<[Mention]>",
+			description:
+				"A preview on hover, or while the caret rests against a mention. Escape closes it; leave it out for none.",
 			control: { kind: "none" },
 		},
 		{
@@ -67,6 +89,14 @@ export const mentionInput = defineComponent({
 			description: "Which side of the field the suggestions open on.",
 			default: "bottom",
 			control: { kind: "select", options: SIDES },
+		},
+		{
+			name: "variant",
+			type: VARIANTS.map((v) => `"${v}"`).join(" | "),
+			description:
+				"A framed field, or ghost with no frame for a host surface that draws its own.",
+			default: "field",
+			control: { kind: "select", options: VARIANTS },
 		},
 		{
 			name: "size",

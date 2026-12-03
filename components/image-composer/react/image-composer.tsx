@@ -39,7 +39,9 @@ export function ImageComposer({
 	className,
 	children,
 	...props
-}: Omit<ComponentProps<typeof Composer>, "onSubmit" | "variant"> & {
+}: Omit<ComponentProps<typeof Composer>, "onSubmit" | "variant" | "status"> & {
+	/** A run is in progress: send becomes stop. */
+	loading?: boolean;
 	shape?: string;
 	defaultShape?: string;
 	onShapeChange?: (shape: string) => void;
@@ -62,7 +64,7 @@ export function ImageComposer({
 			>
 				<Composer
 					variant="bare"
-					loading={loading}
+					status={loading ? "streaming" : "idle"}
 					onSubmit={(prompt) => onSubmit?.(prompt, shape)}
 					{...props}
 				>

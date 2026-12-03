@@ -5,9 +5,10 @@ import {
 	AudioComposerDuration,
 	AudioComposerStyle,
 	AudioComposerTools,
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterStart,
 	ComposerSubmit,
-	ComposerToolbar,
 } from "@baby-ui/react";
 import { type ComponentProps, useState } from "react";
 import { controlProps } from "../data/preview-props";
@@ -35,14 +36,16 @@ export function AudioComposerDemo({ props }: { props: Props }) {
 					setTimeout(() => setMaking(false), 3000);
 				}}
 			>
-				<ComposerInput placeholder="Describe the sound you want" minRows={2} />
-				<ComposerToolbar>
-					<AudioComposerDuration />
-					<AudioComposerStyle />
+				<ComposerContent placeholder="Describe the sound you want" minRows={2} />
+				<ComposerFooter>
+					<ComposerFooterStart>
+						<AudioComposerDuration />
+						<AudioComposerStyle />
+					</ComposerFooterStart>
 					<AudioComposerTools>
 						<ComposerSubmit />
 					</AudioComposerTools>
-				</ComposerToolbar>
+				</ComposerFooter>
 			</AudioComposer>
 		</div>
 	);

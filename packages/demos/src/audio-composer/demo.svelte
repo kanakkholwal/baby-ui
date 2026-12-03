@@ -4,9 +4,10 @@ import {
 	AudioComposerDuration,
 	AudioComposerStyle,
 	AudioComposerTools,
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterStart,
 	ComposerSubmit,
-	ComposerToolbar,
 } from "@baby-ui/svelte";
 import type { ComponentProps } from "svelte";
 import { controlProps } from "../data/preview-props";
@@ -32,13 +33,15 @@ let making = $state(false);
 			setTimeout(() => (making = false), 3000);
 		}}
 	>
-		<ComposerInput placeholder="Describe the sound you want" minRows={2} />
-		<ComposerToolbar>
-			<AudioComposerDuration />
-			<AudioComposerStyle />
+		<ComposerContent placeholder="Describe the sound you want" minRows={2} />
+		<ComposerFooter>
+			<ComposerFooterStart>
+				<AudioComposerDuration />
+				<AudioComposerStyle />
+			</ComposerFooterStart>
 			<AudioComposerTools>
 				<ComposerSubmit />
 			</AudioComposerTools>
-		</ComposerToolbar>
+		</ComposerFooter>
 	</AudioComposer>
 </div>

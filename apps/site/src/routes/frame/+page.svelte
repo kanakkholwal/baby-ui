@@ -23,6 +23,11 @@ const props = $derived.by((): Record<string, unknown> => {
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main class="min-h-dvh bg-background p-4">
-	<DemoPreview {framework} {slug} demo={demos[slug]} {props} class="min-h-[calc(100dvh-2rem)]" />
-</main>
+<DemoPreview
+	{framework}
+	{slug}
+	demo={demos[slug]}
+	{props}
+	class="min-h-[calc(100dvh-2rem)] w-dvw"
+	fullscreen
+/>

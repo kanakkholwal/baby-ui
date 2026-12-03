@@ -1,33 +1,34 @@
 ---
 title: Composer
-description: "Chat input that grows with content, sends on Enter, and composes an actions menu, a model picker and send or stop."
+description: "Chat input card: an attachment strip, a growing field with @ and # mentions, and a footer of actions, mode, model and a status-aware send."
 component: composer
 category: agents
-tags: [composer, prompt, chat, input]
+tags: [composer, prompt, chat, input, mention, attachment]
 ---
 
-Enter sends, Shift+Enter breaks the line. This is the convention every chat client uses,
-and inverting it strands anyone writing more than a sentence. A composing Enter, the one
-that commits an IME conversion, never submits.
+Enter sends, Shift+Enter breaks the line, and a composing Enter never submits. `@` and `#`
+open suggestions when you pass `people` and `channels`; a picked mention deletes as one token.
 
-The send button is disabled while empty, disabled, or `loading` rather than hidden, so its
-position never shifts under the cursor. `loading` swaps it to a Stop button wired to
-`onStop`; there's no internal timer pretending a send is in flight, that state is entirely
-yours. Height follows content with no easing, for the same reason as Textarea: an eased
-grow lags the caret.
+`status` drives the send button and is entirely yours: `sending` shows a spinner, `thinking`
+and `streaming` turn it into stop (`onStop`), and `error` into retry (`onRetry`). The button
+never moves, only its icon and label change.
 
 ## Parts
 
-Every part is optional and takes its own handlers; leave one out and it is not there.
+- `ComposerHeader` is the attachment strip. Pass `attachments` or render `ComposerAttachment` children; it eases open and shut.
+- `ComposerAttachment` renders one data entry with the Attachment component (thumbnail or duotone badge per `kind`, ring from `progress`). Render `Attachment` parts yourself for anything custom.
+- `ComposerContent` is the field, with `minRows`, `maxRows`, `people` and `channels`. `onMentionClick` and `renderMentionCard` (`mentionCard` snippet in Svelte) make tokens interactive.
+- `onOpenAttachment` on the header, or `onOpen` per tile, makes tiles open your own preview or lightbox.
+- `ComposerContent` children sit inside the field on the right; the `split` design puts `ComposerSubmit` there.
+- `ComposerFooter` is one row that never wraps: `ComposerFooterStart` gives way first, `ComposerFooterEnd` keeps its width.
+- `ComposerActions` is the plus menu: sections of `ComposerMenuLabel` and `ComposerMenuItem` rows built from `ComposerMenuIcon`, `ComposerMenuTitle` and `ComposerMenuHint`.
+- `ComposerMenuText` stacks a title over its hint for two-line rows; `active` on `ComposerMenuItem` marks the current choice.
+- `ComposerMode` is a chip to render as a `DropdownMenuTrigger`, such as permissions.
+- `ComposerModelPicker` is optional and swappable: `ComposerModelTrigger`, then `ComposerModelContent` with models and a `ComposerEffort` slider.
+- `ComposerFooterNote` is a short centred line, such as a disclaimer, hidden on narrow screens.
+- `ComposerSubmit` is required and follows `status`.
 
-- `ComposerFooter` is the strip above the card (branch, folder, agent, `ComposerContext`). Open, it becomes a tab behind the card's top edge.
-- `ComposerFiles` holds `ComposerAttachment` tiles and folds shut when empty.
-- `ComposerInput` is the field; `minRows` and `maxRows` bound its height.
-- `ComposerToolbar` is the bottom row: `ComposerActions`, `ComposerMode` and `ComposerTools`.
-- `ComposerActions` is the plus button and its menu. Fill it with `ComposerMenuLabel` and `ComposerMenuItem` rows, each built from `ComposerMenuIcon`, `ComposerMenuTitle` and `ComposerMenuHint`.
-- `ComposerModelPicker` is a popover: `ComposerModelTrigger`, then `ComposerModelContent` with a `ComposerModelLabel`, a `ComposerModelGroup` of `ComposerModelItem` radios and a `ComposerEffort` slider.
-- `ComposerVoice` and `ComposerSubmit` finish the row.
+## Keyboard and paste
 
-## Open and closed
-
-At rest it is one pill. Focusing the field, typing, or adding an attachment opens it into a card: the footer slides up behind the card into a tab, the mode chip reveals beside the plus, and the tools settle into the bottom row. Clicking the plus, a chip or anywhere else does not open it. Set `expanded` to force either state. Reduced motion skips the slide.
+Escape stops a reply in flight unless the mention list is open. Pasted files go to `onAttach`;
+pasted rich text keeps its formatting as Markdown with `pasteFormat="markdown"`, and undo still works.

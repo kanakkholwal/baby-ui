@@ -50,6 +50,11 @@ notices are reproduced here as those licenses require.
 - Source: https://github.com/bklit/bklit-ui
 - License: MIT
 
+## BoardUI
+
+- Source: https://www.boardui.com
+- License: MIT
+
 ## cnblocks
 
 - Source: https://sv-blocks.vercel.app

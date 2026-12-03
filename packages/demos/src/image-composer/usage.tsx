@@ -1,7 +1,8 @@
 import {
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterStart,
 	ComposerSubmit,
-	ComposerToolbar,
 	ImageComposer,
 	ImageComposerModel,
 	ImageComposerShapes,
@@ -11,14 +12,16 @@ import {
 export function Example() {
 	return (
 		<ImageComposer onSubmit={(prompt, shape) => console.log(prompt, shape)}>
-			<ComposerInput placeholder="Describe the picture you want" />
-			<ComposerToolbar>
-				<ImageComposerShapes />
+			<ComposerContent placeholder="Describe the picture you want" />
+			<ComposerFooter>
+				<ComposerFooterStart>
+					<ImageComposerShapes />
+				</ComposerFooterStart>
 				<ImageComposerTools>
 					<ImageComposerModel>SDXL Turbo</ImageComposerModel>
 					<ComposerSubmit />
 				</ImageComposerTools>
-			</ComposerToolbar>
+			</ComposerFooter>
 		</ImageComposer>
 	);
 }

@@ -20,9 +20,10 @@ import {
 	AgentListTrigger,
 	Button,
 	Composer,
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterEnd,
 	ComposerSubmit,
-	ComposerToolbar,
 } from "@baby-ui/svelte";
 import { type ComponentProps, onDestroy } from "svelte";
 import { DEMO_AGENTS, type DemoAgent } from "../data/agent-list";
@@ -123,10 +124,12 @@ const running = $derived(agents.filter((a) => a.status === "running").length);
 	</AgentListRows>
 	<AgentListFooter>
 		<Composer bind:value={draft} onSubmit={queue}>
-			<ComposerInput placeholder="Queue another task…" />
-			<ComposerToolbar>
-				<ComposerSubmit />
-			</ComposerToolbar>
+			<ComposerContent placeholder="Queue another task…" />
+			<ComposerFooter>
+				<ComposerFooterEnd>
+					<ComposerSubmit />
+				</ComposerFooterEnd>
+			</ComposerFooter>
 		</Composer>
 	</AgentListFooter>
 </AgentList>

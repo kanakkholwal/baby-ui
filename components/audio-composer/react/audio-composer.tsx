@@ -57,7 +57,9 @@ export function AudioComposer({
 	className,
 	children,
 	...props
-}: Omit<ComponentProps<typeof Composer>, "onSubmit" | "variant"> & {
+}: Omit<ComponentProps<typeof Composer>, "onSubmit" | "variant" | "status"> & {
+	/** A run is in progress: send becomes stop. */
+	loading?: boolean;
 	/** The style choices, e.g. "Cinematic" or "Lo-fi". */
 	presets: string[];
 	preset?: string;
@@ -105,7 +107,7 @@ export function AudioComposer({
 			>
 				<Composer
 					variant="bare"
-					loading={loading}
+					status={loading ? "streaming" : "idle"}
 					onSubmit={(prompt) => onSubmit?.(prompt, { duration, preset })}
 					{...props}
 				>

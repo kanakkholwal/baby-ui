@@ -3917,3 +3917,25 @@
 		animation: none;
 	}
 }
+
+/* RimLight: dashes on a pathLength-normalised rim stroke, so the band keeps one speed round the
+   corners. Each layer's phase arrives as an inline animation-delay. */
+.rim-light-dash {
+	animation: rim-light-dash var(--rim-light-speed, 4.5s) linear infinite
+		var(--rim-light-direction, normal);
+}
+
+@keyframes rim-light-dash {
+	from {
+		stroke-dashoffset: 0;
+	}
+	to {
+		stroke-dashoffset: -100;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rim-light-dash {
+		animation: none;
+	}
+}

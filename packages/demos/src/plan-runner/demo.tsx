@@ -3,9 +3,10 @@
 import {
 	Button,
 	Composer,
-	ComposerInput,
+	ComposerContent,
+	ComposerFooter,
+	ComposerFooterEnd,
 	ComposerSubmit,
-	ComposerToolbar,
 	formatStepTime,
 	PlanRunner,
 	PlanRunnerBody,
@@ -111,10 +112,12 @@ export function PlanRunnerDemo({ props }: { props: Record<string, unknown> }) {
 						onSubmit={steer}
 						disabled={state !== "running" || finished}
 					>
-						<ComposerInput placeholder="Steer the next step…" />
-						<ComposerToolbar>
-							<ComposerSubmit />
-						</ComposerToolbar>
+						<ComposerContent placeholder="Steer the next step…" />
+						<ComposerFooter>
+							<ComposerFooterEnd>
+								<ComposerSubmit />
+							</ComposerFooterEnd>
+						</ComposerFooter>
 					</Composer>
 				</PlanRunnerSteer>
 			</PlanRunnerBody>

@@ -13,22 +13,32 @@ import { cn } from "../../lib/cn";
 import { transitionMs } from "../../lib/motion";
 import { ATTACHMENT_LABELS, type AttachmentLabels } from "../labels";
 import {
-	ATTACHMENT_ICON,
+	ATTACHMENT_ERROR_ICON,
+	ATTACHMENT_GLYPHS,
+	type AttachmentKind,
 	type AttachmentStatus,
 	type AttachmentsVariant,
 	type AttachmentVariant,
 	attachment,
+	attachmentKind,
 	attachments,
 	fileType,
 } from "../variants";
 
-export type { AttachmentLabels, AttachmentStatus, AttachmentsVariant, AttachmentVariant };
+export type {
+	AttachmentKind,
+	AttachmentLabels,
+	AttachmentStatus,
+	AttachmentsVariant,
+	AttachmentVariant,
+};
 
 type AttachmentCtx = {
 	name: string;
 	status: AttachmentStatus;
 	progress: number;
 	variant: AttachmentVariant;
+	kind: AttachmentKind;
 	labels: AttachmentLabels;
 	leaving: boolean;
 	leave: (then?: () => void) => void;
@@ -78,6 +88,8 @@ export interface AttachmentProps extends ComponentProps<"div"> {
 	progress?: number;
 	/** `chip` for a composer, `card` for a full row, `tile` for an image square. */
 	variant?: AttachmentVariant;
+	/** Sets the badge tint and glyph; defaults to what the name's extension implies. */
+	kind?: AttachmentKind;
 	labels?: Partial<AttachmentLabels>;
 }
 
@@ -87,12 +99,14 @@ export function Attachment({
 	status = "ready",
 	progress = 0,
 	variant = "chip",
+	kind: kindProp,
 	labels: labelsProp,
 	className,
 	children,
 	...props
 }: AttachmentProps) {
-	const s = attachment({ variant, status });
+	const kind = kindProp ?? attachmentKind(name);
+	const s = attachment({ variant, status, kind });
 	const root = useRef<HTMLDivElement>(null);
 	const [leaving, setLeaving] = useState(false);
 	const after = useRef<(() => void) | undefined>(undefined);
@@ -112,6 +126,7 @@ export function Attachment({
 		status,
 		progress: clamp(progress),
 		variant,
+		kind,
 		labels,
 		leaving,
 		leave: (then) => {
@@ -128,12 +143,29 @@ export function Attachment({
 				data-slot="attachment"
 				data-variant={variant}
 				data-status={status}
+				data-kind={kind}
 				data-leaving={leaving}
 				className={cn(s.root(), className)}
 				{...props}
 			>
 				<div className={s.clip()}>
-					<div className={s.surface()}>{children}</div>
+					<div className={s.surface()}>
+						{children}
+						{variant === "chip" && status !== "ready" ? (
+							<svg aria-hidden className={s.outline()}>
+								<rect x="1" y="1" rx="13" className={cn(s.outlineTrack(), OUTLINE_BOX)} />
+								<rect
+									x="1"
+									y="1"
+									rx="13"
+									pathLength={100}
+									strokeDasharray="100"
+									strokeDashoffset={status === "error" ? 0 : 100 - ctx.progress}
+									className={cn(s.outlineFill(), OUTLINE_BOX)}
+								/>
+							</svg>
+						) : null}
+					</div>
 				</div>
 				{/* Announces state changes only; every percent would be noise. */}
 				<span className="sr-only" aria-live="polite">
@@ -149,12 +181,15 @@ export interface AttachmentPreviewProps extends Omit<ComponentProps<"span">, "ch
 	src?: string;
 }
 
-/** Thumbnail or file type; while uploading, a ring over it fills with progress. */
+// SVG2 geometry from CSS lets one outline fit the chip at any width.
+const OUTLINE_BOX = "[width:calc(100%_-_2px)] [height:calc(100%_-_2px)]";
+
+/** Thumbnail or a duotone glyph for the kind; a `tile` shows a progress ring over it while uploading. */
 export function AttachmentPreview({ src, className, ...props }: AttachmentPreviewProps) {
 	const ctx = useAttachment("AttachmentPreview");
 	const s = attachment({ variant: ctx.variant, status: ctx.status });
-	const type = fileType(ctx.name);
-	const ring = ctx.variant !== "card" && ctx.status === "uploading";
+	const ring = ctx.variant === "tile" && ctx.status === "uploading";
+	const glyph = ATTACHMENT_GLYPHS[ctx.kind];
 	const circumference = 2 * Math.PI * 9;
 
 	return (
@@ -166,18 +201,30 @@ export function AttachmentPreview({ src, className, ...props }: AttachmentPrevie
 		>
 			{src && ctx.status !== "error" ? (
 				<img src={src} alt="" className={s.image()} />
-			) : ctx.status === "error" || !type ? (
-				<svg viewBox="0 0 16 16" fill="none" aria-hidden>
+			) : ctx.status === "error" ? (
+				<svg viewBox="0 0 16 16" fill="none" aria-hidden className={s.glyph()}>
 					<path
-						d={ATTACHMENT_ICON[ctx.status === "error" ? "error" : "file"]}
+						d={ATTACHMENT_ERROR_ICON}
 						stroke="currentColor"
-						strokeWidth="1.2"
+						strokeWidth="1.3"
 						strokeLinecap="round"
 						strokeLinejoin="round"
 					/>
 				</svg>
 			) : (
-				<span className={s.type()}>{type}</span>
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="1.5"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					aria-hidden
+					className={s.glyph()}
+				>
+					<path d={glyph.shape} fill="currentColor" fillOpacity="0.18" />
+					<path d={glyph.detail} />
+				</svg>
 			)}
 			{ring ? (
 				<span className={s.ring()}>
@@ -250,7 +297,8 @@ export function AttachmentMeta({ className, children, ...props }: AttachmentMeta
 			? `${ctx.labels.uploading} ${Math.round(ctx.progress)}%`
 			: ctx.status === "error"
 				? ctx.labels.error
-				: (children ?? ctx.labels.ready);
+				: (children ??
+					[ctx.labels[ctx.kind], fileType(ctx.name)].filter(Boolean).join(" · "));
 	return (
 		<span data-slot="attachment-meta" className={cn(s.meta(), className)} {...props}>
 			{text}
@@ -301,7 +349,7 @@ export function AttachmentRemove({
 			data-slot="attachment-remove"
 			aria-label={`${ctx.labels.remove} ${ctx.name}`}
 			disabled={ctx.leaving}
-			className={cn(attachment({ variant: ctx.variant }).action(), className)}
+			className={cn(attachment({ variant: ctx.variant }).remove(), className)}
 			onClick={(event) => ctx.leave(() => onClick?.(event))}
 			{...props}
 		>
@@ -347,5 +395,20 @@ export function AttachmentRetry({
 				</svg>
 			)}
 		</button>
+	);
+}
+
+/** Makes the whole attachment a button, for your own preview or lightbox. */
+export function AttachmentOpen({ className, ...props }: ComponentProps<"button">) {
+	const ctx = useAttachment("AttachmentOpen");
+	return (
+		<button
+			type="button"
+			data-slot="attachment-open"
+			aria-label={`${ctx.labels.open} ${ctx.name}`}
+			disabled={ctx.leaving}
+			className={cn(attachment({ variant: ctx.variant }).open(), className)}
+			{...props}
+		/>
 	);
 }

@@ -2,24 +2,33 @@
 import type { HTMLFormAttributes } from "svelte/elements";
 import { cn } from "../../lib/cn";
 import {
-	type ComposerSnapshot,
-	playComposer,
-	settleComposer,
-	snapshotComposer,
-} from "../flip";
-import { type ComposerSize, type ComposerVariant, composer } from "../variants";
+	type Mention,
+	type MentionValue,
+	syncMentions,
+} from "../../mention-input/mention";
+import type { ComposerPasteFormat } from "../paste";
+import {
+	type ComposerSize,
+	type ComposerStatus,
+	type ComposerVariant,
+	composer,
+} from "../variants";
 import { setComposer } from "./context";
 
 let {
 	value = $bindable(""),
 	onValueChange,
+	mentions = $bindable([]),
+	onMentionsChange,
 	onSubmit,
-	disabled = false,
-	loading = false,
+	status = "idle",
 	onStop,
-	variant = "default",
+	onRetry,
+	disabled = false,
+	variant = "framed",
 	size = "default",
-	expanded: expandedProp,
+	onAttach,
+	pasteFormat = "plain",
 	class: classProp,
 	children,
 	...rest
@@ -27,70 +36,64 @@ let {
 	/** The text; bindable. */
 	value?: string;
 	onValueChange?: (value: string) => void;
-	/** Called with the trimmed text on Enter or the send button; the text then clears. */
-	onSubmit?: (value: string) => void;
-	disabled?: boolean;
-	/** A reply is being written: send becomes stop. */
-	loading?: boolean;
+	/** Bindable. */
+	mentions?: Mention[];
+	onMentionsChange?: (mentions: Mention[]) => void;
+	/** Called with the trimmed text and its mentions; the draft then clears. */
+	onSubmit?: (value: string, detail: { mentions: Mention[] }) => void;
+	/** Where the reply is: `sending` waits, `thinking` and `streaming` offer stop, `error` offers retry. */
+	status?: ComposerStatus;
 	onStop?: () => void;
+	/** With `status="error"`, the submit button retries through this. */
+	onRetry?: () => void;
+	disabled?: boolean;
 	variant?: ComposerVariant;
 	size?: ComposerSize;
-	/** Default design only: force the card (true) or the single row (false). By default it opens for attachments or text. */
-	expanded?: boolean;
+	/** Receives files pasted into the field, such as a copied screenshot. Leave it out to ignore them. */
+	onAttach?: (files: File[]) => void;
+	/** `plain` pastes text only; `markdown` keeps bold, links, lists and code from rich text. */
+	pasteFormat?: ComposerPasteFormat;
 } = $props();
 
-let input: HTMLTextAreaElement | undefined;
-const styles = $derived(composer({ variant, size }));
-let form = $state<HTMLFormElement>();
-let before: ComposerSnapshot | null = null;
-let attachments = $state(0);
-let focused = $state(false);
-
-// A menu opens in a portal, so focus moving into one keeps the card open.
-function onFocusOut(event: FocusEvent) {
-	const next = event.relatedTarget;
-	const inMenu =
-		next instanceof Element && next.closest("[role=menu],[role=listbox],[role=dialog]");
-	const form = event.currentTarget;
-	if (
-		!inMenu &&
-		!(form instanceof Element && next instanceof Node && form.contains(next))
-	)
-		focused = false;
-}
-const expanded = $derived(
-	variant === "default" &&
-		(expandedProp ?? (focused || attachments > 0 || value.trim() !== "")),
+const styles = $derived(composer({ variant, size, status }));
+const busy = $derived(
+	status === "sending" || status === "thinking" || status === "streaming",
 );
-// Glide the parts from their last positions to the new ones when the card opens or closes.
-$effect.pre(() => {
-	void expanded;
-	if (form && variant === "default") before = snapshotComposer(form);
-});
-$effect(() => {
-	void expanded;
-	if (!form || variant !== "default") return;
-	settleComposer(form);
-	if (before) playComposer(form, before, snapshotComposer(form));
-});
-const canSubmit = $derived(value.trim() !== "" && !disabled && !loading);
+// Highlights follow the text, so a value replaced from outside drops stale mentions.
+const draft = $derived(syncMentions({ text: value, mentions }));
+const canSubmit = $derived(value.trim() !== "" && !disabled && !busy);
+
+function setDraft(next: MentionValue) {
+	if (next.text !== value) {
+		value = next.text;
+		onValueChange?.(next.text);
+	}
+	if (next.mentions !== mentions) {
+		mentions = next.mentions;
+		onMentionsChange?.(next.mentions);
+	}
+}
 
 function submitDraft() {
-	const text = value.trim();
-	if (!text || disabled || loading) return;
-	onSubmit?.(text);
-	value = "";
-	onValueChange?.("");
-	input?.focus();
+	if (!canSubmit) return;
+	// Trimming the front shifts every offset, so the mentions move with it.
+	const lead = value.length - value.trimStart().length;
+	onSubmit?.(value.trim(), {
+		mentions: draft.mentions.map((m) => ({
+			...m,
+			start: m.start - lead,
+			end: m.end - lead,
+		})),
+	});
+	setDraft({ text: "", mentions: [] });
 }
 
 setComposer({
-	get value() {
-		return value;
+	get draft() {
+		return draft;
 	},
-	set value(next) {
-		value = next;
-		onValueChange?.(next);
+	set draft(next) {
+		setDraft(next);
 	},
 	get canSubmit() {
 		return canSubmit;
@@ -98,43 +101,43 @@ setComposer({
 	get disabled() {
 		return disabled;
 	},
-	get loading() {
-		return loading;
+	get busy() {
+		return busy;
+	},
+	get status() {
+		return status;
 	},
 	get onStop() {
 		return onStop;
 	},
+	get onRetry() {
+		return onRetry;
+	},
 	get size() {
 		return size;
 	},
-	get variant() {
-		return variant;
+	get onAttach() {
+		return onAttach;
 	},
-	get expanded() {
-		return expanded;
-	},
-	registerAttachment() {
-		attachments += 1;
-		return () => {
-			attachments -= 1;
-		};
+	get pasteFormat() {
+		return pasteFormat;
 	},
 	get styles() {
 		return styles;
 	},
 	submit: () => submitDraft(),
-	registerInput(element) {
-		input = element;
-	},
 });
 </script>
 
-<!-- The root: a chat input that grows with its text, with a toolbar of parts below it. -->
-<form bind:this={form} data-slot="composer" data-variant={variant} data-expanded={variant === "default" ? expanded : undefined} data-disabled={disabled || undefined} aria-busy={loading} class={cn(styles.root(), classProp)} {...rest}
-	onfocusin={(event) => {
-		if (event.target === input) focused = true;
-	}}
-	onfocusout={onFocusOut}
+<!-- The root card: ComposerHeader, ComposerContent and ComposerFooter stack inside it. -->
+<form
+	data-slot="composer"
+	data-variant={variant}
+	data-status={status}
+	data-disabled={disabled || undefined}
+	aria-busy={busy}
+	class={cn(styles.root(), classProp)}
+	{...rest}
 	onsubmit={(event) => {
 		event.preventDefault();
 		submitDraft();

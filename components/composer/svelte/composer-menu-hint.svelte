@@ -12,4 +12,4 @@ let {
 const ctx = composerState("ComposerMenuHint");
 </script>
 
-<span class={cn(ctx.styles.menuHint(), classProp)} {...rest}>{@render children?.()}</span>
+<span data-slot="composer-menu-hint" class={cn(ctx.styles.menuHint(), classProp)} {...rest}>{@render children?.()}</span>
