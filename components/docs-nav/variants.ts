@@ -169,3 +169,24 @@ export function rowState(
 	if (hovered) return "hovered";
 	return anyHovered ? "dimmed" : "rest";
 }
+
+/** A status as a dot: quieter than a pill when many rows carry one. The padding is its hover area. */
+export const docsNavDot = tv({
+	slots: {
+		hit: "flex shrink-0 items-center p-1",
+		dot: "size-1.5 rounded-full",
+	},
+	variants: {
+		tone: {
+			default: { dot: "bg-foreground/35" },
+			secondary: { dot: "bg-foreground/35" },
+			outline: { dot: "bg-foreground/35" },
+			success: { dot: "bg-success" },
+			warning: { dot: "bg-warning" },
+			destructive: { dot: "bg-destructive" },
+			info: { dot: "bg-info" },
+			gold: { dot: "bg-warning" },
+		},
+	},
+	defaultVariants: { tone: "default" },
+});

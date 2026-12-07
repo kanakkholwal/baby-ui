@@ -14,9 +14,9 @@
 	--segment: oklch(100% 0 0);
 
 	--border-strong: oklch(16% 0.002 265 / 0.14);
-	/* shadcn's roles: --primary is the brand (Blue: white text 4.93:1, 4.6:1 as a ring on --card),
-	   --accent the neutral hover surface. Literals, not aliases, so nested .dark re-resolves. */
-	--primary: oklch(55% 0.18 255);
+	/* shadcn's roles: --primary is the brand (Tailwind's blue-600: white text 5.26:1), --accent the
+	   neutral hover surface. Literals, not aliases, so nested .dark re-resolves. */
+	--primary: oklch(54.6% 0.245 262.88);
 	--primary-foreground: oklch(99% 0 0);
 	--secondary: oklch(95.3% 0.002 265);
 	--secondary-foreground: oklch(16% 0.002 265);
@@ -25,7 +25,7 @@
 	--card-foreground: oklch(16% 0.002 265);
 	--popover-foreground: oklch(16% 0.002 265);
 	--input: oklch(16% 0.002 265 / 0.14);
-	--ring: oklch(55% 0.18 255);
+	--ring: oklch(54.6% 0.245 262.88);
 	--neon: oklch(80% 0.22 145);
 	--violet: oklch(68% 0.22 295);
 	/* Status fills are too light for 4.5:1 text on white, so text uses -strong: fill mixed toward ink.
@@ -38,7 +38,8 @@
 	--warning: oklch(78.19% 0.1585 72.33);
 	--warning-strong: color-mix(in oklab, var(--warning) 53%, var(--foreground));
 	--warning-foreground: oklch(21.03% 0.0059 285.89);
-	--info: oklch(56% 0.195 253.83);
+	/* Sky, 23 degrees off the blue primary so info never reads as a second primary. */
+	--info: oklch(54% 0.12 240);
 	--info-strong: color-mix(in oklab, var(--info) 70%, var(--foreground));
 	--info-foreground: oklch(99.11% 0 0);
 	--glass-bg: oklch(100% 0 0 / 0.55);
@@ -53,6 +54,7 @@
 
 	/* Depth by soft shadow only: no 1px ring, so no surface reads as outlined. */
 	--surface-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.04), 0 1px 2px 0 rgb(0 0 0 / 0.06);
+	--button-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 	--overlay-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.16), 0 1px 2px 0 rgb(0 0 0 / 0.05);
 	/* Fields draw their edge as a 0.5px shadow hairline plus a lift; a border cannot go under 1px. */
 	--field-edge: oklch(16% 0.002 265 / 0.06);
@@ -114,7 +116,7 @@
 	--segment: oklch(30% 0.004 265);
 
 	--border-strong: oklch(100% 0 0 / 0.12);
-	--primary: oklch(70% 0.15 255);
+	--primary: oklch(70% 0.19 259);
 	--primary-foreground: #151515;
 	--secondary: oklch(27% 0.004 265);
 	--secondary-foreground: oklch(96% 0.001 265);
@@ -123,7 +125,7 @@
 	--card-foreground: oklch(96% 0.001 265);
 	--popover-foreground: oklch(96% 0.001 265);
 	--input: oklch(100% 0 0 / 0.07);
-	--ring: oklch(70% 0.15 255);
+	--ring: oklch(70% 0.19 259);
 	--destructive: oklch(58% 0.2 25);
 	--destructive-strong: color-mix(in oklab, var(--destructive) 73%, var(--foreground));
 	--destructive-foreground: oklch(99.11% 0 0);
@@ -133,7 +135,7 @@
 	--warning: oklch(82.03% 0.1388 76.34);
 	--warning-strong: color-mix(in oklab, var(--warning) 73%, var(--foreground));
 	--warning-foreground: oklch(21.03% 0.0059 285.89);
-	--info: oklch(56% 0.195 253.83);
+	--info: oklch(54% 0.12 240);
 	--info-strong: color-mix(in oklab, var(--info) 73%, var(--foreground));
 	--info-foreground: oklch(99.11% 0 0);
 	--glass-bg: oklch(17% 0.002 265 / 0.55);
@@ -141,6 +143,7 @@
 	--gradient-bg: linear-gradient(135deg, oklch(17% 0.002 265) 0%, oklch(21% 0.008 210) 100%);
 	/* Surfaces lift by lightness on dark; overlays add a top highlight and a contact shadow, no ring. */
 	--surface-shadow: none;
+	--button-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.18);
 	/* A brighter top row reads as light catching the edge; the contact shadow seats it on the page. */
 	--overlay-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 1px 2px 0 rgb(0 0 0 / 0.4);
 	--thumb-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4);
@@ -185,6 +188,76 @@
 	/* Toward --foreground, not the label colour: darker in light, lighter in dark, so text
 	   contrast rises on hover (white on a lightened blue fell to 4.05:1). */
 	--primary-hover: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+	/* Secondary steps toward --foreground too: darker in light, lighter in dark. */
+	--secondary-hover: color-mix(in oklab, var(--secondary) 92%, var(--foreground));
+	--secondary-active: color-mix(in oklab, var(--secondary) 86%, var(--foreground));
+	/* Top-lit fills from the brand colour, mixed in linear light so the label's contrast holds:
+	   rest keeps 4.5:1 at the label's line, hover and press only darken. */
+	--button-primary: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--primary) 95%, white),
+		color-mix(in srgb-linear, var(--primary) 86%, black)
+	);
+	--button-primary-hover: linear-gradient(
+		180deg,
+		var(--primary),
+		color-mix(in srgb-linear, var(--primary) 74%, black)
+	);
+	--button-primary-active: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--primary) 86%, black),
+		color-mix(in srgb-linear, var(--primary) 70%, black)
+	);
+	/* Destructive and info carry a white label that sits near 4.5:1 flat, so they only darken. */
+	--button-destructive: linear-gradient(
+		180deg,
+		var(--destructive),
+		color-mix(in srgb-linear, var(--destructive) 84%, black)
+	);
+	--button-destructive-hover: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--destructive) 90%, black),
+		color-mix(in srgb-linear, var(--destructive) 70%, black)
+	);
+	--button-destructive-active: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--destructive) 80%, black),
+		color-mix(in srgb-linear, var(--destructive) 64%, black)
+	);
+	/* Success and warning carry a dark label, so their fills lighten at the top and darken gently. */
+	--button-success: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--success) 90%, white),
+		color-mix(in srgb-linear, var(--success) 94%, black)
+	);
+	--button-success-hover: linear-gradient(180deg, var(--success), color-mix(in srgb-linear, var(--success) 90%, black));
+	--button-success-active: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--success) 92%, black),
+		color-mix(in srgb-linear, var(--success) 84%, black)
+	);
+	--button-warning: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--warning) 90%, white),
+		color-mix(in srgb-linear, var(--warning) 94%, black)
+	);
+	--button-warning-hover: linear-gradient(180deg, var(--warning), color-mix(in srgb-linear, var(--warning) 90%, black));
+	--button-warning-active: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--warning) 92%, black),
+		color-mix(in srgb-linear, var(--warning) 84%, black)
+	);
+	--button-info: linear-gradient(180deg, var(--info), color-mix(in srgb-linear, var(--info) 86%, black));
+	--button-info-hover: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--info) 90%, black),
+		color-mix(in srgb-linear, var(--info) 70%, black)
+	);
+	--button-info-active: linear-gradient(
+		180deg,
+		color-mix(in srgb-linear, var(--info) 80%, black),
+		color-mix(in srgb-linear, var(--info) 64%, black)
+	);
 }
 
 /* Tailwind v4 preflight gives buttons `cursor: default`; every interactive control

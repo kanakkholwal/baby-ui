@@ -6,6 +6,7 @@ import {
 	type DocsNavSize,
 	type DocsNavVariant,
 	docsNav,
+	docsNavDot,
 	markerWidth,
 	rowState,
 } from "../variants";
@@ -77,7 +78,13 @@ function onEnter(event: PointerEvent, index: number) {
 				class={styles.link()}
 			>
 				<span class={styles.label()}>{item.label}</span>
-				{#if item.badge}
+				{#if item.badge && item.badgeDot}
+					{@const dot = docsNavDot({ tone: item.badgeVariant })}
+					<span title={item.badge} class={dot.hit()}>
+						<span aria-hidden="true" class={dot.dot()}></span>
+						<span class="sr-only">{item.badge}</span>
+					</span>
+				{:else if item.badge}
 					<Badge size="sm" variant={item.badgeVariant} class={styles.badge()}>
 						{item.badge}
 					</Badge>

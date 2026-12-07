@@ -24,9 +24,12 @@ export async function buildReport({
 		...tokens.flatMap((file) => auditTokens(readFileSync(file, "utf8"), file)),
 		...(source.length ? scanPaths(source) : []),
 	];
-	for (const url of urls)
-		for (const opts of [{}, { dark: true }, { width: 390 }])
-			findings.push(...(await auditPage(url, { selector, ...opts })));
+	const pages = urls.flatMap((url) =>
+		[{}, { dark: true }, { width: 390 }].map((opts) =>
+			auditPage(url, { selector, ...opts }),
+		),
+	);
+	for (const list of await Promise.all(pages)) findings.push(...list);
 	const byFamily = {};
 	for (const f of findings) {
 		const family = f.rule.split("-")[0];

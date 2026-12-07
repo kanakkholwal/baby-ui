@@ -16,6 +16,8 @@ export interface DocsNavItem {
 	badge?: string;
 	/** Badge colour; the Badge default when omitted. */
 	badgeVariant?: BadgeVariant;
+	/** Show the badge as a coloured dot; its text becomes the hover title and screen-reader label. */
+	badgeDot?: boolean;
 }
 
 export interface DocsNavSection {

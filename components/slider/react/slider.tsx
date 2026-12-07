@@ -172,9 +172,10 @@ export function Slider({
 			orientation={orientation}
 			disabled={disabled}
 			thumbAlignment="edge"
-			onValueChange={(next) => emit(next as number[])}
+			// Base UI hands back a number for pointer input and an array for keys; read both.
+			onValueChange={(next) => emit(Array.isArray(next) ? next : [next])}
 			onValueCommitted={(next) => {
-				const list = next as number[];
+				const list = Array.isArray(next) ? next : [next];
 				onValueCommit?.(isRange ? list : (list[0] ?? min));
 			}}
 			className={cn(styles.root(), className)}

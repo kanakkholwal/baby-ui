@@ -23,6 +23,7 @@ import {
 	type DocsNavSize,
 	type DocsNavVariant,
 	docsNav,
+	docsNavDot,
 	markerWidth,
 	rowState,
 } from "../variants";
@@ -44,6 +45,8 @@ export interface DocsNavItem {
 	badge?: string;
 	/** Badge colour; the Badge default when omitted. */
 	badgeVariant?: BadgeVariant;
+	/** Show the badge as a coloured dot; its text becomes the hover title and screen-reader label. */
+	badgeDot?: boolean;
 }
 
 export interface DocsNavSection {
@@ -256,7 +259,18 @@ function DocsNavList({
 							className={styles.link()}
 						>
 							<span className={styles.label()}>{item.label}</span>
-							{item.badge ? (
+							{item.badge && item.badgeDot ? (
+								<span
+									title={item.badge}
+									className={docsNavDot({ tone: item.badgeVariant }).hit()}
+								>
+									<span
+										aria-hidden
+										className={docsNavDot({ tone: item.badgeVariant }).dot()}
+									/>
+									<span className="sr-only">{item.badge}</span>
+								</span>
+							) : item.badge ? (
 								<Badge size="sm" variant={item.badgeVariant} className={styles.badge()}>
 									{item.badge}
 								</Badge>

@@ -80,7 +80,7 @@ export async function auditPage(
 	const where = (what) =>
 		`${url}${selector === "body" ? "" : ` ${selector}`} ${dark ? "dark" : "light"} ${width}px: ${what}`;
 	const out = [];
-	await withPage(url, { dark, width, ready: selector }, async (page) => {
+	const main = withPage(url, { dark, width, ready: selector }, async (page) => {
 		await page.evaluate(HELPERS);
 		const m = await page.evaluate(MEASURE(selector));
 		for (const [el, r, floor] of m.contrast)
@@ -229,23 +229,28 @@ export async function auditPage(
 			);
 	});
 
-	// Reduced motion: anything still travelling is a finding.
-	await withPage(url, { dark, width, reduce: true, ready: selector }, async (page) => {
-		const moving = await page.evaluate(`(() => {
+	// Reduced motion: anything still travelling is a finding. Both passes share the browser at once.
+	const reduced = withPage(
+		url,
+		{ dark, width, reduce: true, ready: selector },
+		async (page) => {
+			const moving = await page.evaluate(`(() => {
 			const scope = document.querySelector(${JSON.stringify(selector)}) ?? document.body;
 			return document.getAnimations().filter((a) => a.playState === "running" && scope.contains(a.effect?.target ?? null) && /transform|translate|scale|rotate|left|top/.test(JSON.stringify(a.effect?.getKeyframes?.() ?? []))).map((a) => window.__bui ? window.__bui.label(a.effect.target) : (a.effect.target.getAttribute("data-slot") || a.effect.target.className.toString().slice(0, 40)) + " " + (a.animationName || a.transitionProperty));
 		})()`);
-		for (const el of moving)
-			out.push(
-				finding(
-					"MOTION-006",
-					"high",
-					where(el),
-					"still moves under reduced motion",
-					"Under prefers-reduced-motion keep opacity, drop travel.",
-				),
-			);
-	});
+			for (const el of moving)
+				out.push(
+					finding(
+						"MOTION-006",
+						"high",
+						where(el),
+						"still moves under reduced motion",
+						"Under prefers-reduced-motion keep opacity, drop travel.",
+					),
+				);
+		},
+	);
+	await Promise.all([main, reduced]);
 	return out;
 }
 

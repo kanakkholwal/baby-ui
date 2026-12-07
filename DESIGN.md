@@ -47,7 +47,8 @@ component's `variants.ts`.
   - Focus rings are never removed.
 - Neutral chroma stays at or under 0.004 (hue 265) so every accent theme reads true.
 - Accent: Blue. `primary` is `var(--accent)`; `ring` and `accent-ink` follow the theme ink.
-- Status: `success`, `warning`, `destructive`, `info`.
+- Status: `success`, `warning`, `destructive`, `info`. Info is sky (`oklch(54% 0.12 240)`, both modes),
+  never a second primary blue; destructive and info keep a white label at 4.5:1 or more.
 - Theme presets swap the accent only; neutrals never change per theme.
 
 ## Emails
@@ -138,9 +139,15 @@ Decision (product): outside form elements we follow a soft, consistent, Figma-dr
 neutral fills, short dividers (user, 2026-11-26). Form fields follow the field rules above.
 
 - Buttons keep the ladder radius by default; `roundness="soft"` rounds more in proportion and
-  `roundness="full"` makes the pill, for hero, toolbar and grouped actions. Solid, soft and secondary fills have no border; `outline` is the
-  only bordered button.
-- A fill changes by one step on hover (100ms) and the press squish settles slower (250ms) at 0.97
+  `roundness="full"` makes the pill, for hero, toolbar and grouped actions. Every variant keeps the
+  base 1px transparent border (fills paint under it), so switching variants never shifts layout;
+  `outline` is the only one with a visible edge.
+- Families stay apart (measured, 2026-12-08): solids are a soft top-lit gradient (`--button-*`) with
+  `--button-shadow`; `_surface` is the raised key (dark ring, lit top line, bottom bevel, two-step
+  drop); soft is a borderless tint; `light` is always white, `dark` inverts with the theme.
+- Hover and press only raise label contrast: white-label fills darken, secondary steps toward
+  `--foreground` (`--secondary-hover`/`-active`).
+  A fill changes by one step on hover (100ms) and the press squish settles slower (250ms) at 0.97
   scale. Never give a button icon a negative margin: the loading faces clip overflow and cut the icon's edge.
 - Grouped buttons share one fill: the outer ends are pills, inner corners are square, and a short
   divider (half the height, 15% of the text colour) separates segments instead of a border.
@@ -164,7 +171,7 @@ neutral fills, short dividers (user, 2026-11-26). Form fields follow the field r
   rows are `rounded-md` (10px minus 4px); an `xs` menu is `rounded-lg p-1` with `rounded-sm` rows; framed bodies in
   a `rounded-2xl p-1` rim are `rounded-[calc(var(--radius-2xl)-0.25rem)]`.
 - Checkbox and radio boxes: 14 `rounded-[4px]`, 16 `rounded-[5px]`, 20 `rounded-md`, 24 `rounded-md`.
-- Shadows: `--surface-shadow`, `--overlay-shadow`, the field set (`--field-shadow`, `-hover`, `--field-focus`, `--field-focus-edge`, `--field-invalid`, `--field-invalid-focus`), `--thumb-shadow`, used
+- Shadows: `--surface-shadow`, `--overlay-shadow`, `--button-shadow`, the field set (`--field-shadow`, `-hover`, `--field-focus`, `--field-focus-edge`, `--field-invalid`, `--field-invalid-focus`), `--thumb-shadow`, used
   as `shadow-(--overlay-shadow)`.
 
 ## Motion

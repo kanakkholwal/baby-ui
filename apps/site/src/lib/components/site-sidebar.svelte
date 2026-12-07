@@ -58,14 +58,23 @@ const PRIMARY_ICON: Record<string, Icon> = {
 	"/sponsors": IconHandHeart,
 };
 
+// Pro stays a label; fresh and status marks are dots, since most rows carry one. Hover names them.
 function navBadge(item: SidebarGroup["items"][number]): {
 	badge?: string;
-	badgeVariant?: "gold" | "info" | "success" | "default";
+	badgeVariant?: "gold" | "info" | "success" | "warning" | "default";
+	badgeDot?: boolean;
 } {
 	if (item.tier === "pro") return { badge: "Pro", badgeVariant: "gold" };
-	if (item.fresh === "new") return { badge: "New", badgeVariant: "info" };
-	if (item.fresh === "updated") return { badge: "Updated", badgeVariant: "success" };
-	return { badge: item.status !== "stable" ? item.status : undefined };
+	if (item.fresh === "new") return { badge: "New", badgeVariant: "info", badgeDot: true };
+	if (item.fresh === "updated")
+		return { badge: "Updated", badgeVariant: "success", badgeDot: true };
+	if (item.status === "stable") return {};
+	const label = item.status.charAt(0).toUpperCase() + item.status.slice(1);
+	return {
+		badge: label,
+		badgeVariant: item.status === "beta" ? "warning" : "default",
+		badgeDot: true,
+	};
 }
 
 const sections = $derived.by<DocsNavSection[]>(() => {

@@ -235,7 +235,7 @@ export { ditheredLogo, type DitheredLogoVariant, type DitheredLogoTone, type Dit
 export { type DocsNavIcon, type DocsNavItem, type DocsNavSection, type DocsNavProps, DocsNav } from "@baby-ui/components/react/docs-nav";
 export { type DocsNavMatch, matchesCurrent } from "@baby-ui/components/react/docs-nav";
 export { revealCurrent } from "@baby-ui/components/react/docs-nav";
-export { docsNav, type DocsNavConnector, type DocsNavVariant, type DocsNavSize, type DocsNavRowState, markerWidth, rowState } from "@baby-ui/components/react/docs-nav";
+export { docsNav, type DocsNavConnector, type DocsNavVariant, type DocsNavSize, type DocsNavRowState, markerWidth, rowState, docsNavDot } from "@baby-ui/components/react/docs-nav";
 export { type DotMatrixGlowProps, DotMatrixGlow } from "@baby-ui/components/react/dot-matrix-glow";
 export { type DotOptions, mountDots } from "@baby-ui/components/react/dot-matrix-glow";
 export { dotMatrixGlow, type DotMatrixGlowShape, type DotMatrixGlowSize, type DotMatrixGlowTone, type DotMatrixGlowPosition, DOT_MATRIX_SIZE } from "@baby-ui/components/react/dot-matrix-glow";
@@ -482,6 +482,9 @@ export { textMetrics, fitElement, copyFull, truncateMiddle } from "@baby-ui/comp
 export { middleTruncation, type MiddleTruncationVariant } from "@baby-ui/components/react/middle-truncation";
 export { type MirrorTextProps, MirrorText } from "@baby-ui/components/react/mirror-text";
 export { mirrorText, type MirrorTextDirection } from "@baby-ui/components/react/mirror-text";
+export { type ModelSelectorProps, ModelSelector, ModelSelectorTrigger, type ModelSelectorContentProps, ModelSelectorContent, ModelSelectorProviders, ModelSelectorProvider, ModelSelectorPane, ModelSelectorHeader, ModelSelectorLabel, ModelSelectorSearch, ModelSelectorList, ModelSelectorGroup, ModelSelectorEmpty, ModelSelectorSeparator, type ModelSelectorItemProps, ModelSelectorItem, ModelSelectorItemIcon, ModelSelectorItemText, ModelSelectorItemName, ModelSelectorItemDescription, ModelSelectorSub, type ModelSelectorEffortProps, ModelSelectorEffort, ModelSelectorMore } from "@baby-ui/components/react/model-selector";
+export { type ModelSelectorEffortLevel, itemVisible, typeaheadMatch, levelIndex, TYPEAHEAD_MS } from "@baby-ui/components/react/model-selector";
+export { modelSelector, type ModelSelectorVariant, modelSelectorEffort, type ModelSelectorEffortVariant } from "@baby-ui/components/react/model-selector";
 export { type MorphSelectProps, MorphSelect } from "@baby-ui/components/react/morph-select";
 export { type MorphSelectOption, type MorphSelectGroup, type MorphSelectItem, type MorphSelectSection, sections, flatOptions } from "@baby-ui/components/react/morph-select";
 export { morphSelect, type MorphSelectSize, type MorphSelectVariant } from "@baby-ui/components/react/morph-select";

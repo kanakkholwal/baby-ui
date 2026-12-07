@@ -67,14 +67,15 @@ function sourcesFor(url) {
 
 export async function premiumScore(url, { selector = "body", source, manual = {} } = {}) {
 	const dirs = source ? source.split(",") : sourcesFor(url);
-	const findings = [
-		...(await auditPage(url, { selector })),
-		...(await auditPage(url, { selector, dark: true })),
-		...(await auditPage(url, { selector, width: 390 })),
-		...(await motionProbe(url, { selector })),
-		...(await statesProbe(url, { selector })),
-		...(dirs.length ? scanPaths(dirs) : []),
-	];
+	// Each check takes its own tab in one shared browser, so they run side by side.
+	const checks = await Promise.all([
+		auditPage(url, { selector }),
+		auditPage(url, { selector, dark: true }),
+		auditPage(url, { selector, width: 390 }),
+		motionProbe(url, { selector }),
+		statesProbe(url, { selector }),
+	]);
+	const findings = [...checks.flat(), ...(dirs.length ? scanPaths(dirs) : [])];
 	return { url, sources: dirs, ...score(findings, manual), findings };
 }
 

@@ -37,6 +37,9 @@ const message = $derived(
 		: (page.error?.message ??
 				"This page failed to render. Try again, or head back home."),
 );
+
+// Each block rises in one stagger step after the last; reduced motion drops the rise.
+const step = (n: number) => `animation-delay: calc(var(--stagger-step) * ${n})`;
 </script>
 
 <svelte:head>
@@ -47,25 +50,33 @@ const message = $derived(
 <!-- Quiet and centred like the home hero, with the figure explaining what went missing. -->
 <main class="mx-auto flex min-h-[calc(100dvh-var(--header-h))] max-w-3xl flex-col items-center justify-center px-4 py-8 text-center">
 	<!-- The figure's box is reserved, so the copy never shifts when it loads. -->
-	<div class="pointer-events-none -mb-4 aspect-[620/440] w-full max-w-72">
+	<div class="card-fade-up pointer-events-none -mb-4 aspect-[620/440] w-full max-w-72">
 		{#await import("#lib/components/missing-figure.svelte") then { default: MissingFigure }}
 			<MissingFigure />
 		{/await}
 	</div>
 
-	<span class="rounded-full border border-border px-2.5 py-0.5 font-mono text-muted-foreground text-xs tabular-nums">
+	<span
+		class="card-fade-up rounded-full border border-border px-2.5 py-0.5 font-mono text-muted-foreground text-xs tabular-nums"
+		style={step(1)}
+	>
 		Error {status}
 	</span>
-	<h1 class="m-0 mt-4 text-balance font-display text-foreground text-title md:text-display">
+	<h1
+		class="card-fade-up m-0 mt-4 text-balance font-display text-foreground text-title md:text-display"
+		style={step(2)}
+	>
 		{title}
 		<span class="block text-muted-foreground">{subtitle}</span>
 	</h1>
-	<p class="mt-3 max-w-md text-pretty text-muted-foreground">{message}</p>
+	<p class="card-fade-up mt-3 max-w-md text-pretty text-muted-foreground" style={step(3)}>
+		{message}
+	</p>
 	{#if notFound}
 		<p class="mt-2 max-w-full truncate font-mono text-muted-foreground text-xs">{path}</p>
 	{/if}
 
-	<div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+	<div class="card-fade-up mt-6 flex flex-wrap items-center justify-center gap-2" style={step(4)}>
 		{#if !notFound}
 			<Button size="lg" variant="dark" class="rounded-full px-5" onclick={() => location.reload()}>
 				<IconRefresh />
