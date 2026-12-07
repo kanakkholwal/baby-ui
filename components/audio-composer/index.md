@@ -1,20 +1,26 @@
 ---
 title: Audio Composer
-description: Prompt box for generating audio, with a length control and a style choice.
+description: "The prompt box of a voice agent: a script of lines, each read by a chosen voice with delivery cues, previews, speed and an estimated length."
 component: audio-composer
 category: agents
-tags: [audio, prompt, composer, generate]
+tags: [audio, speech, tts, voice, script, agent]
 ---
 
-Built on Composer. Place `ComposerInput`, then a `ComposerToolbar` holding `AudioComposerDuration`,
-`AudioComposerStyle` and an `AudioComposerTools` group that ends in `ComposerSubmit`. `onSubmit`
-receives the prompt, the length in seconds and the chosen style.
+Built on Composer, so the frame, model picker and generate button are Composer's own parts. Each
+line has a speaker and its words; type `[` for a delivery cue such as `[laughs]` or a pause.
+Enter starts the next line, Backspace on an empty line removes it, and Ctrl or Cmd+Enter
+generates. `onGenerate` receives every line with words, in order, with the speed.
 
-## Length
+## One narrator
 
-`AudioComposerDuration` is a minus and plus around the value; the value snaps to `step`. It is 36px tall, so it lines up with the style select. While `loading` is on, the length and style lock.
+A single voice reads an ad. `variant="plain"` sits inside a chat turn, and a slower speed
+stretches the length estimate.
 
-## Controlled
+::example{name="narration"}
 
-`duration` and `preset` are controlled, or use `defaultDuration` and `defaultPreset` to let the
-component hold them. Read them from `onSubmit`, or from `useAudioComposer` inside the parts.
+## Your own cues
+
+Cues are data. A game scene might use growls and a two-second beat; `seconds` counts toward the
+length estimate. New lines alternate between the voices.
+
+::example{name="game-dialogue"}

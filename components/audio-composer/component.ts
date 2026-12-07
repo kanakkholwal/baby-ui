@@ -1,113 +1,129 @@
 import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
 import { audioComposer as audioComposerVariants } from "./variants";
 
-const VARIANTS = ["docked", "inline"];
+const VARIANTS = ["framed", "plain"];
 
 export const audioComposer = defineComponent({
 	slug: "audio-composer",
 	name: "Audio Composer",
 	description:
-		"Prompt box for generating audio, with a length stepper, a style choice and a submit that becomes stop.",
+		"The prompt box of a voice agent: a script of lines, each read by a chosen voice with delivery cues like [laughs] or a pause, line previews, speed, an estimated length and generate.",
 	category: "agents",
-	status: "alpha",
+	status: "beta",
 	variants: variantsOf(audioComposerVariants, ["variant"]),
 	props: [
 		{
-			name: "presets",
-			type: "string[]",
-			description: "The style choices, such as Cinematic or Lo-fi.",
+			name: "lines / onLinesChange",
+			type: "{ id; voice; text; tags }[] / (lines) => void",
+			description:
+				"The script. `tags` are the `[` cues inside `text` with their offsets; bindable in Svelte.",
+			control: { kind: "none" },
+		},
+		{
+			name: "voices",
+			type: "{ id: string; name: string; hint?: string }[]",
+			description: "Who can read a line. A new line goes to whoever did not speak last.",
 			required: true,
 			control: { kind: "none" },
 		},
 		{
-			name: "preset",
-			type: "string",
+			name: "tags",
+			type: "{ id; label; hint?; seconds? }[]",
 			description:
-				"The chosen style. Controlled, or `defaultPreset` to let it drive itself; starts at the first.",
+				"Delivery cues offered after `[`. `seconds` adds to the length estimate, as a pause does.",
 			control: { kind: "none" },
 		},
 		{
-			name: "duration",
-			type: "number",
-			description:
-				"Length in seconds. Controlled, or `defaultDuration` to let it drive itself.",
-			default: "10",
+			name: "speed / speeds",
+			type: "number / number[]",
+			description: "Reading rate and its choices. Pair with `onSpeedChange`.",
+			default: "1",
 			control: { kind: "none" },
 		},
 		{
-			name: "min",
-			type: "number",
-			description: "Shortest length in seconds.",
-			default: "2",
-			control: { kind: "number", min: 1, max: 30, step: 1 },
+			name: "playing / onPreview / onStopPreview",
+			type: "string / (line) => void / () => void",
+			description:
+				"The previewed line's id and its handlers; each line shows play only when `onPreview` is set.",
+			control: { kind: "none" },
 		},
 		{
-			name: "max",
-			type: "number",
-			description: "Longest length in seconds.",
-			default: "60",
-			control: { kind: "number", min: 10, max: 300, step: 5 },
+			name: "onGenerate",
+			type: "(lines, options: { speed: number }) => void",
+			description: "Every line with words, in order, and the speed.",
+			control: { kind: "none" },
 		},
 		{
-			name: "step",
-			type: "number",
-			description: "Seconds each press of Shorter or Longer.",
-			default: "2",
-			control: { kind: "number", min: 1, max: 10, step: 1 },
+			name: "status",
+			type: '"idle" | "sending" | "thinking" | "streaming" | "error"',
+			description:
+				"As in Composer: while busy the script locks and generate becomes stop.",
+			default: "idle",
+			control: { kind: "none" },
 		},
 		{
 			name: "variant",
 			type: VARIANTS.map((value) => `"${value}"`).join(" | "),
-			description: "A card that docks at the bottom of a page, or no surface of its own.",
-			default: "docked",
-			control: { kind: "select", options: VARIANTS },
-		},
-		{
-			name: "loading",
-			type: "boolean",
 			description:
-				"A clip is being made: the length and style lock and send becomes stop.",
-			default: false,
-			control: { kind: "boolean" },
-		},
-		{
-			name: "onSubmit",
-			type: "(prompt: string, options: { duration: number; preset: string }) => void",
-			description: "Called with the trimmed prompt, the length in seconds and the style.",
-			control: { kind: "none" },
+				"`framed` is Composer's rim around a body; `plain` a single card for a chat turn.",
+			default: "framed",
+			control: { kind: "select", options: VARIANTS },
 		},
 	],
 	motion: {
 		springs: [],
-		reducedMotion: "The send and stop icons change without sliding.",
+		reducedMotion: "New lines appear without rising; the preview bars hold still.",
 		behaviour: [
-			"The send icon swaps to stop with a short rise.",
-			"The length buttons press in; the value updates as you step.",
+			"A new line rises in a few pixels and takes focus.",
+			"The line being previewed shows three bars in place of play.",
 		],
 	},
 	a11y: {
+		keyboard: [
+			{ keys: ["Enter"], action: "Start the next line" },
+			{
+				keys: ["Backspace"],
+				action: "On an empty line, remove it and focus the one before",
+			},
+			{ keys: ["Ctrl", "Enter"], action: "Generate (Cmd+Enter on a Mac)" },
+			{ keys: ["["], action: "Offer delivery cues" },
+		],
 		notes: [
-			"The stepper is a group named Length. The value is a polite live region.",
-			"Shorter and Longer disable at the limits.",
-			"While loading, the length and style lock.",
-			"The style is a select with full keyboard support.",
-			"Enter sends, Shift+Enter adds a line, as in Composer.",
+			"The script is an ordered list; each field is named by its line number and voice.",
+			"Voice, play and remove are real buttons named for their line; play is a toggle.",
 		],
 	},
 	guidance: {
 		when: [
-			"Text-to-audio and text-to-music prompts where length and style are part of the request.",
+			"Text-to-speech in agent apps: podcasts, ads, narration and dialogue with more than one voice.",
 		],
-		whenNot: [{ text: "A plain chat box.", use: "composer" }],
-		responsive: ["The style select truncates; the toolbar keeps one line."],
-		performance: ["No effects of its own; Composer owns the input."],
+		whenNot: [
+			{ text: "A text-only chat box.", use: "composer" },
+			{ text: "Choosing one voice on its own.", use: "voice-picker" },
+		],
+		responsive: [
+			"Voice names truncate; remove shows on hover or focus and always on touch.",
+		],
+		performance: [
+			"The length estimate is a word count; nothing is measured on keystrokes.",
+		],
 		ai: [
-			"Compose ComposerInput and ComposerToolbar with AudioComposerDuration, AudioComposerStyle and AudioComposerTools (ending in ComposerSubmit).",
+			"Compose AudioComposerScript with an AudioComposerLine per line, AudioComposerAddLine, then a ComposerFooter with AudioComposerSpeed, AudioComposerLength, a ComposerModelPicker and ComposerSubmit.",
 		],
 	},
 	impl: {
 		react: { entry: "AudioComposer" },
 		svelte: { entry: "AudioComposer" },
 	},
-	keywords: ["audio", "music", "prompt", "generate", "duration", "composer"],
+	keywords: [
+		"audio",
+		"speech",
+		"tts",
+		"voice",
+		"script",
+		"podcast",
+		"dialogue",
+		"agent",
+		"composer",
+	],
 });

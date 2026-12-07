@@ -1,69 +1,119 @@
 <script lang="ts">
 import type { ComponentProps, Snippet } from "svelte";
 import Composer from "../../composer/svelte/composer.svelte";
-import { cn } from "../../lib/cn";
-import { IMAGE_SHAPES, type ImageShape } from "../shapes";
-import { type ImageComposerVariant, imageComposer } from "../variants";
+import {
+	IMAGE_ASPECTS,
+	IMAGE_COUNTS,
+	IMAGE_REFERENCE_ROLES,
+	type ImageAspect,
+	type ImageReference,
+	type ImageReferenceRole,
+	type ImageRequest,
+} from "../options";
+import type { ImageComposerVariant } from "../variants";
 import { setImageComposer } from "./context";
 
-/** A prompt box with a shape choice. Put `ComposerInput`, `ComposerToolbar` and `ComposerSubmit` inside it. */
+/** Composer for image agents: role-tagged references over the prompt, shape, count, model and generate. */
 let {
 	value = $bindable(""),
-	shape = $bindable(),
-	shapes = IMAGE_SHAPES,
-	variant = "docked",
-	loading = false,
-	onSubmit,
-	class: classProp,
+	references = $bindable([]),
+	onReferencesChange,
+	onAddReferences,
+	roles = IMAGE_REFERENCE_ROLES,
+	aspects = IMAGE_ASPECTS,
+	aspect = $bindable(aspects[0]?.value ?? "1:1"),
+	onAspectChange,
+	counts = IMAGE_COUNTS,
+	count = $bindable(counts[0] ?? 1),
+	onCountChange,
+	onGenerate,
+	status = "idle",
+	variant = "framed",
 	children,
 	...rest
 }: Omit<
 	ComponentProps<typeof Composer>,
-	"onSubmit" | "variant" | "class" | "children" | "status"
+	"onSubmit" | "variant" | "onAttach" | "value"
 > & {
-	/** A run is in progress: send becomes stop. */
-	loading?: boolean;
-	/** The chosen shape's value; bindable. Starts at the first shape. */
-	shape?: string;
-	shapes?: ImageShape[];
+	/** The prompt; bindable. */
+	value?: string;
+	/** Reference pictures with their roles; bindable. */
+	references?: ImageReference[];
+	onReferencesChange?: (references: ImageReference[]) => void;
+	/** Files picked, dropped or pasted; upload them and add references. Leave it out to hide Add. */
+	onAddReferences?: (files: File[]) => void;
+	/** What a reference can steer. Defaults to style, subject, pose and palette. */
+	roles?: ImageReferenceRole[];
+	/** Bindable. */
+	aspect?: string;
+	onAspectChange?: (aspect: string) => void;
+	aspects?: ImageAspect[];
+	/** Bindable. */
+	count?: number;
+	onCountChange?: (count: number) => void;
+	counts?: number[];
+	/** The trimmed prompt with everything the agent needs to draw it. */
+	onGenerate?: (prompt: string, request: ImageRequest) => void;
 	variant?: ImageComposerVariant;
-	/** Called with the trimmed prompt and the chosen shape. */
-	onSubmit?: (prompt: string, shape: string) => void;
-	class?: string;
 	children?: Snippet;
 } = $props();
 
-const current = $derived(shape ?? shapes[0]?.value ?? "");
+const busy = $derived(
+	status === "sending" || status === "thinking" || status === "streaming",
+);
 
 setImageComposer({
-	get shape() {
-		return current;
+	get references() {
+		return references;
 	},
-	set shape(next) {
-		shape = next;
+	set references(next) {
+		references = next;
+		onReferencesChange?.(next);
 	},
-	get shapes() {
-		return shapes;
+	get roles() {
+		return roles;
 	},
-	get loading() {
-		return loading;
+	get onAddReferences() {
+		return onAddReferences;
 	},
-	get ratio() {
-		return shapes.find((s) => s.value === current)?.ratio ?? 1;
+	get aspect() {
+		return aspect;
+	},
+	set aspect(next) {
+		aspect = next;
+		onAspectChange?.(next);
+	},
+	get aspects() {
+		return aspects;
+	},
+	get count() {
+		return count;
+	},
+	set count(next) {
+		count = next;
+		onCountChange?.(next);
+	},
+	get counts() {
+		return counts;
+	},
+	get busy() {
+		return busy;
+	},
+	get variant() {
+		return variant;
 	},
 });
-
-const root = $derived(imageComposer({ variant }).root());
 </script>
 
-<section data-slot="image-composer" class={cn(root, classProp)}>
-	<Composer
-		{...rest}
-		bind:value
-		variant="bare"
-		status={loading ? "streaming" : "idle"}
-		onSubmit={(prompt) => onSubmit?.(prompt, current)}
-	>
-		{@render children?.()}
-	</Composer>
-</section>
+<Composer
+	{...rest}
+	bind:value
+	data-image-composer=""
+	{status}
+	{variant}
+	clearOnSubmit={rest.clearOnSubmit ?? false}
+	onAttach={onAddReferences}
+	onSubmit={(prompt, { mentions }) => onGenerate?.(prompt, { references, aspect, count, mentions })}
+>
+	{@render children?.()}
+</Composer>

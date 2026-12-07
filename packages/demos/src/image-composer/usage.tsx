@@ -1,26 +1,54 @@
+"use client";
+
 import {
 	ComposerContent,
 	ComposerFooter,
+	ComposerFooterEnd,
 	ComposerFooterStart,
 	ComposerSubmit,
 	ImageComposer,
-	ImageComposerModel,
-	ImageComposerShapes,
-	ImageComposerTools,
+	ImageComposerAddReference,
+	ImageComposerAspect,
+	ImageComposerCount,
+	ImageComposerReference,
+	ImageComposerReferences,
+	type ImageReference,
+	type ImageRequest,
 } from "@baby-ui/react";
+import { useState } from "react";
 
-export function Example() {
+export function Example({
+	upload,
+	generate,
+}: {
+	upload: (files: File[]) => Promise<ImageReference[]>;
+	generate: (prompt: string, request: ImageRequest) => void;
+}) {
+	const [references, setReferences] = useState<ImageReference[]>([]);
 	return (
-		<ImageComposer onSubmit={(prompt, shape) => console.log(prompt, shape)}>
-			<ComposerContent placeholder="Describe the picture you want" />
+		<ImageComposer
+			references={references}
+			onReferencesChange={setReferences}
+			onAddReferences={async (files) =>
+				setReferences([...references, ...(await upload(files))])
+			}
+			onGenerate={generate}
+		>
+			<ImageComposerReferences>
+				{references.map((reference) => (
+					<ImageComposerReference key={reference.id} reference={reference} />
+				))}
+				<ImageComposerAddReference />
+			</ImageComposerReferences>
+			<ComposerContent placeholder="Describe the picture…" />
 			<ComposerFooter>
 				<ComposerFooterStart>
-					<ImageComposerShapes />
+					<ImageComposerAspect />
+					<ImageComposerCount />
 				</ComposerFooterStart>
-				<ImageComposerTools>
-					<ImageComposerModel>SDXL Turbo</ImageComposerModel>
-					<ComposerSubmit />
-				</ImageComposerTools>
+				<ComposerFooterEnd>
+					<ComposerSubmit sendLabel="Generate" />
+				</ComposerFooterEnd>
 			</ComposerFooter>
 		</ImageComposer>
 	);

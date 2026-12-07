@@ -80,6 +80,14 @@ export const composer = defineComponent({
 			control: { kind: "none" },
 		},
 		{
+			name: "clearOnSubmit",
+			type: "boolean",
+			description:
+				"Empty the field after a send. Turn it off where people refine one prompt, as Image Composer does.",
+			default: true,
+			control: { kind: "none" },
+		},
+		{
 			name: "pasteFormat",
 			type: '"plain" | "markdown"',
 			description:

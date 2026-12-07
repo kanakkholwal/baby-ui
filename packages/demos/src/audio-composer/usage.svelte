@@ -1,28 +1,43 @@
 <script lang="ts">
 import {
 	AudioComposer,
-	AudioComposerDuration,
-	AudioComposerStyle,
-	AudioComposerTools,
-	ComposerContent,
+	AudioComposerAddLine,
+	AudioComposerLength,
+	AudioComposerLine,
+	AudioComposerScript,
+	type AudioVoice,
 	ComposerFooter,
+	ComposerFooterEnd,
 	ComposerFooterStart,
 	ComposerSubmit,
+	type ScriptLine,
 } from "@baby-ui/svelte";
+
+let {
+	voices,
+	generate,
+}: {
+	voices: AudioVoice[];
+	generate: (lines: ScriptLine[], options: { speed: number }) => void;
+} = $props();
+
+// svelte-ignore state_referenced_locally -- seeds the first line once
+let lines = $state<ScriptLine[]>([{ id: "1", voice: voices[0].id, text: "", tags: [] }]);
 </script>
 
-<AudioComposer
-	presets={["Cinematic", "Lo-fi", "Ambient"]}
-	onSubmit={(prompt, { duration, preset }) => console.log(prompt, duration, preset)}
->
-	<ComposerContent placeholder="Describe the sound you want" />
+<AudioComposer {voices} bind:lines onGenerate={generate}>
+	<AudioComposerScript>
+		{#each lines as line (line.id)}
+			<AudioComposerLine {line} />
+		{/each}
+	</AudioComposerScript>
 	<ComposerFooter>
 		<ComposerFooterStart>
-			<AudioComposerDuration />
-			<AudioComposerStyle />
+			<AudioComposerAddLine />
+			<AudioComposerLength />
 		</ComposerFooterStart>
-		<AudioComposerTools>
-			<ComposerSubmit />
-		</AudioComposerTools>
+		<ComposerFooterEnd>
+			<ComposerSubmit sendLabel="Generate" />
+		</ComposerFooterEnd>
 	</ComposerFooter>
 </AudioComposer>

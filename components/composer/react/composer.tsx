@@ -117,6 +117,8 @@ export interface ComposerProps
 	onAttach?: (files: File[]) => void;
 	/** `plain` pastes text only; `markdown` keeps bold, links, lists and code from rich text. */
 	pasteFormat?: ComposerPasteFormat;
+	/** Empty the field after a send; turn it off where people refine the same prompt. */
+	clearOnSubmit?: boolean;
 }
 
 /** The root card: ComposerHeader, ComposerContent and ComposerFooter stack inside it. */
@@ -136,6 +138,7 @@ export function Composer({
 	size = "default",
 	onAttach,
 	pasteFormat = "plain",
+	clearOnSubmit = true,
 	className,
 	children,
 	...props
@@ -161,7 +164,7 @@ export function Composer({
 				end: m.end - lead,
 			})),
 		});
-		setDraft({ text: "", mentions: NO_MENTIONS });
+		if (clearOnSubmit) setDraft({ text: "", mentions: NO_MENTIONS });
 	};
 	const styles = composer({ variant, size, status });
 	return (

@@ -1,90 +1,121 @@
 <script lang="ts">
 import type { ComponentProps, Snippet } from "svelte";
 import Composer from "../../composer/svelte/composer.svelte";
-import { cn } from "../../lib/cn";
-import { type AudioComposerVariant, audioComposer } from "../variants";
+import {
+	type AudioVoice,
+	DELIVERY_TAGS,
+	type DeliveryTag,
+	nextVoice,
+	type ScriptLine,
+	SPEEDS,
+} from "../script";
+import type { AudioComposerVariant } from "../variants";
 import { setAudioComposer } from "./context";
 
-/** A prompt box for generating audio. Put `ComposerInput`, `ComposerToolbar` and `ComposerSubmit` inside it. */
+/** Composer for voice agents: a script of lines, each with its speaker and delivery cues. */
 let {
-	value = $bindable(""),
-	presets,
-	preset = $bindable(),
-	duration = $bindable(10),
-	min = 2,
-	max = 60,
-	step = 2,
-	variant = "docked",
-	loading = false,
-	onSubmit,
-	class: classProp,
+	voices,
+	lines = $bindable([{ id: "line-1", voice: voices[0]?.id ?? "", text: "", tags: [] }]),
+	onLinesChange,
+	tags = DELIVERY_TAGS,
+	speed = $bindable(1),
+	onSpeedChange,
+	speeds = SPEEDS,
+	playing,
+	onPreview,
+	onStopPreview,
+	onGenerate,
+	status = "idle",
+	variant = "framed",
 	children,
 	...rest
 }: Omit<
 	ComponentProps<typeof Composer>,
-	"onSubmit" | "variant" | "class" | "children" | "status"
+	"onSubmit" | "variant" | "value" | "onValueChange"
 > & {
-	/** A run is in progress: send becomes stop. */
-	loading?: boolean;
-	/** The style choices, e.g. "Cinematic" or "Lo-fi". */
-	presets: string[];
-	/** The chosen style; bindable. Starts at the first one. */
-	preset?: string;
-	/** Length in seconds; bindable. */
-	duration?: number;
-	min?: number;
-	max?: number;
-	step?: number;
+	/** Who can read a line; a new line goes to whoever did not speak last. */
+	voices: AudioVoice[];
+	/** The script; bindable. */
+	lines?: ScriptLine[];
+	onLinesChange?: (lines: ScriptLine[]) => void;
+	/** Cues typed with `[`. Defaults to laughs, whispers, excited, sighs and pause. */
+	tags?: DeliveryTag[];
+	/** Bindable. */
+	speed?: number;
+	onSpeedChange?: (speed: number) => void;
+	speeds?: number[];
+	/** Id of the line being previewed. */
+	playing?: string;
+	/** Renders each line's play button; leave it out to hide previews. */
+	onPreview?: (line: ScriptLine) => void;
+	onStopPreview?: () => void;
+	/** The script with its speed, ready for the voice model. */
+	onGenerate?: (lines: ScriptLine[], options: { speed: number }) => void;
 	variant?: AudioComposerVariant;
-	/** Called with the trimmed prompt, the length in seconds and the style. */
-	onSubmit?: (prompt: string, options: { duration: number; preset: string }) => void;
-	class?: string;
 	children?: Snippet;
 } = $props();
 
-const chosen = $derived(preset ?? presets[0] ?? "");
+const busy = $derived(
+	status === "sending" || status === "thinking" || status === "streaming",
+);
 
 setAudioComposer({
-	get duration() {
-		return duration;
+	get lines() {
+		return lines;
 	},
-	set duration(next) {
-		duration = next;
+	set lines(next) {
+		lines = next;
+		onLinesChange?.(next);
 	},
-	get preset() {
-		return chosen;
+	get voices() {
+		return voices;
 	},
-	set preset(next) {
-		preset = next;
+	get tags() {
+		return tags;
 	},
-	get presets() {
-		return presets;
+	get speed() {
+		return speed;
 	},
-	get min() {
-		return min;
+	set speed(next) {
+		speed = next;
+		onSpeedChange?.(next);
 	},
-	get max() {
-		return max;
+	get speeds() {
+		return speeds;
 	},
-	get step() {
-		return step;
+	get busy() {
+		return busy;
 	},
-	get loading() {
-		return loading;
+	get variant() {
+		return variant;
 	},
+	get playing() {
+		return playing;
+	},
+	get onPreview() {
+		return onPreview;
+	},
+	get onStopPreview() {
+		return onStopPreview;
+	},
+	newLine: (after) => ({
+		id: crypto.randomUUID(),
+		voice: nextVoice(lines, voices, after),
+		text: "",
+		tags: [],
+	}),
 });
-
-const root = $derived(audioComposer({ variant }).root());
 </script>
 
-<section data-slot="audio-composer" class={cn(root, classProp)}>
-	<Composer
-		{...rest}
-		bind:value
-		variant="bare"
-		status={loading ? "streaming" : "idle"}
-		onSubmit={(prompt) => onSubmit?.(prompt, { duration, preset: chosen })}
-	>
-		{@render children?.()}
-	</Composer>
-</section>
+<!-- The script's words are Composer's value, so Generate wakes once a line has text. -->
+<Composer
+	{...rest}
+	data-audio-composer=""
+	value={lines.map((line) => line.text).join("\n")}
+	clearOnSubmit={false}
+	{status}
+	{variant}
+	onSubmit={() => onGenerate?.(lines.filter((line) => line.text.trim()), { speed })}
+>
+	{@render children?.()}
+</Composer>

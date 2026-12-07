@@ -1,18 +1,26 @@
 import { createContext } from "svelte";
+import type { AudioVoice, DeliveryTag, ScriptLine } from "../script";
+import type { AudioComposerVariant } from "../variants";
 
 export type AudioComposerContext = {
-	duration: number;
-	preset: string;
-	readonly presets: string[];
-	readonly min: number;
-	readonly max: number;
-	readonly step: number;
-	readonly loading: boolean;
+	lines: ScriptLine[];
+	readonly voices: AudioVoice[];
+	readonly tags: DeliveryTag[];
+	speed: number;
+	readonly speeds: number[];
+	readonly busy: boolean;
+	readonly variant: AudioComposerVariant;
+	readonly playing: string | undefined;
+	readonly onPreview: ((line: ScriptLine) => void) | undefined;
+	readonly onStopPreview: (() => void) | undefined;
+	newLine: (after?: number) => ScriptLine;
 };
 
-export const [getAudioComposer, setAudioComposer] = createContext<AudioComposerContext>();
+export const [getAudioComposerContext, setAudioComposer] =
+	createContext<AudioComposerContext>();
 
-/** The chosen length and style, for apps that build the request themselves. */
-export function useAudioComposer(): AudioComposerContext {
-	return getAudioComposer();
+export function getAudioComposer(part: string): AudioComposerContext {
+	const context = getAudioComposerContext();
+	if (!context) throw new Error(`${part} must be inside AudioComposer`);
+	return context;
 }

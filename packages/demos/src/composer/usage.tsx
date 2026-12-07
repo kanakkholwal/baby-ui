@@ -289,7 +289,7 @@ export function Example({
 							>
 								{mode}
 							</DropdownMenuTrigger>
-							<DropdownMenuContent align="start" side="top" className="w-max min-w-64">
+							<DropdownMenuContent align="start" side="top" className="w-max min-w-56">
 								<ComposerMenuLabel>
 									Permissions
 									<a href="#permissions">

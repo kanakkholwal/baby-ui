@@ -1,16 +1,24 @@
 import { createContext } from "svelte";
-import type { ImageShape } from "../shapes";
+import type { ImageAspect, ImageReference, ImageReferenceRole } from "../options";
+import type { ImageComposerVariant } from "../variants";
 
 export type ImageComposerContext = {
-	shape: string;
-	readonly shapes: ImageShape[];
-	readonly loading: boolean;
-	readonly ratio: number;
+	references: ImageReference[];
+	readonly roles: ImageReferenceRole[];
+	readonly onAddReferences: ((files: File[]) => void) | undefined;
+	aspect: string;
+	readonly aspects: ImageAspect[];
+	count: number;
+	readonly counts: number[];
+	readonly busy: boolean;
+	readonly variant: ImageComposerVariant;
 };
 
-export const [getImageComposer, setImageComposer] = createContext<ImageComposerContext>();
+export const [getImageComposerContext, setImageComposer] =
+	createContext<ImageComposerContext>();
 
-/** The chosen shape and its ratio, for apps that size the result themselves. */
-export function useImageComposer(): ImageComposerContext {
-	return getImageComposer();
+export function getImageComposer(part: string): ImageComposerContext {
+	const context = getImageComposerContext();
+	if (!context) throw new Error(`${part} must be inside ImageComposer`);
+	return context;
 }

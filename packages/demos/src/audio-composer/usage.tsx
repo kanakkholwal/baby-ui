@@ -1,29 +1,50 @@
+"use client";
+
 import {
 	AudioComposer,
-	AudioComposerDuration,
-	AudioComposerStyle,
-	AudioComposerTools,
-	ComposerContent,
+	AudioComposerAddLine,
+	AudioComposerLength,
+	AudioComposerLine,
+	AudioComposerScript,
+	type AudioVoice,
 	ComposerFooter,
+	ComposerFooterEnd,
 	ComposerFooterStart,
 	ComposerSubmit,
+	type ScriptLine,
 } from "@baby-ui/react";
+import { useState } from "react";
 
-export function Example() {
+export function Example({
+	voices,
+	generate,
+}: {
+	voices: AudioVoice[];
+	generate: (lines: ScriptLine[], options: { speed: number }) => void;
+}) {
+	const [lines, setLines] = useState<ScriptLine[]>([
+		{ id: "1", voice: voices[0].id, text: "", tags: [] },
+	]);
 	return (
 		<AudioComposer
-			presets={["Cinematic", "Lo-fi", "Ambient"]}
-			onSubmit={(prompt, { duration, preset }) => console.log(prompt, duration, preset)}
+			voices={voices}
+			lines={lines}
+			onLinesChange={setLines}
+			onGenerate={generate}
 		>
-			<ComposerContent placeholder="Describe the sound you want" />
+			<AudioComposerScript>
+				{lines.map((line) => (
+					<AudioComposerLine key={line.id} line={line} />
+				))}
+			</AudioComposerScript>
 			<ComposerFooter>
 				<ComposerFooterStart>
-					<AudioComposerDuration />
-					<AudioComposerStyle />
+					<AudioComposerAddLine />
+					<AudioComposerLength />
 				</ComposerFooterStart>
-				<AudioComposerTools>
-					<ComposerSubmit />
-				</AudioComposerTools>
+				<ComposerFooterEnd>
+					<ComposerSubmit sendLabel="Generate" />
+				</ComposerFooterEnd>
 			</ComposerFooter>
 		</AudioComposer>
 	);

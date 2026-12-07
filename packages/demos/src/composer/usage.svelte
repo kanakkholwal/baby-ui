@@ -239,7 +239,7 @@ function attach() {
 							<ComposerMode icon={modeIcon} {...trigger}>{mode}</ComposerMode>
 						{/snippet}
 					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" side="top" class="w-max min-w-64">
+					<DropdownMenuContent align="start" side="top" class="w-max min-w-56">
 						<ComposerMenuLabel>
 							Permissions
 							<a href="#permissions">Learn more<span class="sr-only"> about permissions</span></a>
