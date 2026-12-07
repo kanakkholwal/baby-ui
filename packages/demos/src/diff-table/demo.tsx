@@ -1,10 +1,17 @@
 "use client";
 
-import { type DiffRow, DiffTable } from "@baby-ui/react";
-import type { ComponentProps } from "react";
-import { controlProps } from "../data/preview-props";
-
-type Props = Record<string, unknown>;
+import {
+	type DiffRow,
+	DiffTable,
+	DiffTableApply,
+	DiffTableContent,
+	DiffTableCounts,
+	DiffTableFooter,
+	DiffTableHeader,
+	DiffTableHint,
+	DiffTableRow,
+	DiffTableTitle,
+} from "@baby-ui/react";
 
 const ROWS: DiffRow[] = [
 	{
@@ -30,7 +37,22 @@ const ROWS: DiffRow[] = [
 	},
 ];
 
-export function DiffTableDemo({ props }: { props: Props }) {
-	const p = controlProps<ComponentProps<typeof DiffTable>>(props);
-	return <DiffTable title={p.title || undefined} rows={ROWS} className="max-w-md" />;
+export function DiffTableDemo() {
+	return (
+		<DiffTable rows={ROWS} className="max-w-md">
+			<DiffTableHeader>
+				<DiffTableTitle>Proposed changes</DiffTableTitle>
+				<DiffTableCounts />
+			</DiffTableHeader>
+			<DiffTableContent>
+				{ROWS.map((row) => (
+					<DiffTableRow key={row.key} row={row} />
+				))}
+			</DiffTableContent>
+			<DiffTableFooter>
+				<DiffTableHint>Uncheck a row to leave it out</DiffTableHint>
+				<DiffTableApply />
+			</DiffTableFooter>
+		</DiffTable>
+	);
 }

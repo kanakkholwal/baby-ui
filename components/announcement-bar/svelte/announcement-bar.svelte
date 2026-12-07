@@ -16,7 +16,7 @@ export type Announcement = {
 import Button from "../../button/svelte/button.svelte";
 import Countdown from "../../countdown/svelte/countdown.svelte";
 import { cn } from "../../lib/cn";
-import { createRotation, faceState, readDismissed, rememberDismissed } from "../rotation";
+import { createRotation, announcementGlyph, faceState, readDismissed, rememberDismissed } from "../rotation";
 import { type AnnouncementBarVariant, announcementBar } from "../variants";
 
 let {
@@ -215,16 +215,14 @@ const side = $derived(`calc(${count} * 2rem + ${Math.max(count - 1, 0)} * 0.125r
 							variant="ghost"
 							aria-label={paused ? "Resume announcements" : "Pause announcements"}
 							aria-pressed={paused}
-							class={cn(s.icon(), "relative")}
+							class={cn(s.icon(), s.pause())}
 							onclick={() => (paused = !paused)}
 						>
 							<svg viewBox="0 0 20 20" aria-hidden="true" class={s.ring()}>
 								<circle cx="10" cy="10" r="8" class={s.ringTrack()} />
 								<circle bind:this={ring} cx="10" cy="10" r="8" pathLength="1" class={s.ringFill()} />
 							</svg>
-							<svg viewBox="0 0 24 24" aria-hidden="true" class="absolute size-2.5 fill-current"
-								><path d={paused ? "M7 4v16l13-8Z" : "M6 4h4v16H6zM14 4h4v16h-4z"} /></svg
-							>
+							<svg viewBox="0 0 24 24" aria-hidden="true" class={s.glyph()}><path d={paused ? announcementGlyph.play : announcementGlyph.pause} /></svg>
 						</Button>
 					{/if}
 					<Button

@@ -23,7 +23,10 @@ export const announcementBar = tv({
 		cta: "group/cta inline-flex items-center gap-1 whitespace-nowrap font-medium underline-offset-4 outline-none hover:underline focus-visible:underline [&_svg]:size-3.5 [&_svg]:transition-transform [&_svg]:duration-(--duration-fast) hover:[&_svg]:translate-x-0.5",
 		controls: "flex items-center gap-0.5",
 		icon: "rounded-full text-(--ab-muted) hover:bg-current/10 hover:text-current",
-		ring: "size-5 -rotate-90 overflow-visible",
+		// Structural selectors outrank the icon button's own `[&_svg]:size-3.5`, which shrank the ring onto the glyph.
+		pause: "relative [&_svg:first-child]:size-5 [&_svg:last-child]:size-3",
+		ring: "-rotate-90 overflow-visible",
+		glyph: "absolute fill-current",
 		ringTrack: "fill-none stroke-current stroke-[1.75] opacity-22",
 		ringFill:
 			"fill-none stroke-current stroke-[1.75] [stroke-dasharray:1] [stroke-linecap:round]",

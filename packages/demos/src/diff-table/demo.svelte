@@ -1,10 +1,16 @@
 <script lang="ts">
-import { type DiffRow, DiffTable } from "@baby-ui/svelte";
-import type { ComponentProps } from "svelte";
-import { controlProps } from "../data/preview-props";
-
-let { props = {} }: { props?: Record<string, unknown> } = $props();
-const p = $derived(controlProps<ComponentProps<typeof DiffTable>>(props));
+import {
+	type DiffRow,
+	DiffTable,
+	DiffTableApply,
+	DiffTableContent,
+	DiffTableCounts,
+	DiffTableFooter,
+	DiffTableHeader,
+	DiffTableHint,
+	DiffTableRow,
+	DiffTableTitle,
+} from "@baby-ui/svelte";
 
 const ROWS: DiffRow[] = [
 	{
@@ -31,4 +37,18 @@ const ROWS: DiffRow[] = [
 ];
 </script>
 
-<DiffTable title={p.title || undefined} rows={ROWS} class="max-w-md" />
+<DiffTable rows={ROWS} class="max-w-md">
+	<DiffTableHeader>
+		<DiffTableTitle>Proposed changes</DiffTableTitle>
+		<DiffTableCounts />
+	</DiffTableHeader>
+	<DiffTableContent>
+		{#each ROWS as row (row.key)}
+			<DiffTableRow {row} />
+		{/each}
+	</DiffTableContent>
+	<DiffTableFooter>
+		<DiffTableHint>Uncheck a row to leave it out</DiffTableHint>
+		<DiffTableApply />
+	</DiffTableFooter>
+</DiffTable>

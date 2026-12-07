@@ -25,6 +25,12 @@ export function clearAnnouncementDismissal(id: string) {
 	} catch {}
 }
 
+export const announcementGlyph = {
+	pause: "M7 5h3v14H7zM14 5h3v14h-3z",
+	// The triangle's centroid and box centre straddle x 12, so it reads centred in the ring.
+	play: "M7 5v14l12-7Z",
+};
+
 /** Where a face sits: the current one shows, the previous one leaves, the rest wait off-stage. */
 export const faceState = (index: number, current: number, previous: number | null) =>
 	index === current ? "shown" : index === previous ? "gone" : "wait";

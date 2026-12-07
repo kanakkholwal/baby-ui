@@ -14,6 +14,7 @@ import { Countdown } from "../../countdown/react/countdown";
 import { cn } from "../../lib/cn";
 import {
 	type AnnouncementAction,
+	announcementGlyph,
 	clearAnnouncementDismissal,
 	createRotation,
 	faceState,
@@ -251,7 +252,7 @@ export function AnnouncementBar({
 										variant="ghost"
 										aria-label={paused ? "Resume announcements" : "Pause announcements"}
 										aria-pressed={paused}
-										className={cn(s.icon(), "relative")}
+										className={cn(s.icon(), s.pause())}
 										onClick={() => setPaused(!paused)}
 									>
 										<svg viewBox="0 0 20 20" aria-hidden className={s.ring()}>
@@ -265,12 +266,10 @@ export function AnnouncementBar({
 												className={s.ringFill()}
 											/>
 										</svg>
-										<svg
-											viewBox="0 0 24 24"
-											aria-hidden
-											className="absolute size-2.5 fill-current"
-										>
-											<path d={paused ? "M7 4v16l13-8Z" : "M6 4h4v16H6zM14 4h4v16h-4z"} />
+										<svg viewBox="0 0 24 24" aria-hidden className={s.glyph()}>
+											<path
+												d={paused ? announcementGlyph.play : announcementGlyph.pause}
+											/>
 										</svg>
 									</Button>
 								)}

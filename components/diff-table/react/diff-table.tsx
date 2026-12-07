@@ -1,62 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import {
+	type ComponentProps,
+	createContext,
+	type MouseEvent,
+	type ReactNode,
+	useContext,
+	useState,
+} from "react";
 import { Badge } from "../../badge/react/badge";
 import { Button } from "../../button/react/button";
+import { Checkbox } from "../../checkbox/react/checkbox";
 import { cn } from "../../lib/cn";
-import { type DiffRowChange, diffRow } from "../variants";
+import {
+	DIFF_SIGN,
+	type DiffRow,
+	diffPlural,
+	diffSummary,
+	isDiffRowIncluded,
+	seedDiffIncluded,
+} from "../diff";
+import { type DiffRowChange, diffRow, diffTable } from "../variants";
 
-export type { DiffRowChange };
+export type { DiffRow, DiffRowChange };
 
-export type DiffRow = {
-	key: string;
-	label: string;
-	category: string;
-	detail: string;
-	change: DiffRowChange;
-	included?: boolean;
+type DiffTableContextValue = {
+	rows: DiffRow[];
+	included: Record<string, boolean>;
+	accepted: boolean;
+	summary: ReturnType<typeof diffSummary>;
+	setRow: (row: DiffRow, next: boolean) => void;
+	apply: () => void;
 };
 
-const NEUTRAL = {
-	row: "",
-	label: "text-foreground",
-	detail: "text-muted-foreground",
-	mark: "bg-muted text-muted-foreground shadow-xs",
-};
+const DiffTableContext = createContext<DiffTableContextValue | null>(null);
 
-function rowClasses(change: DiffRowChange, included: boolean) {
-	if (!included) return NEUTRAL;
-	const c = diffRow({ change });
-	return { row: c.row(), label: c.label(), detail: c.detail(), mark: c.mark() };
+function useDiffTable(part: string) {
+	const context = useContext(DiffTableContext);
+	if (!context) throw new Error(`${part} must be inside DiffTable`);
+	return context;
 }
 
-function CheckMark({ included, className }: { included: boolean; className: string }) {
-	return (
-		<span
-			aria-hidden
-			className={cn(
-				"flex size-4.5 shrink-0 items-center justify-center rounded-[5px] transition-[background-color,transform] duration-(--duration-fast)",
-				className,
-			)}
-			style={{ transform: included ? "scale(1)" : "scale(0.92)" }}
-		>
-			{included ? (
-				<svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden>
-					<path
-						d="M20 6 9 17l-5-5"
-						stroke="currentColor"
-						strokeWidth="3"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-					/>
-				</svg>
-			) : null}
-		</span>
-	);
-}
+const s = diffTable();
 
-export interface DiffTableProps {
-	title?: string;
+export interface DiffTableProps extends Omit<ComponentProps<"div">, "children"> {
+	/** Every changed row; counts and Apply read them, DiffTableRow renders each one. */
 	rows: DiffRow[];
 	/** Controlled include/exclude map, keyed by row key. Omit to let the table own it. */
 	included?: Record<string, boolean>;
@@ -66,13 +54,11 @@ export interface DiffTableProps {
 	defaultAccepted?: boolean;
 	onAcceptedChange?: (accepted: boolean) => void;
 	onApply?: (includedKeys: string[]) => void;
-	className?: string;
+	children?: ReactNode;
 }
 
-/** Each row is its own control: click to include/exclude that addition/removal before
- * applying. The reveal is a mount-time stagger, not a scripted "computing the diff" delay. */
+/** A proposed edit as a diff: each row has its own checkbox, and the whole row toggles it too. */
 export function DiffTable({
-	title = "Proposed changes",
 	rows,
 	included: includedProp,
 	defaultIncluded,
@@ -82,143 +68,192 @@ export function DiffTable({
 	onAcceptedChange,
 	onApply,
 	className,
+	children,
+	...props
 }: DiffTableProps) {
-	const [internalIncluded, setInternalIncluded] = useState<Record<string, boolean>>(
-		() =>
-			defaultIncluded ??
-			Object.fromEntries(rows.map((row) => [row.key, row.included ?? true])),
+	const [ownIncluded, setOwnIncluded] = useState(
+		() => defaultIncluded ?? seedDiffIncluded(rows),
 	);
-	const included = includedProp ?? internalIncluded;
-	const [internalAccepted, setInternalAccepted] = useState(defaultAccepted);
-	const accepted = acceptedProp ?? internalAccepted;
+	const included = includedProp ?? ownIncluded;
+	const [ownAccepted, setOwnAccepted] = useState(defaultAccepted);
+	const accepted = acceptedProp ?? ownAccepted;
+	const summary = diffSummary(rows, included);
 
-	const isIncluded = (row: DiffRow) => included[row.key] ?? row.included ?? true;
-	const includedKeys = rows.filter(isIncluded).map((row) => row.key);
-	const removals = rows.filter(
-		(row) => row.change === "removed" && isIncluded(row),
-	).length;
-	const additions = rows.filter(
-		(row) => row.change === "added" && isIncluded(row),
-	).length;
-	const total = removals + additions;
-
-	function toggle(key: string) {
-		const next = { ...included, [key]: !(included[key] ?? true) };
-		if (includedProp === undefined) setInternalIncluded(next);
-		onIncludedChange?.(next);
-	}
-
-	function apply() {
-		if (acceptedProp === undefined) setInternalAccepted(true);
+	const setRow = (row: DiffRow, next: boolean) => {
+		const map = { ...included, [row.key]: next };
+		if (includedProp === undefined) setOwnIncluded(map);
+		onIncludedChange?.(map);
+	};
+	const apply = () => {
+		if (acceptedProp === undefined) setOwnAccepted(true);
 		onAcceptedChange?.(true);
-		onApply?.(includedKeys);
-	}
+		onApply?.(summary.keys);
+	};
 
 	return (
-		<div data-slot="diff-table" className={cn("w-full", className)}>
-			<div className="relative overflow-hidden rounded-2xl bg-card shadow-sm">
-				<div className="flex items-center justify-between border-border/60 border-b px-3 py-2">
-					<span className="font-medium text-xs text-foreground">{title}</span>
-					{!accepted ? (
-						<span className="text-xs text-muted-foreground">Click rows to toggle</span>
-					) : null}
-				</div>
-
-				<table className="w-full table-fixed border-collapse text-left">
-					<colgroup>
-						<col className="w-[34%]" />
-						<col className="w-[30%]" />
-						<col className="w-[36%]" />
-					</colgroup>
-					<thead>
-						<tr className="border-border/60 border-b">
-							{["Field", "Category", "Detail"].map((heading) => (
-								<th
-									key={heading}
-									className="px-3 py-1.5 font-medium text-xs text-muted-foreground"
-								>
-									{heading}
-								</th>
-							))}
-						</tr>
-					</thead>
-					<tbody>
-						{rows.map((row, index) => {
-							const included_ = isIncluded(row);
-							const interactive = !accepted;
-							const classes = rowClasses(row.change, included_);
-							return (
-								// biome-ignore lint/a11y/useSemanticElements: a table row can't be an <input>
-								<tr
-									key={row.key}
-									role="checkbox"
-									aria-checked={included_}
-									tabIndex={interactive ? 0 : undefined}
-									onClick={interactive ? () => toggle(row.key) : undefined}
-									onKeyDown={
-										interactive
-											? (event) => {
-													if (event.key === "Enter" || event.key === " ") {
-														event.preventDefault();
-														toggle(row.key);
-													}
-												}
-											: undefined
-									}
-									className={cn(
-										"card-fade-up border-border/60 border-b transition-colors duration-(--duration-fast) last:border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset",
-										interactive && "cursor-pointer hover:brightness-[0.985]",
-										classes.row,
-									)}
-									style={{ animationDelay: `calc(var(--stagger-step) * ${index})` }}
-								>
-									<td className={cn("px-3 py-2 text-sm", classes.label)}>{row.label}</td>
-									<td className="px-3 py-2">
-										<Badge variant="secondary" size="sm" dot>
-											{row.category}
-										</Badge>
-									</td>
-									<td className={cn("px-3 py-2 text-xs", classes.detail)}>
-										<span className="flex items-center justify-between gap-2">
-											<span className="min-w-0 truncate">{row.detail}</span>
-											<CheckMark included={included_} className={classes.mark} />
-										</span>
-									</td>
-								</tr>
-							);
-						})}
-					</tbody>
-				</table>
-
-				<div className="flex min-h-11 items-center justify-between border-border/60 border-t px-3 py-2">
-					{accepted ? (
-						<span className="pop-in inline-flex items-center gap-1.5 rounded-full bg-success/10 py-1 pr-2.5 pl-1 font-medium text-xs text-success-strong">
-							<span className="flex size-4.5 items-center justify-center rounded-full bg-success text-success-foreground">
-								<svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden>
-									<path
-										d="M20 6 9 17l-5-5"
-										stroke="currentColor"
-										strokeWidth="3"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-									/>
-								</svg>
-							</span>
-							{total} {total === 1 ? "edit" : "edits"} applied
-						</span>
-					) : (
-						<>
-							<span className="text-xs text-muted-foreground tabular-nums">
-								{removals} {removals === 1 ? "removal" : "removals"} · {additions}{" "}
-								{additions === 1 ? "addition" : "additions"}
-							</span>
-							<Button variant="default" size="sm" disabled={total === 0} onClick={apply}>
-								Apply {total} {total === 1 ? "change" : "changes"}
-							</Button>
-						</>
-					)}
-				</div>
+		<DiffTableContext.Provider
+			value={{ rows, included, accepted, summary, setRow, apply }}
+		>
+			<div data-slot="diff-table" className={cn(s.root(), className)} {...props}>
+				{children}
 			</div>
+		</DiffTableContext.Provider>
+	);
+}
+
+export function DiffTableHeader({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div data-slot="diff-table-header" className={cn(s.header(), className)} {...props} />
+	);
+}
+
+export function DiffTableTitle({ className, ...props }: ComponentProps<"span">) {
+	return (
+		<span data-slot="diff-table-title" className={cn(s.title(), className)} {...props} />
+	);
+}
+
+/** Live removal and addition counts of the included rows. */
+export function DiffTableCounts({ className, ...props }: ComponentProps<"span">) {
+	const { summary } = useDiffTable("DiffTableCounts");
+	return (
+		<span
+			data-slot="diff-table-counts"
+			aria-live="polite"
+			className={cn(s.counts(), className)}
+			{...props}
+		>
+			<Badge variant="destructive" size="sm">
+				<span aria-hidden>
+					{DIFF_SIGN.removed}
+					{summary.removals}
+				</span>
+				<span className="sr-only">{diffPlural(summary.removals, "removal")}</span>
+			</Badge>
+			<Badge variant="success" size="sm">
+				<span aria-hidden>
+					{DIFF_SIGN.added}
+					{summary.additions}
+				</span>
+				<span className="sr-only">{diffPlural(summary.additions, "addition")}</span>
+			</Badge>
+		</span>
+	);
+}
+
+/** The inset table with its column headings; DiffTableRow children fill the body. */
+export function DiffTableContent({
+	className,
+	children,
+	...props
+}: ComponentProps<"div">) {
+	return (
+		<div data-slot="diff-table-content" className={cn(s.body(), className)} {...props}>
+			<table className={s.table()}>
+				<thead>
+					<tr>
+						<th className={s.head()}>
+							<span className="sr-only">Change</span>
+						</th>
+						<th className={s.head()}>Field</th>
+						<th className={cn(s.head(), s.category())}>Category</th>
+						<th className={cn(s.head(), s.detail())}>Detail</th>
+						<th className={s.head()}>
+							<span className="sr-only">Include</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>{children}</tbody>
+			</table>
 		</div>
+	);
+}
+
+export function DiffTableRow({
+	row,
+	className,
+	style,
+	...props
+}: { row: DiffRow } & Omit<ComponentProps<"tr">, "children" | "onClick">) {
+	const { rows, included, accepted, setRow } = useDiffTable("DiffTableRow");
+	const on = isDiffRowIncluded(row, included);
+	const r = diffRow({ change: row.change, included: on, locked: accepted });
+	const index = Math.max(
+		rows.findIndex((entry) => entry.key === row.key),
+		0,
+	);
+	// The checkbox handles its own clicks; the rest of the row is a larger pointer target.
+	const onClick = (event: MouseEvent) => {
+		if (accepted || (event.target as Element).closest("[data-slot=checkbox]")) return;
+		setRow(row, !on);
+	};
+	return (
+		<tr
+			data-slot="diff-table-row"
+			data-change={row.change}
+			data-included={on}
+			className={cn(r.row(), className)}
+			style={{ animationDelay: `calc(var(--stagger-step) * ${index})`, ...style }}
+			onClick={onClick}
+			{...props}
+		>
+			<td className={r.sign()}>
+				<span aria-hidden>{DIFF_SIGN[row.change]}</span>
+				<span className="sr-only">{row.change}</span>
+			</td>
+			<td className={r.label()}>{row.label}</td>
+			<td className={r.category()}>
+				<Badge variant="outline" size="sm">
+					{row.category}
+				</Badge>
+			</td>
+			<td className={r.detail()}>{row.detail}</td>
+			<td className={r.check()}>
+				<Checkbox
+					size="sm"
+					checked={on}
+					disabled={accepted}
+					aria-label={`Include ${row.label}`}
+					onCheckedChange={(next) => setRow(row, next)}
+				/>
+			</td>
+		</tr>
+	);
+}
+
+export function DiffTableFooter({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div data-slot="diff-table-footer" className={cn(s.footer(), className)} {...props} />
+	);
+}
+
+/** Hidden once the edit is applied. */
+export function DiffTableHint({ className, ...props }: ComponentProps<"span">) {
+	const { accepted } = useDiffTable("DiffTableHint");
+	if (accepted) return null;
+	return (
+		<span data-slot="diff-table-hint" className={cn(s.hint(), className)} {...props} />
+	);
+}
+
+/** Applies the included rows, then becomes the "N edits applied" confirmation. */
+export function DiffTableApply({ className }: { className?: string }) {
+	const { accepted, summary, apply } = useDiffTable("DiffTableApply");
+	if (accepted)
+		return (
+			<Badge data-slot="diff-table-applied" variant="success" className="pop-in">
+				{diffPlural(summary.total, "edit")} applied
+			</Badge>
+		);
+	return (
+		<Button
+			data-slot="diff-table-apply"
+			size="sm"
+			disabled={summary.total === 0}
+			onClick={apply}
+			className={className}
+		>
+			Apply {diffPlural(summary.total, "change")}
+		</Button>
 	);
 }

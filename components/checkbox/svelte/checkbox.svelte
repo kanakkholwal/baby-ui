@@ -15,6 +15,7 @@ type Props = {
 	"aria-label"?: string;
 	class?: string;
 	name?: string;
+	onCheckedChange?: (checked: boolean) => void;
 };
 
 let {
@@ -28,6 +29,7 @@ let {
 	"aria-label": ariaLabel,
 	class: classProp,
 	name,
+	onCheckedChange,
 }: Props = $props();
 
 const frame = $derived(checkbox({ variant, size }));
@@ -41,6 +43,7 @@ const id = $props.id();
 		{disabled}
 		bind:checked
 		bind:indeterminate
+		{onCheckedChange}
 		aria-label={label ? undefined : ariaLabel}
 		data-slot="checkbox"
 		data-variant={variant}

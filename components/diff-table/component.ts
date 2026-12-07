@@ -11,17 +11,11 @@ export const diffTable = defineComponent({
 	variants: variantsOf(diffRowVariants, ["change"]),
 	props: [
 		{
-			name: "title",
-			type: "string",
-			description: "Header label above the table.",
-			default: "Proposed changes",
-			control: { kind: "text" },
-		},
-		{
 			name: "rows",
 			type: "DiffRow[]",
 			description:
-				'Every changed row, removed and added alike, each with its own `change` ("removed"/"added") and optional `included` starting state.',
+				'Every changed row, each with its `change` ("removed"/"added") and optional `included` start. The root counts them; render each with `DiffTableRow`.',
+			required: true,
 			control: { kind: "none" },
 		},
 		{
@@ -64,17 +58,18 @@ export const diffTable = defineComponent({
 			"Rows lose their staggered fade-up entrance; the footer's applied state drops its pop-in.",
 		behaviour: [
 			'Rows fade up on mount with a staggered delay, no scripted "computing the diff" reveal.',
-			'A row toggles include/exclude on click until Apply is pressed, after which the table locks and the footer shows an "N edits applied" confirmation.',
+			'A row toggles include/exclude from its checkbox or a click anywhere on it until Apply is pressed; then the table locks and the footer shows "N edits applied".',
+			"The header's removal and addition counts follow the included rows live.",
 		],
 	},
 	a11y: {
 		keyboard: [
-			{ keys: ["Tab"], action: "Reaches each toggleable row" },
-			{ keys: ["Enter", "Space"], action: "Toggles a row" },
+			{ keys: ["Tab"], action: "Reaches each row's checkbox, then Apply" },
+			{ keys: ["Space"], action: "Toggles the focused row" },
 		],
 		notes: [
-			'Each row carries `role="checkbox"`/`aria-checked` since the whole row is the control, not a separate input.',
-			"Removed rows use both colour and a strikethrough; added rows use colour and the same include/exclude mark, so neither depends on colour alone.",
+			"Rows keep table semantics; each holds a real checkbox named after its field.",
+			"Changes read as a − or + sign plus colour, and removals are struck through, so none depends on colour alone.",
 		],
 	},
 	licenseOrigin: {

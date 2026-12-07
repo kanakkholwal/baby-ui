@@ -13,6 +13,10 @@ import {
 	VISIBLE,
 } from "../deck";
 import { type CardStackSize, type CardStackVariant, cardStack } from "../variants";
+import CardStackControls from "./card-stack-controls.svelte";
+import CardStackDecide from "./card-stack-decide.svelte";
+import CardStackUndo from "./card-stack-undo.svelte";
+import { setCardStack } from "./context";
 
 let {
 	items,
@@ -29,6 +33,7 @@ let {
 	variant = "stack",
 	size = "default",
 	buttons = true,
+	children,
 	index = $bindable(),
 	defaultIndex = 0,
 	onIndexChange,
@@ -55,6 +60,8 @@ let {
 	size?: CardStackSize;
 	/** Show the decision and undo buttons; drag and keys work either way. */
 	buttons?: boolean;
+	/** Replaces the default buttons: compose CardStackControls, CardStackDecide and CardStackUndo. */
+	children?: Snippet;
 	/** Position of the top card in `items`; bindable, or pair with onIndexChange. */
 	index?: number;
 	defaultIndex?: number;
@@ -211,6 +218,21 @@ function onkeydown(event: KeyboardEvent) {
 
 const s = $derived(cardStack({ variant, size }));
 
+setCardStack({
+	decide: (decision) => top && decide(decision),
+	undo: () => undo(),
+	get canDecide() {
+		return !!top;
+	},
+	get canUndo() {
+		return history.length > 0;
+	},
+	get labels() {
+		return labels;
+	},
+	icon,
+});
+
 $effect(() => {
 	// A fresh snapshot, so the engine sees the layout change and repaints.
 	const layout = variant;
@@ -283,18 +305,14 @@ $effect(() => {
 			</div>
 		{/if}
 	</div>
-	{#if buttons}
-	<div class={s.controls()}>
-		<Button variant="outline" aria-disabled={!top || undefined} onclick={() => top && decide("left")}>
-			{@render icon("x")}{labels.left}
-		</Button>
-		<Button variant="ghost" aria-disabled={!history.length || undefined} onclick={undo}>
-			{@render icon("undo")}<span class={s.undoLabel()}>Undo</span>
-		</Button>
-		<Button aria-disabled={!top || undefined} onclick={() => top && decide("right")}>
-			{@render icon("check")}{labels.right}
-		</Button>
-	</div>
+	{#if children}
+		{@render children()}
+	{:else if buttons}
+		<CardStackControls>
+			<CardStackDecide side="left" variant="outline" />
+			<CardStackUndo variant="ghost" />
+			<CardStackDecide side="right" />
+		</CardStackControls>
 	{/if}
 	<p id={hintId} class="sr-only">
 		Drag the top card, or use the left and right arrow keys to {labels.left.toLowerCase()} or {labels.right.toLowerCase()} it.

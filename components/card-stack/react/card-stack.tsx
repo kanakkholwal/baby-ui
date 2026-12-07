@@ -1,15 +1,20 @@
 "use client";
 
 import {
+	type ButtonHTMLAttributes,
+	type ComponentProps,
 	type CSSProperties,
+	createContext,
 	type KeyboardEvent,
 	type ReactNode,
+	useContext,
 	useId,
 	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
 import { Button } from "../../button/react/button";
+import type { ButtonRoundness, ButtonSize, ButtonVariant } from "../../button/variants";
 import { cn } from "../../lib/cn";
 import {
 	type CardDecision,
@@ -46,6 +51,8 @@ export interface CardStackProps<T> {
 	size?: CardStackSize;
 	/** Show the decision and undo buttons; drag and keys work either way. */
 	buttons?: boolean;
+	/** Replaces the default buttons: compose CardStackControls, CardStackDecide and CardStackUndo. */
+	children?: ReactNode;
 	/** Position of the top card in `items`. Controlled with onIndexChange. */
 	index?: number;
 	defaultIndex?: number;
@@ -110,6 +117,7 @@ export function CardStack<T>({
 	variant = "stack",
 	size = "default",
 	buttons = true,
+	children,
 	index,
 	defaultIndex = 0,
 	onIndexChange,
@@ -261,127 +269,191 @@ export function CardStack<T>({
 
 	const s = cardStack({ variant, size });
 	return (
-		<div data-slot="card-stack" className={cn(s.root(), className)}>
-			{/* biome-ignore lint/a11y/useSemanticElements: a fieldset would imply form controls; this groups cards. */}
-			<div
-				ref={stageRef}
-				className={s.stage()}
-				role="group"
-				aria-roledescription="card stack"
-				aria-label={label}
-				aria-describedby={hintId}
-				// biome-ignore lint/a11y/noNoninteractiveTabindex: the stack takes focus so arrow keys decide the top card.
-				tabIndex={0}
-				onKeyDown={onKeyDown}
-			>
-				{entries.map(({ item, card }) => {
-					const index = items.indexOf(item);
-					const interactive = !card.decision && card.depth === 0;
-					return (
-						<div
-							key={card.key}
-							data-stack-slot={card.key}
-							className={s.slot()}
-							style={
-								{
-									"--d": card.depth,
-									zIndex: card.decision
-										? 20 + flying.indexOf(card.key)
-										: VISIBLE - card.depth,
-								} as CSSProperties
-							}
-							aria-hidden={interactive ? undefined : true}
-							inert={!interactive}
-						>
-							{/* biome-ignore lint/a11y/useSemanticElements: a card, not a set of form controls. */}
+		<CardStackContext.Provider
+			value={{ decide, undo, canDecide: !!top, canUndo: history.length > 0, labels }}
+		>
+			<div data-slot="card-stack" className={cn(s.root(), className)}>
+				{/* biome-ignore lint/a11y/useSemanticElements: a fieldset would imply form controls; this groups cards. */}
+				<div
+					ref={stageRef}
+					className={s.stage()}
+					role="group"
+					aria-roledescription="card stack"
+					aria-label={label}
+					aria-describedby={hintId}
+					// biome-ignore lint/a11y/noNoninteractiveTabindex: the stack takes focus so arrow keys decide the top card.
+					tabIndex={0}
+					onKeyDown={onKeyDown}
+				>
+					{entries.map(({ item, card }) => {
+						const index = items.indexOf(item);
+						const interactive = !card.decision && card.depth === 0;
+						return (
 							<div
-								data-stack-card=""
-								data-top={interactive ? "" : undefined}
-								className={s.card()}
-								role="group"
-								aria-label={
-									interactive
-										? `${getLabel(item)}, ${index + 1} of ${items.length}`
-										: undefined
+								key={card.key}
+								data-stack-slot={card.key}
+								className={s.slot()}
+								style={
+									{
+										"--d": card.depth,
+										zIndex: card.decision
+											? 20 + flying.indexOf(card.key)
+											: VISIBLE - card.depth,
+									} as CSSProperties
 								}
+								aria-hidden={interactive ? undefined : true}
+								inert={!interactive}
 							>
-								<div className={s.face()}>
-									{renderCard(item)}
-									<span data-stack-shade="" className={s.shade()} aria-hidden />
+								{/* biome-ignore lint/a11y/useSemanticElements: a card, not a set of form controls. */}
+								<div
+									data-stack-card=""
+									data-top={interactive ? "" : undefined}
+									className={s.card()}
+									role="group"
+									aria-label={
+										interactive
+											? `${getLabel(item)}, ${index + 1} of ${items.length}`
+											: undefined
+									}
+								>
+									<div className={s.face()}>
+										{renderCard(item)}
+										<span data-stack-shade="" className={s.shade()} aria-hidden />
+									</div>
+									<span
+										data-stack-stamp="right"
+										data-side="right"
+										className={s.stamp()}
+										aria-hidden
+									>
+										{Icon.check}
+										{labels.right}
+									</span>
+									<span
+										data-stack-stamp="left"
+										data-side="left"
+										className={s.stamp()}
+										aria-hidden
+									>
+										{Icon.x}
+										{labels.left}
+									</span>
 								</div>
-								<span
-									data-stack-stamp="right"
-									data-side="right"
-									className={s.stamp()}
-									aria-hidden
-								>
-									{Icon.check}
-									{labels.right}
-								</span>
-								<span
-									data-stack-stamp="left"
-									data-side="left"
-									className={s.stamp()}
-									aria-hidden
-								>
-									{Icon.x}
-									{labels.left}
-								</span>
 							</div>
+						);
+					})}
+					{empty ? (
+						<div className={s.empty()}>
+							{renderEmpty ? (
+								renderEmpty(reset)
+							) : (
+								<>
+									<p className={s.emptyTitle()}>All cards reviewed</p>
+									<Button variant="outline" onClick={reset}>
+										{Icon.undo}
+										Start over
+									</Button>
+								</>
+							)}
 						</div>
-					);
-				})}
-				{empty ? (
-					<div className={s.empty()}>
-						{renderEmpty ? (
-							renderEmpty(reset)
-						) : (
-							<>
-								<p className={s.emptyTitle()}>All cards reviewed</p>
-								<Button variant="outline" onClick={reset}>
-									{Icon.undo}
-									Start over
-								</Button>
-							</>
-						)}
-					</div>
-				) : null}
-			</div>
-			{buttons ? (
-				<div className={s.controls()}>
-					<Button
-						variant="outline"
-						aria-disabled={!top || undefined}
-						onClick={() => top && decide("left")}
-					>
-						{Icon.x}
-						{labels.left}
-					</Button>
-					<Button
-						variant="ghost"
-						aria-disabled={!history.length || undefined}
-						onClick={undo}
-					>
-						{Icon.undo}
-						<span className={s.undoLabel()}>Undo</span>
-					</Button>
-					<Button
-						aria-disabled={!top || undefined}
-						onClick={() => top && decide("right")}
-					>
-						{Icon.check}
-						{labels.right}
-					</Button>
+					) : null}
 				</div>
-			) : null}
-			<p id={hintId} className="sr-only">
-				Drag the top card, or use the left and right arrow keys to{" "}
-				{labels.left.toLowerCase()} or {labels.right.toLowerCase()} it. Backspace undoes
-				the last decision.
-			</p>
-			<p className="sr-only" role="status" aria-live="polite">
-				{message}
-			</p>
-		</div>
+				{children ??
+					(buttons ? (
+						<CardStackControls>
+							<CardStackDecide side="left" variant="outline" />
+							<CardStackUndo variant="ghost" />
+							<CardStackDecide side="right" />
+						</CardStackControls>
+					) : null)}
+				<p id={hintId} className="sr-only">
+					Drag the top card, or use the left and right arrow keys to{" "}
+					{labels.left.toLowerCase()} or {labels.right.toLowerCase()} it. Backspace undoes
+					the last decision.
+				</p>
+				<p className="sr-only" role="status" aria-live="polite">
+					{message}
+				</p>
+			</div>
+		</CardStackContext.Provider>
+	);
+}
+
+type CardStackContextValue = {
+	decide: (decision: CardDecision) => void;
+	undo: () => void;
+	canDecide: boolean;
+	canUndo: boolean;
+	labels: { left: string; right: string };
+};
+
+const CardStackContext = createContext<CardStackContextValue | null>(null);
+
+function useCardStack(part: string) {
+	const context = useContext(CardStackContext);
+	if (!context) throw new Error(`${part} must be inside CardStack`);
+	return context;
+}
+
+type CardStackButtonProps = {
+	variant?: ButtonVariant;
+	size?: ButtonSize;
+	roundness?: ButtonRoundness;
+	className?: string;
+	children?: ReactNode;
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children" | "onClick">;
+
+export function CardStackControls({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="card-stack-controls"
+			className={cn(cardStack().controls(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** Decides the top card for one side; children replace the default icon and label. */
+export function CardStackDecide({
+	side,
+	children,
+	...props
+}: CardStackButtonProps & { side: CardDecision }) {
+	const { decide, canDecide, labels } = useCardStack("CardStackDecide");
+	return (
+		<Button
+			data-slot="card-stack-decide"
+			data-side={side}
+			aria-disabled={!canDecide || undefined}
+			onClick={() => canDecide && decide(side)}
+			{...props}
+		>
+			{children ?? (
+				<>
+					{side === "left" ? Icon.x : Icon.check}
+					{labels[side]}
+				</>
+			)}
+		</Button>
+	);
+}
+
+/** Brings the last decided card back; children replace the default icon and label. */
+export function CardStackUndo({ children, ...props }: CardStackButtonProps) {
+	const { undo, canUndo } = useCardStack("CardStackUndo");
+	return (
+		<Button
+			data-slot="card-stack-undo"
+			aria-disabled={!canUndo || undefined}
+			onClick={undo}
+			{...props}
+		>
+			{children ?? (
+				<>
+					{Icon.undo}
+					<span className={cardStack().undoLabel()}>Undo</span>
+				</>
+			)}
+		</Button>
 	);
 }
