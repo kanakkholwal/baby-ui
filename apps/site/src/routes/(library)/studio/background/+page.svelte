@@ -8,7 +8,7 @@ const studio = tv({
 		// Sized by the frame, not the window: a phone-wide frame gets phone-sized type.
 		overlay:
 			"pointer-events-none absolute inset-0 z-10 flex flex-col p-4 @sm:p-6 @lg:p-12",
-		pill: "rounded-full border border-current/25 px-2.5 py-0.5 font-medium text-2xs @sm:text-xs",
+		pill: "rounded-full border border-current/25 px-2.5 py-0.5 font-medium text-xs",
 		title: "text-balance font-semibold tracking-tight",
 		text: "mt-2 hidden max-w-md text-sm opacity-80 @sm:mt-3 @sm:block @lg:text-base",
 		actions: "mt-4 flex gap-2 @sm:mt-6",
@@ -306,7 +306,7 @@ const code = new LiveCode(() => ({
 												{item.spec.name}
 											</span>
 											{#if item.spec.tier === "pro"}
-												<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-2xs text-background group-aria-[current=true]/scene:bg-background group-aria-[current=true]/scene:text-foreground">Pro</span>
+												<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-xs text-background group-aria-[current=true]/scene:bg-background group-aria-[current=true]/scene:text-foreground">Pro</span>
 											{/if}
 										</span>
 										<span class="line-clamp-2 text-muted-foreground text-xs transition-colors group-aria-[current=true]/scene:text-background/70">

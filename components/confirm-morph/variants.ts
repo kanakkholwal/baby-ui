@@ -39,7 +39,7 @@ export const confirmMorph = tv({
 			},
 		},
 		size: {
-			sm: { surface: "h-8 text-xs", action: "h-6" },
+			sm: { surface: "h-8 text-md", action: "h-6" },
 			default: { surface: "h-9 text-sm", action: "h-7" },
 			lg: { surface: "h-11 text-base", action: "h-9 px-4" },
 		},

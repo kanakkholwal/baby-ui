@@ -27,8 +27,8 @@ export const showcaseCard = tv({
 		footer:
 			"pointer-events-none z-30 flex min-h-0 min-w-0 items-center gap-3 overflow-hidden",
 		copy: "min-w-0 flex-1",
-		title: "font-medium text-foreground text-sm leading-tight",
-		description: "mt-1 line-clamp-2 text-muted-foreground text-xs leading-relaxed",
+		title: "font-medium text-foreground text-sm leading-5",
+		description: "mt-1 line-clamp-2 text-muted-foreground text-xs leading-4",
 		action: "pointer-events-auto shrink-0",
 		link: "absolute inset-0 z-20 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
 	},

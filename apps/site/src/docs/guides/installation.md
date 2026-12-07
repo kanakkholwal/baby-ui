@@ -105,6 +105,9 @@ Components added this way can join the lock later with `baby-ui repair --adopt`.
 - **Dropdowns, inputs or cards show heavy borders**: your project keeps shadcn's opaque
   `--border` and `--input`. Install `theme`, or set them to the soft values in
   [Theming](/docs/theming#soft-edges). Old `--overlay-shadow` values also linger after an update.
+- **Cards, menus and dialogs look too round**: components read your `--radius` scale, and
+  shadcn's multiplies (`2xl` 18px, `3xl` 22px). Install `theme` for the 8 / 12 / 16 scale, or set
+  `--radius: 0.5rem` and `--radius-2xl: calc(var(--radius) + 8px)`.
 - **Nothing animates**: reduced motion is on in your OS, which keeps fades and drops travel.
 - **Something else looks off**: `baby-ui doctor` checks the config, stylesheet and every
   installed file.

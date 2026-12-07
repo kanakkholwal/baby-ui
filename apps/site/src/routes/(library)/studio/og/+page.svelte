@@ -243,7 +243,7 @@ const code = new LiveCode(() => ({
 							>
 								<span class="truncate">{template.spec.name.replace(/^OG /, "")}</span>
 								{#if template.spec.tier === "pro"}
-									<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-2xs text-background">Pro</span>
+									<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-xs text-background">Pro</span>
 								{/if}
 							</Button>
 						</li>

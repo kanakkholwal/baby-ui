@@ -36,7 +36,7 @@ export const morphSelect = tv({
 	},
 	variants: {
 		size: {
-			sm: { trigger: "h-8 px-2.5 text-xs", lid: "px-2.5 text-xs", item: "text-xs" },
+			sm: { trigger: "h-8 px-2.5 text-md", lid: "px-2.5 text-md", item: "text-md" },
 			default: { trigger: "h-9 px-3 text-sm", lid: "px-3 text-sm", item: "text-sm" },
 			lg: { trigger: "h-10 px-3.5 text-sm", lid: "px-3.5 text-sm", item: "py-2 text-sm" },
 		},

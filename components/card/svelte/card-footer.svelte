@@ -23,7 +23,7 @@ $effect(() => {
 </script>
 
 {#if !well}
-	<div {...rest} data-slot="card-footer" class={cn("flex items-center gap-2 px-6 [.border-t]:pt-6", classProp)}>
+	<div {...rest} data-slot="card-footer" class={cn("flex items-center gap-2 px-4 [.border-t]:pt-4", classProp)}>
 		{@render children?.()}
 	</div>
 {/if}

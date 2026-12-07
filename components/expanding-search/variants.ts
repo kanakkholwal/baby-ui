@@ -38,7 +38,7 @@ export const expandingSearch = tv({
 	},
 	variants: {
 		size: {
-			sm: { shell: "h-8 text-xs [--es-h:2rem]", input: "pl-8" },
+			sm: { shell: "h-8 text-md [--es-h:2rem]", input: "pl-8" },
 			default: { shell: "h-9 text-sm [--es-h:2.25rem]", input: "pl-9" },
 			lg: { shell: "h-11 text-sm [--es-h:2.75rem]", input: "pl-10" },
 		},

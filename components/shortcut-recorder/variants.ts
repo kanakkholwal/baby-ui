@@ -16,7 +16,7 @@ export const shortcutRecorder = tv({
 	},
 	variants: {
 		size: {
-			sm: { field: "h-8 text-xs" },
+			sm: { field: "h-8 text-md" },
 			default: { field: "h-9" },
 			lg: { field: "h-10" },
 		},

@@ -12,7 +12,7 @@ let { product }: { product: Product } = $props();
 		<span class="flex items-center gap-2">
 			<span class="text-heading">{product.name}</span>
 			<span
-				class="rounded-md bg-muted px-1.5 py-0.5 font-medium text-2xs text-muted-foreground"
+				class="rounded-md bg-muted px-1.5 py-0.5 font-medium text-xs text-muted-foreground"
 			>
 				{product.tag}
 			</span>
@@ -30,6 +30,6 @@ let { product }: { product: Product } = $props();
 			Explore {product.name}
 			<IconArrowUpRight size={14} />
 		</a>
-		<p class="mt-2 text-2xs text-muted-foreground">From nexonauts.com</p>
+		<p class="mt-2 text-xs text-muted-foreground">From nexonauts.com</p>
 	</div>
 </aside>

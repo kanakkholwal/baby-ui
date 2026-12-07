@@ -47,7 +47,7 @@ export const tabsFrame = tv({
 			},
 		},
 		size: {
-			sm: { list: "h-8", trigger: "gap-1.5 px-2.5 text-xs [&_svg]:size-3.5" },
+			sm: { list: "h-8", trigger: "gap-1.5 px-2.5 text-md [&_svg]:size-3.5" },
 			default: { list: "h-9", trigger: "gap-2 px-3 text-sm [&_svg]:size-4" },
 			lg: { list: "h-10", trigger: "gap-2 px-3.5 text-sm [&_svg]:size-4" },
 			xl: { list: "h-12", trigger: "gap-2 px-4 text-base [&_svg]:size-4.5" },

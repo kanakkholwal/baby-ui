@@ -99,19 +99,19 @@ step is `default`, never `md`.
 
 | `size` | Height | Radius | Text | Icon | Field `px` | Button `px` | Gap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `xs` | `h-6` 24 | `rounded-sm` 6 | `text-xs` | `size-3` | `px-2` | `px-2` | `gap-1` |
-| `sm` | `h-8` 32 | `rounded-md` 8 | `text-xs` | `size-3.5` | `px-2.5` | `px-3` | `gap-1.5` |
-| `default` | `h-9` 36 | `rounded-lg` 10 | `text-sm` | `size-4` | `px-3` | `px-4` | `gap-2` |
-| `lg` | `h-10` 40 | `rounded-lg` 10 | `text-sm` | `size-4.5` | `px-3.5` | `px-5` | `gap-2` |
-| `xl` | `h-12` 48 | `rounded-xl` 14 | `text-base` | `size-5` | `px-4` | `px-6` | `gap-2.5` |
+| `xs` | `h-6` 24 | `rounded-sm` 4 | `text-xs` | `size-3` | `px-2` | `px-2` | `gap-1` |
+| `sm` | `h-8` 32 | `rounded-md` 6 | `text-md` 13 | `size-3.5` | `px-2.5` | `px-3` | `gap-1.5` |
+| `default` | `h-9` 36 | `rounded-lg` 8 | `text-sm` | `size-4` | `px-3` | `px-4` | `gap-2` |
+| `lg` | `h-10` 40 | `rounded-lg` 8 | `text-sm` | `size-4.5` | `px-3.5` | `px-5` | `gap-2` |
+| `xl` | `h-12` 48 | `rounded-xl` 12 | `text-base` | `size-5` | `px-4` | `px-6` | `gap-2.5` |
 
 One ladder, no per-recipe overrides (2026-11-17): a compact height preview in `controlSize` once
 made Input and Select 32px beside 36px Buttons in the same form. Heights come only from the `h-*`
 in this table; never add `[height:var(...)]!` or a second scale.
 
-- Radius rides the size variant, never the base: the ladder holds radius at 25 to 29% of height,
-  so small controls don't turn into pills and large ones don't go square. Button adds `roundness`:
-  `default` (the ladder), `soft` (about 40% of the height: `lg`, `xl`, `xl`, `2xl`, `3xl` by step, icon
+- Radius rides the size variant, never the base: the ladder holds radius at 17 to 25% of height,
+  rounded but tight, the site's own scale (user, 2026-12-07). Button adds `roundness`:
+  `default` (the ladder), `soft` (about 35 to 40% of the height: `lg`, `xl`, `xl`, `2xl`, `3xl` by step, icon
   squares included) and `full` (pill or circle); the default stays on the ladder (user, 2026-11-26).
 - Only Button, Badge and Select have the `xs` step; every other control's smallest size is `sm`.
 - A group (ToggleGroup, segmented Tabs) is the control height in total: rim plus items.
@@ -129,7 +129,8 @@ in this table; never add `[height:var(...)]!` or a second scale.
   (`min-w`, so long numbers widen).
 - Hit areas: a control drawn under 24px (chip remove) gets an invisible `after:-inset-1` target.
 - Non-control boxes keep their own scales but the same radius ratio: Badge `sm` `rounded-sm`,
-  then `rounded-md`; square Avatar `md`, `lg`, `xl`, `3xl`; key caps 3px to `rounded-md`.
+  then `rounded-md`; Avatar 24 / 32 / 40 / 56 (square `md`, `lg`, `xl`, `2xl`), initials
+  `text-2xs` to `text-base`; key caps 3px to `rounded-md`.
 
 ## Taste
 
@@ -145,20 +146,23 @@ neutral fills, short dividers (user, 2026-11-26). Form fields follow the field r
   divider (half the height, 15% of the text colour) separates segments instead of a border.
 - Soft neutral fills (`foreground` at 5 to 10%) are the default for secondary actions and chips;
   saturated fills are for the one primary action per view.
-- Headings and body are Inter (Geist Mono for code). Prose is 16px on phones and 15px from 48rem
-  at 1.75 leading; `h2` is 1.25em semibold, `h3` 1.125em.
+- Headings and body are Inter (Geist Mono for code). Prose is 16px on phones and 14px from 48rem
+  at 24px leading; `h2` is 1.25em semibold, `h3` 1.125em.
+- Site chrome text is 12 (meta, counts, descriptions), 13 (nav, tabs) and 14 (body, card titles),
+  one leading each (16, 20, 20); 11px is for key caps only (user, 2026-12-07).
 - Section rhythm on docs pages: 2.5rem above a heading, 1rem below, full-width content.
 - Surfaces nest by step with concentric radii (outer minus inset); depth is a surface step plus
   the soft overlay shadow, never a ring.
 
 ## Shape
 
-- `--radius` scales `sm` to `3xl` (`-4px` to `+10px`).
-- Controls: the ladder above. Popovers: `rounded-xl`; menus and selects: `rounded-2xl`. Dialogs and sheets: `rounded-2xl`.
+- `--radius` is 8px and scales `sm` to `3xl` (`-4px` to `+12px`): 4, 6, 8, 12, 16, 20. The site
+  and the library share it; installs keep the host's scale until the `theme` item is added.
+- Controls: the ladder above. Cards and popovers: `rounded-xl`, 16px card spacing; menus and selects: `rounded-2xl`. Dialogs and sheets: `rounded-2xl`.
   Drawers: `rounded-3xl` on the free edge. Calendar days and range cells: `rounded-full`.
 - Concentric: a nested corner is the outer radius minus the inset. Menus are `rounded-2xl p-1.5`, so
   rows are `rounded-lg`; an `xs` menu is `rounded-lg p-1` with `rounded-sm` rows; framed bodies in
-  a `rounded-2xl p-1` rim with a hairline are `rounded-[11px]`.
+  a `rounded-2xl p-1` rim are `rounded-[calc(var(--radius-2xl)-0.25rem)]`.
 - Checkbox and radio boxes: 14 `rounded-[4px]`, 16 `rounded-[5px]`, 20 `rounded-md`, 24 `rounded-md`.
 - Shadows: `--surface-shadow`, `--overlay-shadow`, `--field-shadow`, `--thumb-shadow`, used
   as `shadow-(--overlay-shadow)`.

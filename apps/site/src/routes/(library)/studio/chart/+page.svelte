@@ -340,7 +340,7 @@ const allCharts = $derived([...data.kinds, ...data.samples]);
 			<span class="flex items-center gap-1.5">
 				<span class="truncate font-medium text-foreground text-sm transition-colors group-aria-[current=true]/kind:text-background">{item.spec.name}</span>
 				{#if item.spec.tier === "pro"}
-					<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-2xs text-background group-aria-[current=true]/kind:bg-background group-aria-[current=true]/kind:text-foreground">Pro</span>
+					<span class="rounded-full bg-foreground px-1.5 py-px font-medium text-xs text-background group-aria-[current=true]/kind:bg-background group-aria-[current=true]/kind:text-foreground">Pro</span>
 				{/if}
 			</span>
 			<span class="truncate text-muted-foreground text-xs transition-colors group-aria-[current=true]/kind:text-background/70">{item.spec.description}</span>

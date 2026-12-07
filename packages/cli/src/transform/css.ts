@@ -96,14 +96,15 @@ const isLocalHsl = (value: string) => {
 const isColor = (value: string) =>
 	/^(hsl|rgb|#|oklch)/.test(value) || value.includes("--color-");
 
+// Mirrors packages/tokens theme.css; a multiplied scale rounds overlays past the design.
 const RADII: Record<string, string> = {
-	sm: "calc(var(--radius) * 0.6)",
-	md: "calc(var(--radius) * 0.8)",
+	sm: "calc(var(--radius) - 4px)",
+	md: "calc(var(--radius) - 2px)",
 	lg: "var(--radius)",
-	xl: "calc(var(--radius) * 1.4)",
-	"2xl": "calc(var(--radius) * 1.8)",
-	"3xl": "calc(var(--radius) * 2.2)",
-	"4xl": "calc(var(--radius) * 2.6)",
+	xl: "calc(var(--radius) + 4px)",
+	"2xl": "calc(var(--radius) + 8px)",
+	"3xl": "calc(var(--radius) + 12px)",
+	"4xl": "calc(var(--radius) + 16px)",
 };
 
 function addDarkVariant(root: Root): void {

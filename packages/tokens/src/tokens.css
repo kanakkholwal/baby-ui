@@ -81,8 +81,8 @@
 	--chart-positive: #2a78d6;
 	--chart-negative: #e34948;
 
-	/* One knob: controls and fields use it as is, cards +6px, dialogs +10px. */
-	--radius: 0.625rem;
+	/* One knob, the site's 8 / 12 / 16: controls use it as is, cards +4px, panels +8px. */
+	--radius: 0.5rem;
 
 	/* All self-hosted: Inter, JetBrains Mono and Newsreader via fontsource, Satoshi vendored. */
 	--font-heading: "Inter Variable", ui-sans-serif, system-ui, sans-serif;

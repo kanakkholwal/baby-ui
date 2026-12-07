@@ -13,7 +13,7 @@ export const navigationMenuTriggerStyle = tv({
 	],
 	variants: {
 		size: {
-			sm: "h-8 rounded-md px-2 text-xs",
+			sm: "h-8 rounded-md px-2 text-md",
 			default: "h-9 rounded-lg px-2.5 text-sm",
 		},
 	},

@@ -51,11 +51,11 @@
 	--text-hero--line-height: 58px;
 	--text-hero--letter-spacing: -0.035em;
 	--text-hero--font-weight: 500;
-	/* 8 / 12 / 16 with 4px insets stay concentric. In a component class prop write rounded-md,
-	   rounded-(--radius-card) or rounded-2xl: tailwind-merge does not know these names. */
-	--radius-control: 8px;
-	--radius-card: 12px;
-	--radius-panel: 16px;
+	/* The library's lg / xl / 2xl (8 / 12 / 16). In a component class prop write rounded-lg,
+	   rounded-xl or rounded-2xl: tailwind-merge does not know these names. */
+	--radius-control: var(--radius);
+	--radius-card: calc(var(--radius) + 4px);
+	--radius-panel: calc(var(--radius) + 8px);
 }
 
 @layer base {

@@ -5,7 +5,7 @@ export const controlSize = tv({
 	variants: {
 		size: {
 			xs: "h-6 rounded-sm text-xs [&_svg]:size-3",
-			sm: "h-8 rounded-md text-xs [&_svg]:size-3.5",
+			sm: "h-8 rounded-md text-md [&_svg]:size-3.5",
 			default: "h-9 rounded-lg text-sm [&_svg]:size-4",
 			lg: "h-10 rounded-lg text-sm [&_svg]:size-4.5",
 			xl: "h-12 rounded-xl text-base [&_svg]:size-5",
@@ -75,7 +75,7 @@ export const fieldText = tv({
 	variants: {
 		size: {
 			xs: "text-base md:text-xs",
-			sm: "text-base md:text-xs",
+			sm: "text-base md:text-md",
 			default: "text-base md:text-sm",
 			lg: "text-base md:text-sm",
 			xl: "text-base",

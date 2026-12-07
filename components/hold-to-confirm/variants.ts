@@ -28,7 +28,7 @@ export const holdToConfirm = tv({
 			},
 		},
 		size: {
-			sm: { root: "h-8 rounded-md px-3 text-xs" },
+			sm: { root: "h-8 rounded-md px-3 text-md" },
 			default: { root: "h-9 rounded-lg px-5 text-sm" },
 			lg: { root: "h-11 rounded-xl px-6 text-base" },
 		},
