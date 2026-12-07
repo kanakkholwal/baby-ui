@@ -1,5 +1,6 @@
 <script lang="ts">
 import {
+	button,
 	Label,
 	Select,
 	SelectContent,
@@ -29,7 +30,7 @@ const REGIONS = [
 </script>
 
 <Sheet>
-	<SheetTrigger class="inline-flex h-9 items-center rounded-lg bg-card px-3 font-medium text-foreground text-sm">Open sheet</SheetTrigger>
+	<SheetTrigger class={button({ variant: "secondary" })}>Open sheet</SheetTrigger>
 	<SheetContent side={p.side ?? "right"} variant={p.variant ?? "default"}>
 		<SheetHeader>
 			<SheetTitle>Filters</SheetTitle>

@@ -26,7 +26,7 @@ export const multiSelect = tv({
 		],
 		// As wide as the field: Base UI sets --anchor-width, bits-ui --bits-popover-anchor-width.
 		content:
-			"w-[var(--anchor-width,var(--bits-popover-anchor-width))] min-w-56 overflow-hidden p-0",
+			"w-[var(--anchor-width,var(--bits-popover-anchor-width))] min-w-56 overflow-hidden rounded-(--menu-radius) p-0",
 		list: "rounded-none border-none bg-transparent shadow-none",
 		// Choices read at full contrast; Command's own muted rows suit a palette, not a picker.
 		item: "justify-start gap-2 text-foreground",
@@ -56,7 +56,7 @@ export const multiSelect = tv({
 				list: [
 					"max-h-72 [&_[data-slot=command-empty]]:text-sm",
 					"[&_[data-slot=command-input-wrapper]]:h-8 [&_[data-slot=command-input]]:h-full [&_[data-slot=command-input]]:text-base md:[&_[data-slot=command-input]]:text-sm",
-					"[&_[data-slot=command-item]]:py-1.5 [&_[data-slot=command-item]]:text-sm",
+					"[&_[data-slot=command-item]]:py-1.5 [&_[data-slot=command-item]]:text-md",
 				],
 			},
 			lg: {

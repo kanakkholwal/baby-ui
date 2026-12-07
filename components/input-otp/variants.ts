@@ -7,9 +7,9 @@ export const inputOtp = tv({
 		input: "disabled:cursor-not-allowed",
 		group: "flex items-center gap-2",
 		slot: [
-			"relative flex items-center justify-center overflow-hidden border font-medium tabular-nums outline-none",
-			"transition-[border-color,background-color,color,opacity,scale] duration-(--duration-base) ease-[var(--ease-smooth)] motion-reduce:transition-none",
-			"aria-invalid:border-destructive",
+			"relative flex items-center justify-center overflow-hidden font-medium tabular-nums outline-none",
+			"transition-[box-shadow,background-color,color,opacity,scale] duration-(--duration-base) ease-[var(--ease-smooth)] motion-reduce:transition-none",
+			"aria-invalid:shadow-(--field-invalid)",
 			// Verifying light; it only shows while `status` is "verifying".
 			"after:pointer-events-none after:absolute after:inset-0 after:-translate-x-[120%] after:bg-linear-to-r after:from-transparent after:via-foreground/[0.07] after:to-transparent after:opacity-0 after:content-['']",
 		],
@@ -20,8 +20,8 @@ export const inputOtp = tv({
 			"flex items-center text-muted-foreground transition-opacity duration-(--duration-base) [&_svg]:size-4",
 		// One ring for the whole field, moved to whichever slot is active.
 		ring: [
-			"pointer-events-none absolute top-0 left-0 z-10 border border-ring opacity-0 ring-3 ring-ring/20",
-			"transition-[translate,width,height,opacity,border-color] duration-(--duration-base) ease-[var(--ease-ui-out)] motion-reduce:transition-none",
+			"pointer-events-none absolute top-0 left-0 z-10 opacity-0 shadow-(--field-focus)",
+			"transition-[translate,width,height,opacity,box-shadow] duration-(--duration-base) ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 			"data-[show]:opacity-100",
 		],
 		verified: [
@@ -32,13 +32,13 @@ export const inputOtp = tv({
 			"size-4 fill-none stroke-success [stroke-dasharray:1] [stroke-dashoffset:1] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.4] transition-[stroke-dashoffset] delay-300 duration-(--duration-slow) ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 	},
 	variants: {
-		/** `default` is a bordered field per slot; `soft` sits empty slots on a muted fill. */
+		/** `default` is a hairline field per slot; `soft` sits empty slots on a muted fill. */
 		variant: {
 			default: {
-				slot: "border-(--field-edge) bg-(--field)",
+				slot: "border-0 bg-(--field) shadow-(--field-shadow)",
 			},
 			soft: {
-				slot: "border-transparent bg-muted data-[filled]:border-border data-[filled]:bg-card",
+				slot: "border-0 bg-muted data-[filled]:bg-card data-[filled]:shadow-(--field-shadow)",
 			},
 		},
 		size: {
@@ -50,8 +50,8 @@ export const inputOtp = tv({
 		},
 		invalid: {
 			true: {
-				slot: "border-destructive",
-				ring: "border-destructive ring-destructive/20",
+				slot: "shadow-(--field-invalid)",
+				ring: "shadow-(--field-invalid-focus)",
 			},
 			false: {},
 		},

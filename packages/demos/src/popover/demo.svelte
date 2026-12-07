@@ -1,6 +1,7 @@
 <script lang="ts">
 import {
 	Button,
+	button,
 	Label,
 	Popover,
 	PopoverContent,
@@ -22,7 +23,7 @@ const ROW = "flex w-full flex-row-reverse items-center justify-between gap-4";
 
 <Popover>
 	<PopoverTrigger
-		class="inline-flex h-9 items-center rounded-lg bg-card px-3 font-medium text-foreground text-sm"
+		class={button({ variant: "secondary" })}
 	>
 		Deploy settings
 	</PopoverTrigger>

@@ -10,7 +10,7 @@ export const combobox = tv({
 		],
 		// As wide as its trigger: Base UI sets --anchor-width, bits-ui --bits-popover-anchor-width.
 		content:
-			"w-[var(--anchor-width,var(--bits-popover-anchor-width))] overflow-hidden p-0",
+			"w-[var(--anchor-width,var(--bits-popover-anchor-width))] overflow-hidden rounded-(--menu-radius) p-0",
 		list: [
 			"rounded-none border-none bg-transparent shadow-none",
 			"[&_[data-slot=command-input]]:h-full [&_[data-slot=command-input]]:text-base",
@@ -32,7 +32,7 @@ export const combobox = tv({
 				list: [
 					"max-h-72 [&_[data-slot=command-empty]]:text-sm",
 					"[&_[data-slot=command-input-wrapper]]:h-8 md:[&_[data-slot=command-input]]:text-sm",
-					"[&_[data-slot=command-item]]:py-1.5 [&_[data-slot=command-item]]:text-sm",
+					"[&_[data-slot=command-item]]:py-1.5 [&_[data-slot=command-item]]:text-md",
 				],
 			},
 			lg: {

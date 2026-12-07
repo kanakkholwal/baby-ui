@@ -1,6 +1,7 @@
 <script lang="ts">
 import {
 	Button,
+	button,
 	Drawer,
 	DrawerClose,
 	DrawerContent,
@@ -25,7 +26,7 @@ const variant = $derived(pContent.variant ?? "default");
 </script>
 
 <Drawer bind:open {direction} dismissible={props.dismissible !== false}>
-	<DrawerTrigger class="inline-flex h-9 items-center rounded-lg bg-card px-3 font-medium text-foreground text-sm">
+	<DrawerTrigger class={button({ variant: "secondary" })}>
 		Set a budget
 	</DrawerTrigger>
 	<DrawerContent {variant}>

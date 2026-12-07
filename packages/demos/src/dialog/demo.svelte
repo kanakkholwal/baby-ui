@@ -1,6 +1,7 @@
 <script lang="ts">
 import {
 	Button,
+	button,
 	Dialog,
 	DialogClose,
 	DialogContent,
@@ -30,7 +31,7 @@ const id = $props.id();
 	variant={p.variant ?? "default"}
 	dismissOnBackdrop={p.dismissOnBackdrop !== false}
 >
-	<DialogTrigger class="inline-flex h-9 items-center rounded-lg bg-card px-3 font-medium text-foreground text-sm">Add domain</DialogTrigger>
+	<DialogTrigger class={button({ variant: "secondary" })}>Add domain</DialogTrigger>
 	<DialogContent>
 		<DialogHeader>
 			<DialogTitle>

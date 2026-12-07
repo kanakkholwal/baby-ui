@@ -13,7 +13,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 export function Input({
 	className,
 	size = "default",
-	variant = "outline",
+	variant = "ring",
 	invalid = false,
 	...rest
 }: InputProps) {

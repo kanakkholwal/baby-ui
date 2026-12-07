@@ -213,7 +213,7 @@ export function SelectLabel({
 	return (
 		<SelectPrimitive.GroupLabel
 			data-slot="select-label"
-			className={cn("px-2.5 py-1.5 font-medium text-muted-foreground text-xs", className)}
+			className={cn("px-2 py-1.5 font-medium text-muted-foreground text-xs", className)}
 			{...props}
 		/>
 	);
@@ -226,7 +226,10 @@ export function SelectSeparator({
 	return (
 		<SelectPrimitive.Separator
 			data-slot="select-separator"
-			className={cn("-mx-1 my-1 h-px bg-border", className)}
+			className={cn(
+				"-mx-1 my-1 h-[0.5px] bg-foreground/[0.06] dark:bg-foreground/[0.08]",
+				className,
+			)}
 			{...props}
 		/>
 	);

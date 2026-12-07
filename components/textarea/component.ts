@@ -25,7 +25,7 @@ export const textarea = defineComponent({
 			name: "variant",
 			type: '"outline" | "soft" | "ring"',
 			description: "Field treatment; `ring` adds a soft focus halo to the outline look.",
-			default: "outline",
+			default: "ring",
 			control: { kind: "select", options: ["outline", "soft", "ring"] },
 		},
 		{

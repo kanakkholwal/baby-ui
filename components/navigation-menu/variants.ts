@@ -37,8 +37,8 @@ export const navigationMenu = tv({
 			"group-data-[popup-open]/navigation-menu-trigger:rotate-180 motion-reduce:transition-none",
 		],
 		content:
-			"p-2 has-data-[slot=navigation-menu-body]:p-0 **:data-[slot=navigation-menu-link]:focus:ring-0",
-		body: "p-2",
+			"p-1.5 has-data-[slot=navigation-menu-body]:p-0 **:data-[slot=navigation-menu-link]:focus:ring-0",
+		body: "p-1.5",
 		footer:
 			"flex min-h-11 items-center justify-between gap-4 border-border/60 border-t px-3 py-2 text-xs",
 		// Popover's own surface, so the panel and every popover look the same.
@@ -48,7 +48,7 @@ export const navigationMenu = tv({
 		],
 		// The panel's rows follow the menu row contract: tint on hover and focus, squish on press.
 		link: [
-			"flex flex-col gap-0.5 rounded-md p-2 text-sm outline-none",
+			"flex flex-col gap-0.5 rounded-md px-2 py-1.5 text-md outline-none",
 			"transition-[background-color,scale] [transition-duration:var(--duration-instant),var(--duration-slow)] ease-[var(--ease-out-quart)]",
 			"hover:bg-accent focus:bg-accent active:scale-[var(--press-scale-row)]",
 			"data-[active]:bg-foreground/[0.06] aria-[current=page]:bg-foreground/[0.06] motion-reduce:transition-none",
@@ -65,7 +65,7 @@ export const navigationMenu = tv({
 				viewport: ["rounded-2xl bg-card [--navigation-menu-spacing:calc(0.5rem+2px)]"],
 				content: [
 					"p-1 has-data-[slot=navigation-menu-body]:p-1",
-					"not-has-data-[slot=navigation-menu-body]:*:rounded-[calc(var(--radius-2xl)-0.25rem)] not-has-data-[slot=navigation-menu-body]:*:bg-popover not-has-data-[slot=navigation-menu-body]:*:p-2",
+					"not-has-data-[slot=navigation-menu-body]:*:rounded-[calc(var(--radius-2xl)-0.25rem)] not-has-data-[slot=navigation-menu-body]:*:bg-popover not-has-data-[slot=navigation-menu-body]:*:p-1.5",
 				],
 				body: "rounded-[calc(var(--radius-2xl)-0.25rem)] bg-popover",
 				footer: "border-t-0 px-3 pt-2 pb-1",

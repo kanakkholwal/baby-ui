@@ -19,7 +19,7 @@ let {
 	{...rest}
 	data-slot="context-menu-label"
 	data-inset={inset || undefined}
-	class={cn("px-2.5 py-1.5 font-medium text-muted-foreground text-xs data-[inset]:pl-8", classProp)}
+	class={cn("px-2 py-1.5 font-medium text-muted-foreground text-xs data-[inset]:pl-8", classProp)}
 >
 	{@render children?.()}
 </div>

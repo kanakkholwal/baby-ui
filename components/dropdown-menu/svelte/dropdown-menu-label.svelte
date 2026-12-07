@@ -13,7 +13,7 @@ let {
 <div
 	{...rest}
 	data-slot="dropdown-menu-label"
-	class={cn("px-2.5 py-1.5 font-medium text-muted-foreground text-xs", classProp)}
+	class={cn("px-2 py-1.5 font-medium text-muted-foreground text-xs", classProp)}
 >
 	{@render children?.()}
 </div>

@@ -25,7 +25,7 @@ let value = $state(
 		bind:value
 		aria-describedby="{id}-description"
 		size={p.size ?? "default"}
-		variant={p.variant ?? "outline"}
+		variant={p.variant}
 		rows={p.rows ?? 4}
 		autoGrow={p.autoGrow ?? false}
 		maxRows={p.maxRows ?? 10}

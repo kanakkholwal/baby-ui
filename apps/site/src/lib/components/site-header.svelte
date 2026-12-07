@@ -290,30 +290,30 @@ function active(match: string[]) {
 							</NavigationMenuTrigger>
 							<NavigationMenuContent>
 								<NavigationMenuBody>
-									<div class="flex gap-4 p-2">
+									<div class="flex gap-3">
 										<!-- A long menu with no secondary column runs in two, so the panel stays short. -->
-										<ul class={["grid gap-0.5", !group.more && group.items.length > 4 ? "w-[38rem] grid-cols-2" : "w-80"]}>
+										<ul class={["grid", !group.more && group.items.length > 4 ? "w-[34rem] grid-cols-2" : "w-72"]}>
 											{#each group.items as item (item.href)}
 												{@const Icon = iconFor.get(item.href)}
 												<li>
 													<NavigationMenuLink
 														href={item.href}
 														aria-current={page.url.pathname === item.href ? "page" : undefined}
-														class="flex-row items-start gap-3"
+														class="flex-row items-start gap-2.5"
 													>
-														{#if Icon}<span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-background text-muted-foreground [&_svg]:size-4"><Icon aria-hidden="true" /></span>{/if}
-														<span class="grid gap-0.5">
+														{#if Icon}<span class="mt-0.5 shrink-0 text-muted-foreground [&_svg]:size-4"><Icon aria-hidden="true" /></span>{/if}
+														<span class="grid">
 															<span class="font-medium text-foreground">{item.label}</span>
-															{#if item.description}<span class="text-muted-foreground text-xs">{item.description}</span>{/if}
+															{#if item.description}<span class="text-muted-foreground text-xs leading-4">{item.description}</span>{/if}
 														</span>
 													</NavigationMenuLink>
 												</li>
 											{/each}
 										</ul>
 										{#if group.more}
-											<div class="w-44 border-border/60 border-l pl-4">
-												<p class="px-2 pt-2 pb-2 text-muted-foreground text-xs">{group.more.heading}</p>
-												<ul class="grid gap-0.5">
+											<div class="w-40 border-border/60 border-l pl-3">
+												<p class="px-2 pt-1.5 pb-1 text-muted-foreground text-xs">{group.more.heading}</p>
+												<ul class="grid">
 													{#each group.more.links as link (link.href)}
 														<li>
 															<NavigationMenuLink

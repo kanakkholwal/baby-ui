@@ -22,7 +22,7 @@ let {
 	class: classProp,
 	rows = 3,
 	size = "default",
-	variant = "outline",
+	variant = "ring",
 	autoGrow = false,
 	maxRows = 10,
 	invalid = false,

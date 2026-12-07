@@ -19,7 +19,7 @@ let {
 	ref = $bindable(null),
 	class: classProp,
 	size = "default",
-	variant = "outline",
+	variant = "ring",
 	invalid = false,
 	...rest
 }: Props = $props();

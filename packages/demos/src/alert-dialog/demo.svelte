@@ -9,6 +9,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
+	button,
 } from "@baby-ui/svelte";
 import type { ComponentProps } from "svelte";
 import { controlProps } from "../data/preview-props";
@@ -23,7 +24,7 @@ let done = $state(false);
 
 <div class="flex flex-col items-center gap-3">
 	<AlertDialog bind:open variant={p.variant ?? "default"}>
-		<AlertDialogTrigger class="inline-flex h-9 items-center rounded-lg bg-card px-3 font-medium text-foreground text-sm">Delete project</AlertDialogTrigger>
+		<AlertDialogTrigger class={button({ variant: "secondary" })}>Delete project</AlertDialogTrigger>
 		<AlertDialogContent>
 			<AlertDialogHeader>
 				<AlertDialogTitle>Delete this project?</AlertDialogTitle>

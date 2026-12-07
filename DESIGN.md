@@ -24,8 +24,8 @@ component's `variants.ts`.
   muted 27%. The popover values are the user's pick (2026-10-03), matching their reference palette.
 - Field and divider edges stay hairlines (`border` about 1.16:1; light `input` 1.24:1 on a white field, raised 2026-11-17 after an OTP-on-card contrast report; 3:1 is unreachable without a heavy edge). Off tracks of switches,
   sliders and progress use `track` (1.39 light, 1.49 dark) so the off state reads. Dark hover is 4.5%.
-  A field's edge is `--field-edge`: the foreground at 18% alpha (user, 2026-11-25; 25% read too heavy), so it blends on any surface.
-  Field states: rest `--field-edge`, hover `--field-edge-hover` (32%), focus a 2px ring-coloured edge (border plus `ring-1`), invalid the same in destructive, disabled a 4% fill at 50% opacity.
+  A field's edge is a 0.5px shadow hairline, `--field-edge` (ink 6%, white 10% dark) inside `--field-shadow` with a lift; a border cannot go under 1px (affectUI measurements, user 2026-12-07).
+  Field states: rest `--field-shadow`, hover `--field-shadow-hover` (12%), focus `--field-focus` (a 0.5px accent edge at 76% with a 2px glow at 35%, 50% dark; Input and Textarea `ring`, the default) or `--field-focus-edge` (a crisp 1px edge, `outline`), invalid `--field-invalid` and `--field-invalid-focus`, disabled a 4% fill at 50% opacity.
 - Fields fill with `--field`: the page colour in light, the card step in dark, so a field reads as
   an object rather than a hole.
 - Tooltips follow the mode (`bg-popover text-popover-foreground` with the overlay shadow), like every other floating surface; they never invert.
@@ -158,13 +158,13 @@ neutral fills, short dividers (user, 2026-11-26). Form fields follow the field r
 
 - `--radius` is 8px and scales `sm` to `3xl` (`-4px` to `+12px`): 4, 6, 8, 12, 16, 20. The site
   and the library share it; installs keep the host's scale until the `theme` item is added.
-- Controls: the ladder above. Cards and popovers: `rounded-xl`, 16px card spacing; menus and selects: `rounded-2xl`. Dialogs and sheets: `rounded-2xl`.
+- Controls: the ladder above. Cards: `rounded-xl`, 16px card spacing. Menus, selects and popovers: `rounded-(--menu-radius)` (10px); menus `p-1` with 32px rows (`px-2`, 13px, `rounded-md` 6px corners, a 10px icon gap), hover 6% (8% dark), press 8%, separators a 0.5px line at 6% (affectUI measurements, user 2026-12-07). Dialogs and sheets: `rounded-2xl`.
   Drawers: `rounded-3xl` on the free edge. Calendar days and range cells: `rounded-full`.
-- Concentric: a nested corner is the outer radius minus the inset. Menus are `rounded-2xl p-1.5`, so
-  rows are `rounded-lg`; an `xs` menu is `rounded-lg p-1` with `rounded-sm` rows; framed bodies in
+- Concentric: a nested corner is the outer radius minus the inset. Menus are `rounded-(--menu-radius) p-1`, so
+  rows are `rounded-md` (10px minus 4px); an `xs` menu is `rounded-lg p-1` with `rounded-sm` rows; framed bodies in
   a `rounded-2xl p-1` rim are `rounded-[calc(var(--radius-2xl)-0.25rem)]`.
 - Checkbox and radio boxes: 14 `rounded-[4px]`, 16 `rounded-[5px]`, 20 `rounded-md`, 24 `rounded-md`.
-- Shadows: `--surface-shadow`, `--overlay-shadow`, `--field-shadow`, `--thumb-shadow`, used
+- Shadows: `--surface-shadow`, `--overlay-shadow`, the field set (`--field-shadow`, `-hover`, `--field-focus`, `--field-focus-edge`, `--field-invalid`, `--field-invalid-focus`), `--thumb-shadow`, used
   as `shadow-(--overlay-shadow)`.
 
 ## Motion
@@ -222,10 +222,10 @@ Tokens:
   step (`bg-background` in light, `bg-muted` in dark), never an outline.
 - Fields (Input, Textarea, NativeSelect, InputGroup, Select and Combobox triggers, MultiSelect,
   TagInput, NumberInput, date/time fields) share one frame:
-  - rest `border-input` on `bg-(--field)`, hover a 3% fill shift toward the foreground (the edge never darkens);
-  - text entry on focus: `border-ring` plus a `ring-3 ring-ring/20` halo;
+  - rest `shadow-(--field-shadow)` on `bg-(--field)` with no border, hover `shadow-(--field-shadow-hover)`;
+  - text entry on focus: `shadow-(--field-focus)`, the accent hairline and glow;
   - triggers (Select, Combobox, NativeSelect, MultiSelect) are a soft `foreground/5%` fill, 8% on hover and 10% while open, with an edge only on keyboard focus and never a halo (`fieldFrame({ kind: "trigger" })`);
-  - invalid `border-destructive`, halo `ring-destructive/20`;
+  - invalid `shadow-(--field-invalid)`, focused `shadow-(--field-invalid-focus)`;
   - disabled `opacity-50` and `cursor-not-allowed`.
 - Pressables (Button, Toggle, Checkbox, Switch, Radio) focus with `ring-2 ring-ring ring-offset-2
   ring-offset-background`. Checkbox, Radio and Switch take `border-destructive` on `aria-invalid`

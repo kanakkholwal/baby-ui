@@ -1,6 +1,7 @@
 <script lang="ts">
 import {
 	Button,
+	button,
 	ResponsiveDialog,
 	ResponsiveDialogClose,
 	ResponsiveDialogContent,
@@ -18,8 +19,7 @@ const p = $derived(controlProps<ComponentProps<typeof ResponsiveDialog>>(props))
 
 let open = $state(false);
 const variant = $derived(p.variant ?? "default");
-const BTN =
-	"inline-flex h-9 items-center rounded-lg bg-card px-3 font-medium text-foreground text-sm";
+const BTN = button({ variant: "secondary" });
 </script>
 
 <div class="flex flex-col items-center gap-3">

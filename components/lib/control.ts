@@ -16,29 +16,45 @@ export const controlSize = tv({
 
 export type ControlSize = NonNullable<VariantProps<typeof controlSize>["size"]>;
 
-/** One frame for every field, one state ladder: rest edge, a firmer edge on hover, a 2px ring-coloured
- * edge on focus (border plus a 1px ring, no halo), the same in destructive when invalid, a dimmed
- * fill when disabled. A trigger (Select, Combobox) also takes a neutral fill while its popup is open. */
+/** Where focus shows on a text field: `halo` is a 0.5px accent edge with a 2px glow, `edge` a crisp 1px edge. */
+export const fieldFocus = tv({
+	variants: {
+		focus: {
+			halo: "focus-visible:shadow-(--field-focus) aria-invalid:focus-visible:shadow-(--field-invalid-focus)",
+			edge: "focus-visible:shadow-(--field-focus-edge) aria-invalid:focus-visible:shadow-(--field-invalid)",
+			none: "",
+		},
+	},
+	defaultVariants: { focus: "halo" },
+});
+
+/** One frame for every field: a 0.5px shadow hairline with a lift at rest, a firmer hairline on hover,
+ * the focus treatment on keyboard or caret focus, destructive when invalid, a dimmed fill when disabled.
+ * A trigger (Select, Combobox) is a soft fill with an edge only on keyboard focus and while open. */
 export const fieldFrame = tv({
 	base: [
-		"border border-(--field-edge) bg-(--field) text-foreground outline-none",
-		"transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-(--ease-ui-out) motion-reduce:transition-none",
-		"hover:border-(--field-edge-hover) aria-invalid:border-destructive aria-invalid:hover:border-destructive",
-		"disabled:cursor-not-allowed disabled:bg-foreground/[0.04] disabled:opacity-50 disabled:hover:border-(--field-edge)",
+		"border-0 bg-(--field) text-foreground shadow-(--field-shadow) outline-none",
+		"transition-[color,background-color,box-shadow] duration-(--duration-fast) ease-(--ease-ui-out) motion-reduce:transition-none",
+		"hover:shadow-(--field-shadow-hover) aria-invalid:shadow-(--field-invalid) aria-invalid:hover:shadow-(--field-invalid)",
+		"disabled:cursor-not-allowed disabled:bg-foreground/[0.04] disabled:opacity-50 disabled:hover:shadow-(--field-shadow)",
 	],
 	variants: {
 		kind: {
-			input:
-				"focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive",
+			input: "",
 			// Pickers read as a soft fill, not a second outlined field: the edge appears only on keyboard focus.
 			trigger: [
-				"border-transparent bg-foreground/[0.05] hover:border-transparent hover:bg-foreground/[0.08]",
-				"focus-visible:border-ring",
+				"bg-foreground/[0.05] shadow-none hover:bg-foreground/[0.08] hover:shadow-none",
+				"focus-visible:shadow-(--field-focus-edge)",
 				"data-[popup-open]:bg-foreground/[0.1] data-[state=open]:bg-foreground/[0.1]",
 			],
 		},
+		focus: { halo: "", edge: "", none: "" },
 	},
-	defaultVariants: { kind: "input" },
+	compoundVariants: [
+		{ kind: "input", focus: "halo", class: fieldFocus({ focus: "halo" }) },
+		{ kind: "input", focus: "edge", class: fieldFocus({ focus: "edge" }) },
+	],
+	defaultVariants: { kind: "input", focus: "halo" },
 });
 
 /**
@@ -48,26 +64,21 @@ export const fieldFrame = tv({
  */
 export const fieldGroup = tv({
 	base: [
-		"border border-(--field-edge,var(--input)) bg-[var(--field,var(--background))] text-foreground outline-none",
-		"transition-[color,border-color,box-shadow] duration-(--duration-fast) ease-(--ease-ui-out) motion-reduce:transition-none",
-		"hover:border-(--field-edge-hover,var(--input)) has-[:focus-visible]:border-ring has-[[aria-invalid=true]]:border-destructive aria-invalid:border-destructive",
+		"border-0 bg-[var(--field,var(--background))] text-foreground shadow-(--field-shadow) outline-none",
+		"transition-[color,background-color,box-shadow] duration-(--duration-fast) ease-(--ease-ui-out) motion-reduce:transition-none",
+		"hover:shadow-(--field-shadow-hover) has-[[aria-invalid=true]]:shadow-(--field-invalid) aria-invalid:shadow-(--field-invalid)",
 		"has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:opacity-50",
 		"data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
 	],
 	variants: {
 		kind: {
 			input:
-				"has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring has-[[aria-invalid=true]]:has-[:focus-visible]:ring-destructive aria-invalid:has-[:focus-visible]:ring-destructive",
+				"has-[:focus-visible]:shadow-(--field-focus) has-[[aria-invalid=true]]:has-[:focus-visible]:shadow-(--field-invalid-focus)",
 			trigger:
-				"border-transparent bg-foreground/[0.05] hover:border-transparent hover:bg-foreground/[0.08] has-[[data-popup-open]]:bg-foreground/[0.1] has-[[data-state=open]]:bg-foreground/[0.1]",
+				"bg-foreground/[0.05] shadow-none hover:bg-foreground/[0.08] hover:shadow-none has-[:focus-visible]:shadow-(--field-focus-edge) has-[[data-popup-open]]:bg-foreground/[0.1] has-[[data-state=open]]:bg-foreground/[0.1]",
 		},
 	},
 	defaultVariants: { kind: "input" },
-});
-
-/** The opt-in soft halo around a focused text field: Input and Textarea's `ring` variant. */
-export const fieldHalo = tv({
-	base: "focus-visible:ring-3 focus-visible:ring-ring/20 aria-invalid:ring-destructive/20",
 });
 
 /** iOS zooms the page into a focused field under 16px, so text entry reads 16px below `md`. */

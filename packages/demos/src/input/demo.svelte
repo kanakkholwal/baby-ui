@@ -15,7 +15,7 @@ let value = $state("");
 		id="demo-input"
 		bind:value
 		size={p.size ?? "default"}
-		variant={p.variant ?? "outline"}
+		variant={p.variant}
 		invalid={p.invalid ?? false}
 		disabled={p.disabled ?? false}
 		placeholder={p.placeholder || "Enter a value"}

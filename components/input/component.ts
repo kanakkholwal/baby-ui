@@ -20,7 +20,7 @@ export const input = defineComponent({
 			name: "variant",
 			type: '"outline" | "ring"',
 			description: "Focus shows as the border alone, or `ring` adds a soft halo.",
-			default: "outline",
+			default: "ring",
 			control: { kind: "select", options: ["outline", "ring"] },
 		},
 		{

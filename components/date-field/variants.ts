@@ -9,12 +9,12 @@ export const dateField = tv({
 	slots: {
 		root: "inline-flex w-fit min-w-0 max-w-full flex-col gap-1.5",
 		group: [
-			"inline-flex w-fit max-w-full min-w-0 items-center has-[button]:pe-1 border border-(--field-edge) bg-(--field) px-1.5 text-foreground tabular-nums hover:bg-[color-mix(in_oklab,var(--field)_97%,var(--foreground))]",
+			"inline-flex w-fit max-w-full min-w-0 items-center has-[button]:pe-1 bg-(--field) shadow-(--field-shadow) px-1.5 text-foreground tabular-nums hover:bg-[color-mix(in_oklab,var(--field)_97%,var(--foreground))]",
 			"transition-[box-shadow,border-color] duration-[var(--duration-press)] ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 			// Rings while a segment is focused, not while the calendar button is.
-			"has-[[data-segment]:focus]:border-ring has-[[data-segment]:focus]:ring-3 has-[[data-segment]:focus]:ring-ring/20",
+			"has-[[data-segment]:focus]:shadow-(--field-focus)",
 			// aria-invalid is the `invalid` prop; bits-ui only validates a field that has a value.
-			"has-[[data-segment][data-invalid]]:border-destructive aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+			"has-[[data-segment][data-invalid]]:shadow-(--field-invalid) aria-invalid:shadow-(--field-invalid)",
 			"aria-disabled:opacity-50 data-[disabled]:opacity-50",
 		],
 		input: "flex min-w-0 items-center gap-px px-1.5",
