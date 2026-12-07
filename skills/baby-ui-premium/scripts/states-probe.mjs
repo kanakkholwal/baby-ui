@@ -25,10 +25,11 @@ export async function statesProbe(url, { selector = "body" } = {}) {
 		await page.evaluate(HELPERS);
 		await page.evaluate(`window.__snap = ${SNAP}`);
 		const list = `[...(document.querySelector(${JSON.stringify(selector)}) ?? document.body).querySelectorAll("button, a[href], [role=button], [role=switch], [role=tab], [role=checkbox], [role=option]")].filter((e) => window.__bui.visible(e) && !e.disabled)`;
-		const count = await page.evaluate(`${list}.length`);
+		// Taken once at rest: controls revealed by hover or focus would shift a list re-read per snapshot.
+		const count = await page.evaluate(`(window.__controls = ${list}).length`);
 		for (let i = 0; i < Math.min(count, 12); i++) {
-			const pick = `${list}[${i}]`;
-			if (!(await page.evaluate(`!!${pick}`))) break;
+			const pick = `window.__controls[${i}]`;
+			if (!(await page.evaluate(`!!${pick}?.isConnected`))) continue;
 			// Aim at the first line box: a link that wraps has its bounding-box centre in the gap.
 			const box = await page.evaluate(
 				`(() => { const el = ${pick}; el.scrollIntoView({ block: "center" }); const r = el.getClientRects()[0] ?? el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, name: window.__bui.label(el), current: el.matches(${JSON.stringify(CURRENT)}), inline: el.tagName === "A" && getComputedStyle(el).display === "inline" }; })()`,

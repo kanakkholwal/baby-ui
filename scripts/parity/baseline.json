@@ -10,7 +10,6 @@
 		"rest: accordion-trigger[1]: aria-controls is unset in React, <ref> in Svelte",
 		"rest: accordion-trigger[2]: aria-controls is unset in React, <ref> in Svelte"
 	],
-	"announcement-bar": ["open: announcement-bar: 1 in React, 0 in Svelte"],
 	"billing-toggle": [
 		"rest: toggle-group-item[0]: aria-checked is unset in React, true in Svelte",
 		"rest: toggle-group-item[0]: aria-pressed is true in React, unset in Svelte",
@@ -371,19 +370,6 @@
 		"rest: toggle-group-item[1]: aria-pressed is false in React, unset in Svelte",
 		"rest: toggle-group-item[1]: name is unset in React, Yearly in Svelte",
 		"rest: toggle-group-item[1]: role is button in React, radio in Svelte"
-	],
-	"composer": [
-		"closed: dropdown-menu-content: 1 in React, 0 in Svelte",
-		"closed: dropdown-menu-item: 2 in React, 0 in Svelte",
-		"closed: select-icon: 0 in React, 1 in Svelte",
-		"closed: select-trigger: name is Fast in React, unset in Svelte",
-		"closed: select-trigger: role is combobox in React, button in Svelte",
-		"open: select-icon: 0 in React, 1 in Svelte",
-		"open: select-trigger: name is Fast in React, unset in Svelte",
-		"open: select-trigger: role is combobox in React, button in Svelte",
-		"rest: select-icon: 0 in React, 1 in Svelte",
-		"rest: select-trigger: name is Fast in React, unset in Svelte",
-		"rest: select-trigger: role is combobox in React, button in Svelte"
 	],
 	"conversation": [
 		"closed: conversation-content: role is presentation in React, unset in Svelte",
