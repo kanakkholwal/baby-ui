@@ -70,6 +70,11 @@ notices are reproduced here as those licenses require.
 - Source: https://iconiqui.com
 - License: MIT
 
+## shadcn-ui
+
+- Source: https://github.com/shadcn-ui/ui
+- License: MIT
+
 ## shadcn/ui
 
 - Source: https://github.com/shadcn-ui/ui

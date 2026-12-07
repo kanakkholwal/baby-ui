@@ -6,6 +6,11 @@ import AccordionItem from "../../accordion/svelte/accordion-item.svelte";
 import AccordionTrigger from "../../accordion/svelte/accordion-trigger.svelte";
 import Badge from "../../badge/svelte/badge.svelte";
 import CodeBlock from "../../code-block/svelte/code-block.svelte";
+import CodeBlockActions from "../../code-block/svelte/code-block-actions.svelte";
+import CodeBlockContent from "../../code-block/svelte/code-block-content.svelte";
+import CodeBlockCopyButton from "../../code-block/svelte/code-block-copy-button.svelte";
+import CodeBlockHeader from "../../code-block/svelte/code-block-header.svelte";
+import CodeBlockTitle from "../../code-block/svelte/code-block-title.svelte";
 import type { ImageSlotProps } from "../../lib/image";
 import {
 	CHANGELOG_KINDS,
@@ -70,7 +75,15 @@ const s = $derived(feed.styles);
 											{#if entry.media.caption}<figcaption class={s.caption()}>{entry.media.caption}</figcaption>{/if}
 										</figure>
 									{:else if entry.media?.type === "code"}
-										<CodeBlock code={entry.media.code} filename={entry.media.file} language={entry.media.language} />
+										<CodeBlock>
+											<CodeBlockHeader>
+												<CodeBlockTitle class="font-mono">{entry.media.file ?? entry.media.language}</CodeBlockTitle>
+												<CodeBlockActions>
+													<CodeBlockCopyButton value={entry.media.code} />
+												</CodeBlockActions>
+											</CodeBlockHeader>
+											<CodeBlockContent code={entry.media.code} />
+										</CodeBlock>
 									{/if}
 								</AccordionContent>
 							</div>

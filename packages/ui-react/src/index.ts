@@ -141,7 +141,9 @@ export { clickSpark, type ClickSparkTone, type ClickSparkScope } from "@baby-ui/
 export { type ClosingPlasmaProps, ClosingPlasma } from "@baby-ui/components/react/closing-plasma";
 export { type ClosingPlasmaOptions, mountClosingPlasma } from "@baby-ui/components/react/closing-plasma";
 export { closingPlasma, type ClosingPlasmaTone, type ClosingPlasmaSpeed, type ClosingPlasmaPosition, CLOSING_PLASMA_COLORS, CLOSING_PLASMA_SPEED } from "@baby-ui/components/react/closing-plasma";
-export { type CodeBlockProps, CodeBlock } from "@baby-ui/components/react/code-block";
+export { type CodeBlockProps, CodeBlock, CodeBlockHeader, CodeBlockTitle, CodeBlockActions, type CodeBlockCopyButtonProps, CodeBlockCopyButton, type CodeBlockContentProps, CodeBlockContent, type CodeBlockLineProps, CodeBlockLine, CodeBlockFooter, renderHighlightedLine } from "@baby-ui/components/react/code-block";
+export { type HighlightedToken, type HighlightedLine, codeLines, innerCode } from "@baby-ui/components/react/code-block";
+export { codeBlock, type CodeBlockVariant, type CodeBlockSize, codeBlockLine, type CodeBlockLineVariant } from "@baby-ui/components/react/code-block";
 export { type CollabCardCollaborator, type CollabCardProps, CollabCard } from "@baby-ui/components/react/collab-card";
 export { collabCard, type CollabCardTone } from "@baby-ui/components/react/collab-card";
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@baby-ui/components/react/collapsible";
@@ -887,6 +889,8 @@ export { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@baby-
 export { type TopographicLinesProps, TopographicLines } from "@baby-ui/components/react/topographic-lines";
 export { type ContourOptions, mountContours } from "@baby-ui/components/react/topographic-lines";
 export { topographicLines, type TopographicLinesVariant, type TopographicLinesTone, type TopographicLinesPosition } from "@baby-ui/components/react/topographic-lines";
+export { type TraceProps, Trace, type TraceLineProps, TraceLine, TraceIcon, TraceTitle, TraceDescription, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent } from "@baby-ui/components/react/trace";
+export { trace, type TraceVariant, traceLine, type TraceLineStatus } from "@baby-ui/components/react/trace";
 export { TranscriptRow, TranscriptRowHeader, TranscriptRowTitle, TranscriptRowActions, TranscriptRowStatusBadge, TranscriptRowText, TranscriptRowProgress, TranscriptRowError, TranscriptRowCopy, TranscriptRowCancel, TranscriptRowRetry } from "@baby-ui/components/react/transcript-row";
 export { transcriptRow, type TranscriptRowVariant, type TranscriptRowStatus, STATUS_BADGE } from "@baby-ui/components/react/transcript-row";
 export { type TreemapChartProps, TreemapChart } from "@baby-ui/components/react/treemap-chart";

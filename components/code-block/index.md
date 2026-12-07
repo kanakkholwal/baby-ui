@@ -1,27 +1,33 @@
 ---
 title: Code Block
-description: Inset code frame with a language badge, filename, copy button and optional highlighter output.
+description: Code, terminal output, logs and diffs, with a header, line numbers, wrapping and any highlighter's output.
 component: code-block
 category: base
-tags: [code, block]
+tags: [code, block, terminal, diff, log, syntax]
 ---
 
-Pass `code` and it renders as text nodes, with optional line numbers. Pass `html` as well
-and the block renders your highlighter's markup instead; `code` stays the copy source.
+Code Block is built from parts: `CodeBlockHeader` with a `CodeBlockTitle` and `CodeBlockActions`,
+`CodeBlockContent` for the code, and an optional `CodeBlockFooter`. Put `CodeBlockActions`
+directly in the block and they float over the code instead.
+
+`CodeBlockContent` takes a string (`code` in Svelte), `CodeBlockLine` rows for diffs and called-out
+lines, or `html`. With `lineNumbers` a string is split into numbered lines for you; numbers are CSS
+counters, so copying a selection gives code only.
+
+## Diff
+
+::example{name="diff"}
 
 ## Bring your own highlighter
 
-Shiki, highlight.js and Prism all emit a `<pre><code>` tree; the block strips the outer
-padding and background so the frame stays consistent, and gives Shiki's `.line` spans
-their gutter. This site renders with Shiki on the server:
+Nothing is bundled. Pass `html` from Shiki, highlight.js or Prism and its `.line` spans get the
+same gutter; Shiki's dual themes (`defaultColor: false`) follow light and dark. Plain text shows
+until the markup is ready.
 
-```ts
-const html = await codeToHtml(source, { lang: "ts", theme: "github-dark-default" });
-```
+::example{name="highlighting"}
 
-```svelte
-<CodeBlock {code} {html} language="ts" filename="lib/cn.ts" />
-```
+## Terminal output
 
-Plain mode has no `innerHTML`, so an untrusted snippet cannot inject markup. Line numbers
-are `aria-hidden` and unselectable, so a copy gives you code, not code with a gutter.
+`variant="destructive"` and `size="sm"` suit a failed command or tool result.
+
+::example{name="terminal-error"}

@@ -448,6 +448,9 @@ importers:
       react-email:
         specifier: 'catalog:'
         version: 6.11.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      shiki:
+        specifier: 'catalog:'
+        version: 4.4.3
       sonner:
         specifier: 'catalog:'
         version: 2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

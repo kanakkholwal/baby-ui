@@ -14,7 +14,14 @@ import {
 	AccordionTrigger,
 } from "../../accordion/react/accordion";
 import { Badge } from "../../badge/react/badge";
-import { CodeBlock } from "../../code-block/react/code-block";
+import {
+	CodeBlock,
+	CodeBlockActions,
+	CodeBlockContent,
+	CodeBlockCopyButton,
+	CodeBlockHeader,
+	CodeBlockTitle,
+} from "../../code-block/react/code-block";
 import { cn } from "../../lib/cn";
 import type { ImageSlotProps } from "../../lib/image";
 import { useControllable } from "../../lib/react/use-controllable";
@@ -308,11 +315,17 @@ export function ChangelogFeedList({ image, className }: ChangelogFeedListProps) 
 															) : null}
 														</figure>
 													) : entry.media?.type === "code" ? (
-														<CodeBlock
-															code={entry.media.code}
-															filename={entry.media.file}
-															language={entry.media.language}
-														/>
+														<CodeBlock>
+															<CodeBlockHeader>
+																<CodeBlockTitle className="font-mono">
+																	{entry.media.file ?? entry.media.language}
+																</CodeBlockTitle>
+																<CodeBlockActions>
+																	<CodeBlockCopyButton value={entry.media.code} />
+																</CodeBlockActions>
+															</CodeBlockHeader>
+															<CodeBlockContent>{entry.media.code}</CodeBlockContent>
+														</CodeBlock>
 													) : null}
 												</AccordionContent>
 											</div>
