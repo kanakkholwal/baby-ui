@@ -48,6 +48,7 @@ export { default as IconCopyCheck } from "./icons/copy-check.svelte";
 export { default as IconCpu } from "./icons/cpu.svelte";
 export { default as IconCreditCard } from "./icons/credit-card.svelte";
 export { default as IconCursor } from "./icons/cursor.svelte";
+export { default as IconDangerTriangle } from "./icons/danger-triangle.svelte";
 export { default as IconDeviceDesktop } from "./icons/device-desktop.svelte";
 export { default as IconDeviceMobile } from "./icons/device-mobile.svelte";
 export { default as IconDiagramDown } from "./icons/diagram-down.svelte";

@@ -1,6 +1,5 @@
 <script lang="ts">
-import { IconRefresh } from "@baby-ui/icons";
-import { Button } from "@baby-ui/svelte/button";
+import PageCrash from "#lib/components/page-crash.svelte";
 import SidebarPageLayout from "#lib/components/sidebar-page-layout.svelte";
 import { page } from "$app/state";
 import type { LayoutProps } from "./$types";
@@ -15,22 +14,7 @@ let { data, children }: LayoutProps = $props();
 		<svelte:boundary onerror={(error) => console.error("Page crashed:", error)}>
 			{@render children()}
 			{#snippet failed(error, reset)}
-				<div
-					role="alert"
-					class="mx-auto my-16 flex max-w-md flex-col items-center gap-3 rounded-panel bg-card p-8 text-center"
-				>
-					<h1 class="m-0 text-foreground text-section">This page crashed</h1>
-					<p class="m-0 text-pretty text-muted-foreground text-sm">
-						{error instanceof Error && error.message ? error.message : "Something failed while rendering."}
-					</p>
-					<div class="mt-2 flex items-center gap-2">
-						<Button variant="dark" size="sm" class="rounded-full" onclick={reset}>
-							<IconRefresh />
-							Try again
-						</Button>
-						<Button href="/components" variant="secondary" size="sm" class="rounded-full">Browse components</Button>
-					</div>
-				</div>
+				<PageCrash {error} {reset} />
 			{/snippet}
 		</svelte:boundary>
 	{/key}
