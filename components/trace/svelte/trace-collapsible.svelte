@@ -14,4 +14,4 @@ const ctx = traceContext();
 const styles = $derived(ctx.styles);
 </script>
 
-<Collapsible bind:open data-slot="trace-collapsible" class={cn(styles.collapsible(), classProp)} {...rest} />
+<Collapsible bind:open class={cn(styles.collapsible(), classProp)} {...rest} />
