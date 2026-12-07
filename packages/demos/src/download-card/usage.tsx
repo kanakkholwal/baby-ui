@@ -1,34 +1,46 @@
+"use client";
+
 import {
 	DownloadCard,
+	DownloadCardActions,
 	DownloadCardCancel,
+	DownloadCardContent,
 	DownloadCardFooter,
 	DownloadCardHeader,
-	DownloadCardIcon,
-	DownloadCardPercent,
+	DownloadCardMedia,
 	DownloadCardProgress,
 	DownloadCardStats,
 	DownloadCardText,
 	DownloadCardTitle,
 } from "@baby-ui/react";
 
-export function Example() {
+export function Example({
+	received,
+	total,
+	rate,
+	onCancel,
+}: {
+	received: number;
+	total: number;
+	rate: number;
+	onCancel: () => void;
+}) {
 	return (
-		<DownloadCard
-			downloaded={420_000_000}
-			total={1_800_000_000}
-			bytesPerSecond={24_000_000}
-		>
-			<DownloadCardHeader>
-				<DownloadCardIcon />
-				<DownloadCardText>
-					<DownloadCardTitle>model.gguf</DownloadCardTitle>
-				</DownloadCardText>
-				<DownloadCardPercent />
-			</DownloadCardHeader>
-			<DownloadCardProgress label="model.gguf" />
+		<DownloadCard value={received} max={total} rate={rate}>
+			<DownloadCardContent>
+				<DownloadCardHeader>
+					<DownloadCardMedia />
+					<DownloadCardText>
+						<DownloadCardTitle>report-q3.pdf</DownloadCardTitle>
+					</DownloadCardText>
+				</DownloadCardHeader>
+				<DownloadCardProgress label="report-q3.pdf" />
+			</DownloadCardContent>
 			<DownloadCardFooter>
 				<DownloadCardStats />
-				<DownloadCardCancel onClick={() => console.log("cancel")} />
+				<DownloadCardActions>
+					<DownloadCardCancel onCancel={onCancel} />
+				</DownloadCardActions>
 			</DownloadCardFooter>
 		</DownloadCard>
 	);

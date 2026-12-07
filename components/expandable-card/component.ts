@@ -2,30 +2,17 @@ import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
 import { expandableCard as expandableCardVariants } from "./variants";
 
 const SIZES = ["sm", "default"];
-const VARIANTS = ["default", "outline"];
+const VARIANTS = ["framed", "card"];
 
 export const expandableCard = defineComponent({
 	slug: "expandable-card",
 	name: "Expandable Card",
 	description:
-		"A card that opens in place: width and height grow together, the details fade in once there is room, and Escape closes it back to the header.",
+		"A card that opens in place: the header lifts like a lid, width and height grow together, the details rise in once there is room, and Escape closes it.",
 	category: "advanced",
 	status: "stable",
 	variants: variantsOf(expandableCardVariants, ["variant", "size"]),
 	props: [
-		{
-			name: "title",
-			type: "string",
-			description: "The header line.",
-			required: true,
-			control: { kind: "text" },
-		},
-		{
-			name: "description",
-			type: "string",
-			description: "A summary under the title; changed words rise in when it updates.",
-			control: { kind: "text" },
-		},
 		{
 			name: "open",
 			type: "boolean",
@@ -50,8 +37,9 @@ export const expandableCard = defineComponent({
 		{
 			name: "variant",
 			type: VARIANTS.map((v) => `"${v}"`).join(" | "),
-			description: "A resting shadow, or a flat bordered card.",
-			default: "default",
+			description:
+				"`framed` lifts the header as a lid over a rim the details open into; `card` is one surface.",
+			default: "framed",
 			control: { kind: "select", options: VARIANTS },
 		},
 		{
@@ -68,7 +56,7 @@ export const expandableCard = defineComponent({
 		behaviour: [
 			"Width springs between `width` and `expandedWidth` while the panel's height opens through a grid row, so nothing stretches.",
 			"The details keep the open width throughout, so they never reflow as the box moves.",
-			"Changed words in the description rise in; unchanged words hold still.",
+			"The details rise in after the panel starts opening and leave first on close; the chip turns.",
 		],
 	},
 	a11y: {
@@ -96,7 +84,7 @@ export const expandableCard = defineComponent({
 		],
 		performance: ["Width and height are CSS transitions; nothing is measured on open."],
 		ai: [
-			"Keep `description` to one short line, such as a status or count, so the rolling words read well.",
+			"Compose ExpandableCardTrigger (Media, Text with Title and Description, Aside) and ExpandableCardContent (with Footer). Wrap a changing description in TextTransition.",
 			"Set `expandedWidth` larger than `width` only when the layout has room for the card to grow.",
 		],
 	},

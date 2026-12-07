@@ -1,29 +1,40 @@
 <script lang="ts">
 import {
 	DownloadCard,
+	DownloadCardActions,
 	DownloadCardCancel,
+	DownloadCardContent,
 	DownloadCardFooter,
 	DownloadCardHeader,
-	DownloadCardIcon,
-	DownloadCardPercent,
+	DownloadCardMedia,
 	DownloadCardProgress,
 	DownloadCardStats,
 	DownloadCardText,
 	DownloadCardTitle,
 } from "@baby-ui/svelte";
+
+let {
+	received,
+	total,
+	rate,
+	onCancel,
+}: { received: number; total: number; rate: number; onCancel: () => void } = $props();
 </script>
 
-<DownloadCard downloaded={420_000_000} total={1_800_000_000} bytesPerSecond={24_000_000}>
-	<DownloadCardHeader>
-		<DownloadCardIcon />
-		<DownloadCardText>
-			<DownloadCardTitle>model.gguf</DownloadCardTitle>
-		</DownloadCardText>
-		<DownloadCardPercent />
-	</DownloadCardHeader>
-	<DownloadCardProgress label="model.gguf" />
+<DownloadCard value={received} max={total} {rate}>
+	<DownloadCardContent>
+		<DownloadCardHeader>
+			<DownloadCardMedia />
+			<DownloadCardText>
+				<DownloadCardTitle>report-q3.pdf</DownloadCardTitle>
+			</DownloadCardText>
+		</DownloadCardHeader>
+		<DownloadCardProgress label="report-q3.pdf" />
+	</DownloadCardContent>
 	<DownloadCardFooter>
 		<DownloadCardStats />
-		<DownloadCardCancel onclick={() => console.log("cancel")} />
+		<DownloadCardActions>
+			<DownloadCardCancel {onCancel} />
+		</DownloadCardActions>
 	</DownloadCardFooter>
 </DownloadCard>

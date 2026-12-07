@@ -2,31 +2,26 @@
 import type { Snippet } from "svelte";
 import { untrack } from "svelte";
 import Collapsible from "../../collapsible/svelte/collapsible.svelte";
-import CollapsibleContent from "../../collapsible/svelte/collapsible-content.svelte";
-import CollapsibleTrigger from "../../collapsible/svelte/collapsible-trigger.svelte";
 import { cn } from "../../lib/cn";
 import {
 	type ExpandableCardSize,
 	type ExpandableCardVariant,
 	expandableCard,
 } from "../variants";
+import { setExpandableCard } from "./context";
 
+/** A card that opens in place: width and height grow on one spring, and Escape closes it. */
 let {
-	title,
-	description,
 	children,
 	open = $bindable(),
 	defaultOpen = false,
 	onOpenChange,
 	width,
 	expandedWidth,
-	variant = "default",
+	variant = "framed",
 	size = "default",
 	class: classProp,
 }: {
-	title: string;
-	/** A summary under the title; changed words rise in when it updates. */
-	description?: string;
 	children: Snippet;
 	/** Bindable. Leave unset to let the card own it. */
 	open?: boolean;
@@ -49,16 +44,25 @@ function setOpen(next: boolean) {
 	else open = next;
 	onOpenChange?.(next);
 }
-const s = $derived(expandableCard({ variant, size }));
 const closedCap = $derived(width ? `${width}px` : "100%");
+
+setExpandableCard({
+	get variant() {
+		return variant;
+	},
+	get size() {
+		return size;
+	},
+});
 </script>
 
-<!-- Catches Escape bubbling up from the trigger or the panel; the div itself takes no focus. -->
+<!-- Catches Escape bubbling up from the trigger or the panel; the track takes no focus. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	bind:this={track}
 	data-slot="expandable-card"
-	class={s.track()}
+	data-variant={variant}
+	class={expandableCard().track()}
 	style:--ec-w={closedCap}
 	style:--ec-xw={expandedWidth ? `${expandedWidth}px` : closedCap}
 	onkeydown={(event) => {
@@ -68,22 +72,7 @@ const closedCap = $derived(width ? `${width}px` : "100%");
 		track?.querySelector<HTMLElement>("[data-slot=collapsible-trigger]")?.focus();
 	}}
 >
-	<Collapsible bind:open={() => isOpen, setOpen} class={cn(s.card(), classProp)}>
-		<CollapsibleTrigger class={s.trigger()}>
-			<span class="min-w-0">
-				<span class={s.title()}>{title}</span>
-				{#if description}
-					<span class={s.description()}>
-						<span class="sr-only">{description}</span>
-						<span aria-hidden="true">
-							{#each description.split(/(\s+)/) as word, index (`${index}:${word}`)}
-								<span class={s.word()}>{word}</span>
-							{/each}
-						</span>
-					</span>
-				{/if}
-			</span>
-		</CollapsibleTrigger>
-		<CollapsibleContent class={s.panel()}>{@render children()}</CollapsibleContent>
+	<Collapsible bind:open={() => isOpen, setOpen} class={cn(expandableCard({ variant }).card(), classProp)}>
+		{@render children()}
 	</Collapsible>
 </div>
