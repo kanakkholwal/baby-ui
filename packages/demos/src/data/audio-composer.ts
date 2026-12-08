@@ -11,7 +11,9 @@ export const AUDIO_VOICES: AudioVoice[] = [
 	},
 ];
 
-export const AUDIO_MODELS = [
+type AudioModel = { value: string; name: string };
+
+export const AUDIO_MODELS: [AudioModel, ...AudioModel[]] = [
 	{ value: "eleven-v3", name: "Eleven v3" },
 	{ value: "sonic-2", name: "Sonic 2" },
 	{ value: "gpt-4o-mini-tts", name: "GPT-4o mini TTS" },

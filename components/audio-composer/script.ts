@@ -14,7 +14,9 @@ export function voiceOrbStyle(voices: AudioVoice[], id: string) {
 		voices.findIndex((voice) => voice.id === id),
 	);
 	const [base, light, dark] =
-		voices[index]?.colors ?? ORB_PALETTES[index % ORB_PALETTES.length];
+		voices[index]?.colors ??
+		ORB_PALETTES[index % ORB_PALETTES.length] ??
+		VOICE_ORB_PALETTES.ember;
 	return { "--orb-base": base, "--orb-light": light, "--orb-dark": dark };
 }
 

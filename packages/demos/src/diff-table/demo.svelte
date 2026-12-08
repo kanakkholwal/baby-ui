@@ -12,6 +12,8 @@ import {
 	DiffTableTitle,
 } from "@baby-ui/svelte";
 
+let { props = {} }: { props?: Record<string, unknown> } = $props();
+
 const ROWS: DiffRow[] = [
 	{
 		key: "rocky",

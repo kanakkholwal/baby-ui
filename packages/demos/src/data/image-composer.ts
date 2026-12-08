@@ -20,7 +20,9 @@ export const IMAGE_REFERENCES: ImageReference[] = [
 export const IMAGE_PROMPT =
 	"Launch hero: the inbox on a laptop tilted on warm linen, soft morning light, shallow depth of field";
 
-export const IMAGE_MODELS = [
+type ImageModel = { value: string; name: string };
+
+export const IMAGE_MODELS: [ImageModel, ...ImageModel[]] = [
 	{ value: "flux-1-1-pro", name: "Flux 1.1 Pro" },
 	{ value: "imagen-4", name: "Imagen 4" },
 	{ value: "gpt-image-1", name: "GPT Image 1" },

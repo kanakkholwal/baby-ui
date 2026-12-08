@@ -120,6 +120,10 @@ export async function launch() {
 		},
 	);
 	proc.stderr.on("data", (chunk) => stderr.push(String(chunk)));
+	// Unref'd so an idle browser cannot keep node alive: page.mjs closes it on `beforeExit`,
+	// which never fired while these handles were live, hanging `node --test` and the pre-push hook.
+	proc.unref();
+	proc.stderr.unref();
 	// The browser writes the port it picked to DevToolsActivePort once it is listening.
 	const portFile = join(profile, "DevToolsActivePort");
 	for (let i = 0; i < 100 && !existsSync(portFile); i++) await wait(100);

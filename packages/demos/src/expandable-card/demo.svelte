@@ -42,7 +42,7 @@ $effect(() => {
 		<ExpandableCardText>
 			<ExpandableCardTitle>Production deploy</ExpandableCardTitle>
 			<ExpandableCardDescription>
-				<TextTransition text={PHASES[phase]} variant="shared-axis-y" />
+				<TextTransition text={PHASES[phase] ?? ""} variant="shared-axis-y" />
 			</ExpandableCardDescription>
 		</ExpandableCardText>
 		<ExpandableCardAside>

@@ -22,7 +22,9 @@ let {
 } = $props();
 
 // svelte-ignore state_referenced_locally -- seeds the first line once
-let lines = $state<ScriptLine[]>([{ id: "1", voice: voices[0].id, text: "", tags: [] }]);
+let lines = $state<ScriptLine[]>([
+	{ id: "1", voice: voices[0]?.id ?? "", text: "", tags: [] },
+]);
 </script>
 
 <AudioComposer {voices} bind:lines onGenerate={generate}>

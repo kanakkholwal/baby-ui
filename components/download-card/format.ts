@@ -33,7 +33,7 @@ export type DownloadStep = {
 };
 
 /** A plain download is one bytes step, so the track hides and only the bar shows. */
-export const DOWNLOAD_STEPS: DownloadStep[] = [
+export const DOWNLOAD_STEPS: [DownloadStep, ...DownloadStep[]] = [
 	{ id: "download", label: "Download", unit: "bytes" },
 ];
 

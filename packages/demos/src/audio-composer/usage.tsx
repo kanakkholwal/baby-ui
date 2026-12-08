@@ -23,7 +23,7 @@ export function Example({
 	generate: (lines: ScriptLine[], options: { speed: number }) => void;
 }) {
 	const [lines, setLines] = useState<ScriptLine[]>([
-		{ id: "1", voice: voices[0].id, text: "", tags: [] },
+		{ id: "1", voice: voices[0]?.id ?? "", text: "", tags: [] },
 	]);
 	return (
 		<AudioComposer
