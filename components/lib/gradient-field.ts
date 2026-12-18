@@ -61,10 +61,12 @@ export const GRADIENT_FIELD_SPEED: Record<GradientFieldSpeed, number> = {
 	fast: 0.9,
 };
 
-/** A five-step ramp from the background through two hues: ground, deep, mid, light, highlight. */
+// The ground is tinted, never the page colour itself: where the field rests low, a plain
+// background made the canvas read as an empty box.
+/** A five-step ramp from a tinted ground through two hues: ground, deep, mid, light, highlight. */
 export function gradientRamp(a: string, b: string): readonly string[] {
 	return [
-		"var(--background)",
+		`color-mix(in oklch, ${a} 14%, var(--background))`,
 		`color-mix(in oklch, ${a} 35%, var(--background))`,
 		a,
 		`color-mix(in oklch, ${b} 60%, var(--foreground))`,
@@ -74,7 +76,7 @@ export function gradientRamp(a: string, b: string): readonly string[] {
 
 /** The hueless ramp every component offers as `mono`. */
 export const GRADIENT_MONO_RAMP: readonly string[] = [
-	"var(--background)",
+	"color-mix(in oklch, var(--foreground) 6%, var(--background))",
 	"color-mix(in oklch, var(--foreground) 12%, var(--background))",
 	"color-mix(in oklch, var(--foreground) 40%, var(--background))",
 	"var(--muted-foreground)",

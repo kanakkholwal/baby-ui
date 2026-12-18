@@ -22,21 +22,21 @@ export type MeshGradientPosition = NonNullable<
 /** Pools, not a ramp: ground first, then the four pool colours. */
 export const MESH_GRADIENT_TONES: Record<MeshGradientTone, readonly string[]> = {
 	chart: [
-		"var(--background)",
+		"color-mix(in oklch, var(--chart-1) 12%, var(--background))",
 		"var(--chart-1)",
 		"var(--chart-2)",
 		"var(--chart-3)",
 		"var(--chart-4)",
 	],
 	accent: [
-		"var(--background)",
+		"color-mix(in oklch, var(--primary) 12%, var(--background))",
 		"var(--primary)",
 		"var(--violet)",
 		"var(--info)",
 		"color-mix(in oklch, var(--primary) 30%, var(--foreground))",
 	],
 	sunset: [
-		"var(--background)",
+		"color-mix(in oklch, var(--chart-2) 12%, var(--background))",
 		"var(--chart-2)",
 		"var(--warning)",
 		"var(--destructive)",

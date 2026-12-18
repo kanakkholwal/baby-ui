@@ -26,21 +26,21 @@ export type ThermalGradientPosition = NonNullable<
 /** Heat maps rather than two-hue ramps: each step is its own temperature. */
 export const THERMAL_GRADIENT_TONES: Record<ThermalGradientTone, readonly string[]> = {
 	infrared: [
-		"var(--background)",
+		"color-mix(in oklch, var(--info) 14%, var(--background))",
 		"color-mix(in oklch, var(--info) 45%, var(--background))",
 		"var(--violet)",
 		"var(--destructive)",
 		"color-mix(in oklch, var(--warning) 70%, var(--foreground))",
 	],
 	ember: [
-		"var(--background)",
+		"color-mix(in oklch, var(--destructive) 12%, var(--background))",
 		"color-mix(in oklch, var(--destructive) 30%, var(--background))",
 		"var(--chart-2)",
 		"var(--warning)",
 		"color-mix(in oklch, var(--warning) 25%, var(--foreground))",
 	],
 	night: [
-		"var(--background)",
+		"color-mix(in oklch, var(--success) 12%, var(--background))",
 		"color-mix(in oklch, var(--success) 25%, var(--background))",
 		"var(--success)",
 		"color-mix(in oklch, var(--success) 55%, var(--foreground))",

@@ -12,12 +12,13 @@ export function buildLlmsTxt(all: ComponentSpec[]): string {
 	const lines = [
 		"# Baby UI",
 		"",
-		"> Animated, accessible UI components for React and Svelte. Every component has one",
-		"> ComponentSpec and up to two implementations that share a token layer, so both renders",
-		"> match. Components install as source through @baby-ui/cli, which reads the same",
-		"> components.json as shadcn and shadcn-svelte.",
+		"> Baby UI is a library of animated, accessible, copy-paste UI components for React and Svelte.",
+		"> Components install as source code into your project, in TypeScript or JavaScript, styled with",
+		"> Tailwind CSS and theme tokens. They are shadcn compatible: the CLI reads the same components.json",
+		"> as shadcn/ui and shadcn-svelte, and every component is also a registry item those CLIs can add.",
+		"> Baby UI is an independent project, not affiliated with shadcn/ui or shadcn-svelte.",
 		"",
-		"Every link below points at the page's markdown version. Install any component with:",
+		`Every component link below points at the page's markdown; its HTML page follows it. The whole site in one file: ${SITE_URL}/llms-full.txt. Components ship for React and Svelte unless a line says otherwise. Install any component with:`,
 		"",
 		"```bash",
 		"npx @baby-ui/cli add {slug}",
@@ -47,6 +48,11 @@ export function buildLlmsTxt(all: ComponentSpec[]): string {
 		"",
 		"## Docs",
 		"",
+		entry(
+			"Full text",
+			`${SITE_URL}/llms-full.txt`,
+			"every guide and component page in one markdown file",
+		),
 		entry(
 			"Introduction",
 			`${SITE_URL}/docs/index.md`,
@@ -97,12 +103,15 @@ export function buildLlmsTxt(all: ComponentSpec[]): string {
 	for (const category of categories) {
 		lines.push(`## ${CATEGORY[category].title}`, "");
 		for (const spec of specs.filter((s) => s.category === category)) {
-			const frameworks = Object.keys(spec.impl).sort().join(" and ");
+			const only =
+				spec.impl.react && spec.impl.svelte
+					? ""
+					: ` (${spec.impl.react ? "React" : "Svelte"} only)`;
 			lines.push(
 				entry(
 					spec.name,
 					`${SITE_URL}${docsPath(spec)}.md`,
-					`${spec.description} (${frameworks})`,
+					`${spec.description}${only} Page: ${SITE_URL}${docsPath(spec)}`,
 				),
 			);
 		}
