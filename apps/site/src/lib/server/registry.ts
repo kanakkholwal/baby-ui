@@ -68,6 +68,20 @@ function dateFreshness(spec: ComponentSpec): Freshness {
 	return updated && recent(updated) && (!added || updated > added) ? "updated" : null;
 }
 
+/** Whether the component page may be indexed; the sitemap lists exactly these. */
+export const indexable = (spec: ComponentSpec): boolean =>
+	!spec.retired && spec.status !== "alpha" && spec.status !== "experimental";
+
+/** The last day the spec or any port changed (YYYY-MM-DD), for sitemap lastmod and dateModified. */
+export function lastModified(spec: ComponentSpec): string | undefined {
+	const { folders, file } = datedPaths(spec);
+	const dates = [file, ...folders].flatMap((path) => gitDates[path]?.updated ?? []);
+	return [spec.updated, addedDate(spec), ...dates]
+		.filter((d): d is string => Boolean(d))
+		.sort()
+		.at(-1);
+}
+
 /** Every spec the site shows: Pro and preview categories (emails) appear only with the flag.
  * Pages, lists, search and the sitemap all read this, so a hidden spec 404s everywhere. */
 export const specs: readonly ComponentSpec[] = [...publicSpecs, ...proSpecs].filter(

@@ -1,8 +1,10 @@
 <script lang="ts">
 import { IconArrowRight } from "@baby-ui/icons";
 import { Badge } from "@baby-ui/svelte/badge";
+import { Button } from "@baby-ui/svelte/button";
 import { ShowcaseGrid } from "@baby-ui/svelte/showcase-grid";
-import type { CardItem, NavCategory } from "#lib/registry.js";
+import { NAV_ICONS } from "#lib/nav-icons.js";
+import type { CardItem, NavCategory, NavIcon } from "#lib/registry.js";
 import ShowcasePanel from "./showcase-panel.svelte";
 
 let {
@@ -14,7 +16,7 @@ let {
 	$props();
 
 type Tile = {
-	category: string;
+	category: NavIcon;
 	slug?: string;
 	title: string;
 	text: string;
@@ -60,9 +62,9 @@ const TILES: Tile[] = $derived([
 					title: "Emails",
 					text: "Templates for React Email and Svelte, fitted to your brand.",
 					pro: true,
-					span: 7 as const,
+					span: 7,
 					min: "h-72 sm:h-80",
-				},
+				} satisfies Tile,
 			]
 		: []),
 ]);
@@ -98,33 +100,46 @@ const countOf = (category: string) =>
 	</div>
 	<div class="mt-6 grid gap-3 md:grid-cols-12">
 		{#each TILES as tile (tile.category)}
+			{@const Icon = NAV_ICONS[tile.category]}
+			{@const count = countOf(tile.category)}
 			<article class="flex min-w-0 flex-col rounded-2xl bg-card p-1 {SPAN[tile.span]}">
-				<a
-					href={hrefOf(tile.category)}
-					class="group flex items-start justify-between gap-4 rounded-card px-4 py-3 outline-none transition-colors duration-(--duration-fast) hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-				>
-					<span class="flex flex-col gap-0.5">
-						<span class="font-medium text-foreground">
-							{tile.title}
-							{#if countOf(tile.category)}<span class="ml-1 text-muted-foreground tabular-nums">{countOf(tile.category)}</span>{/if}
-							{#if tile.pro}<Badge variant="gold" size="sm" class="ml-1.5 align-middle">Pro</Badge>{/if}
-						</span>
-						<span class="text-body text-muted-foreground">{tile.text}</span>
+				<header class="flex items-center gap-3 px-3 pt-2.5 pb-3">
+					<span class="grid size-9 shrink-0 place-items-center rounded-xl bg-background text-foreground dark:bg-muted">
+						<Icon size={18} aria-hidden="true" />
 					</span>
-					<IconArrowRight
-						size={16}
+					<div class="min-w-0 flex-1">
+						<h3 class="m-0 flex items-center gap-2 font-medium text-foreground">
+							<a
+								href={hrefOf(tile.category)}
+								class="rounded-sm outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring"
+							>
+								{tile.title}
+							</a>
+							{#if count}<Badge variant="secondary" size="sm" class="tabular-nums">{count}</Badge>{/if}
+							{#if tile.pro}<Badge variant="gold" size="sm">Pro</Badge>{/if}
+						</h3>
+						<p class="m-0 mt-0.5 truncate text-body text-muted-foreground">{tile.text}</p>
+					</div>
+					<Button
+						href={hrefOf(tile.category)}
+						size="icon-sm"
+						variant="ghost"
+						roundness="full"
+						tabindex={-1}
 						aria-hidden="true"
-						class="mt-1 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none"
-					/>
-				</a>
-				<div class="relative overflow-hidden rounded-card bg-background {tile.min}">
+					>
+						<IconArrowRight />
+					</Button>
+				</header>
+				<!-- Concentric with the tile: its radius less the 4px rim. -->
+				<div class="relative overflow-hidden rounded-[calc(var(--radius-2xl)-0.25rem)] bg-background {tile.min}">
 					{#if tile.slug}
-						<ShowcaseGrid class="h-full">
+						<ShowcaseGrid frame="cards" class="h-full">
 							<ShowcasePanel
 								slug={tile.slug}
 								item={items.find((i) => i.slug === tile.slug)}
 								span={12}
-								class="h-80 min-h-0"
+								class="h-full min-h-0 md:min-h-0 group-data-[frame=cards]/showcase:rounded-none group-data-[frame=cards]/showcase:bg-transparent"
 							/>
 						</ShowcaseGrid>
 					{:else if emailHtml}

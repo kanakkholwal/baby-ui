@@ -22,4 +22,5 @@ Disallow: /api/
 Disallow: /ingest/
 
 # Plain-text guide for LLM tools: https://baby-ui.nexonauts.com/llms.txt
+# Every guide and component page in one file: https://baby-ui.nexonauts.com/llms-full.txt
 Sitemap: https://baby-ui.nexonauts.com/sitemap.xml

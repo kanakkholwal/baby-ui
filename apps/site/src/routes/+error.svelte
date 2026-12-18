@@ -56,12 +56,12 @@ const step = (n: number) => `animation-delay: calc(var(--stagger-step) * ${n})`;
 		{/await}
 	</div>
 
-	<span
+	<!-- <span
 		class="card-fade-up rounded-full border border-border px-2.5 py-0.5 font-mono text-muted-foreground text-xs tabular-nums"
 		style={step(1)}
 	>
 		Error {status}
-	</span>
+	</span> -->
 	<h1
 		class="card-fade-up m-0 mt-4 text-balance font-display text-foreground text-title md:text-display"
 		style={step(2)}

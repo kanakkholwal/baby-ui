@@ -11,16 +11,33 @@ type Cell = {
 	span: ShowcaseSpan;
 	class?: string;
 	props?: Record<string, unknown>;
+	/** Backgrounds render this export full-bleed instead of their boxed demo. */
+	entry?: string;
 };
 
-// Six compact panels that read at this height; tall stacks and swipers stay on their own pages.
+// A bento of two-panel rows: each row pairs a live component with a full-bleed background, the
+// background switching sides and widths row to row. Tall stacks and swipers stay on their pages.
 const CELLS: Cell[] = [
-	{ slug: "animated-beam", span: 7, class: "min-h-85 md:min-h-95" },
+	{
+		slug: "prism-gradient",
+		span: 7,
+		class: "min-h-85 md:min-h-95",
+		entry: "PrismGradient",
+	},
 	{ slug: "voice-orb", span: 5, class: "min-h-85 md:min-h-95" },
+	{ slug: "dither-wave", span: 4, class: "min-h-72 md:min-h-90", entry: "DitherWave" },
+	{ slug: "composer", span: 8, class: "min-h-85 md:min-h-90" },
 	{ slug: "notification-stack", span: 5, class: "min-h-85 md:min-h-95" },
-	{ slug: "image-compare", span: 7, class: "min-h-85 md:min-h-95" },
-	{ slug: "github-calendar", span: 7, class: "min-h-85 md:min-h-90" },
-	{ slug: "status-monitor", span: 5, class: "min-h-85 md:min-h-90" },
+	{ slug: "light-beam", span: 7, class: "min-h-72 md:min-h-95", entry: "LightBeam" },
+	{ slug: "github-calendar", span: 8, class: "min-h-85 md:min-h-90" },
+	{
+		slug: "dappled-light",
+		span: 4,
+		class: "min-h-72 md:min-h-90",
+		entry: "DappledLight",
+	},
+	{ slug: "reaction-bar", span: 5, class: "min-h-85 md:min-h-90" },
+	{ slug: "collection-surfer", span: 7, class: "min-h-85 md:min-h-90" },
 ];
 </script>
 
@@ -43,8 +60,7 @@ const CELLS: Cell[] = [
 		</a>
 	</div>
 
-	<div class="mt-6 rounded-2xl bg-card p-1">
-	<ShowcaseGrid class="overflow-hidden rounded-(--radius-card)">
+	<ShowcaseGrid frame="cards" class="mt-6">
 		{#each CELLS as cell (cell.slug)}
 			<ShowcasePanel
 				slug={cell.slug}
@@ -52,8 +68,9 @@ const CELLS: Cell[] = [
 				span={cell.span}
 				class={cell.class}
 				props={cell.props}
+				entry={cell.entry}
+				captioned
 			/>
 		{/each}
 	</ShowcaseGrid>
-	</div>
 </section>

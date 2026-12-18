@@ -22,7 +22,9 @@ export function pageCrumbs({
 				? [{ label: data.label }]
 				: [COMPONENTS, { label: data.label }];
 		case "/(library)/components/[category]/[slug]": {
-			const spec: ComponentSpec = data.spec;
+			// A failed load (an unknown slug, say) keeps the route id but has no spec.
+			const spec: ComponentSpec | undefined = data.spec;
+			if (!spec) return [COMPONENTS];
 			return [
 				{ label: CATEGORY_LABEL[spec.category], href: categoryHref(spec.category) },
 				{ label: spec.name },
@@ -31,11 +33,11 @@ export function pageCrumbs({
 		case "/(library)/docs/[...slug]":
 			return url.pathname === "/docs"
 				? [{ label: "Docs" }]
-				: [{ label: "Docs", href: "/docs" }, { label: data.page.data?.title ?? "Docs" }];
+				: [{ label: "Docs", href: "/docs" }, { label: data.page?.data?.title ?? "Docs" }];
 		case "/(library)/packs":
 			return [{ label: PACKS.label }];
 		case "/(library)/packs/[id]":
-			return [PACKS, { label: data.pack.label }];
+			return data.pack ? [PACKS, { label: data.pack.label }] : [PACKS];
 		case "/(library)/bookmarks":
 			return [{ label: "Bookmarks" }];
 		case "/(library)/studio":

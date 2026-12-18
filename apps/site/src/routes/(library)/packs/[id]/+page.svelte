@@ -5,12 +5,32 @@ import CardGallery from "#lib/components/card-gallery.svelte";
 import PmCommand from "#lib/components/pm-command.svelte";
 import Seo from "#lib/components/seo.svelte";
 import { packArgs } from "#lib/install.js";
+import { breadcrumbLd, collectionLd } from "#lib/seo.js";
 import type { PageProps } from "./$types";
 
 let { data }: PageProps = $props();
 </script>
 
-<Seo title="{data.pack.label} pack" description={data.pack.blurb} />
+<Seo
+	title="{data.pack.label} pack"
+	description={data.pack.blurb}
+	jsonLd={[
+		collectionLd({
+			name: `${data.pack.label} pack`,
+			description: data.pack.blurb,
+			path: `/packs/${data.pack.id}`,
+			items: data.items.map((item) => ({
+				name: item.name,
+				path: item.href,
+				description: item.description,
+			})),
+		}),
+		breadcrumbLd([
+			{ name: "Packs", path: "/packs" },
+			{ name: data.pack.label, path: `/packs/${data.pack.id}` },
+		]),
+	]}
+/>
 
 <main class="w-full min-w-0 py-6 xl:col-span-2">
 	<header class="flex flex-col gap-4 pb-6">

@@ -10,9 +10,11 @@ type Props = {
 	span?: ShowcaseSpan;
 	/** Top-right controls, shown on hover or focus and always on touch screens. */
 	actions?: Snippet;
+	/** A label pinned bottom-left, such as the name of what the panel shows. */
+	caption?: Snippet;
 };
 
-let { children, class: classProp, span = 12, actions }: Props = $props();
+let { children, class: classProp, span = 12, actions, caption }: Props = $props();
 
 const s = $derived(showcasePanel({ span }));
 </script>
@@ -22,5 +24,6 @@ const s = $derived(showcasePanel({ span }));
 		<span aria-hidden="true" class={cn(s.dot(), corner)}></span>
 	{/each}
 	{#if actions}<div class={s.actions()}>{@render actions()}</div>{/if}
+	{#if caption}<div class={s.caption()}>{@render caption()}</div>{/if}
 	<div class={s.content()}>{@render children?.()}</div>
 </div>

@@ -15,6 +15,12 @@ function classesOf(selector: string): string[] {
 	return [...selector.matchAll(CLASS)].map((m) => m[1] as string);
 }
 
+/** Whether `name` appears as a whole keyframes name; `_` may follow it inside an arbitrary value. */
+function namedIn(source: string, name: string): boolean {
+	const escaped = name.replace(/[-\\^$.*+?()[\]{}|]/g, "\\$&");
+	return new RegExp(`(^|[^\\w-])${escaped}(?![A-Za-z0-9-])`).test(source);
+}
+
 function decls(node: Rule | AtRule): Css {
 	const out: Css = {};
 	node.each((child) => {
@@ -75,10 +81,17 @@ export async function cssFor(sources: string[]): Promise<Css | undefined> {
 		}
 	});
 
-	if (!Object.keys(out).length) return undefined;
+	// Tailwind-only animations (`animate-[otp-shake_240ms_…]`) name their keyframes in a class, not a rule.
+	const source = sources.join("\n");
+	for (const name of keyframes.keys()) if (namedIn(source, name)) animations.add(name);
+
+	if (!Object.keys(out).length && ![...animations].some((n) => keyframes.has(n)))
+		return undefined;
 	// A named layer first seen after Tailwind's keeps today's rank over utilities, yet stays
 	// identifiable and loses to the host's unlayered CSS. `components` would rank below utilities.
-	const layered: Css = { [`@layer ${COMPONENT_LAYER}`]: out };
+	const layered: Css = Object.keys(out).length
+		? { [`@layer ${COMPONENT_LAYER}`]: out }
+		: {};
 	for (const name of animations) {
 		const frames = keyframes.get(name);
 		if (frames) layered[`@keyframes ${name}`] = frames;

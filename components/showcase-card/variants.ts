@@ -59,6 +59,16 @@ export const showcaseCard = tv({
 				preview: "rounded-[calc(1.5rem-0.375rem)] bg-background",
 				footer: REVEAL_FOOTER,
 			},
+			// A borderless card-surface tile: the preview fills it, the title is pinned bottom-left and
+			// actions surface on hover, focus or touch.
+			tile: {
+				root: "rounded-2xl bg-card [&>div]:rounded-none [&>div]:bg-transparent [&>div]:[grid-template-rows:minmax(0,1fr)]",
+				preview: "bg-transparent",
+				footer: "absolute inset-x-0 bottom-0",
+				description: "sr-only",
+				action:
+					"opacity-0 transition-opacity duration-(--duration-fast) group-hover/showcase:opacity-100 group-focus-within/showcase:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100",
+			},
 		},
 		size: {
 			sm: {
@@ -76,7 +86,10 @@ export const showcaseCard = tv({
 		},
 	},
 	// The rim already pads the card, so the framed footer keeps Dialog's tighter rim spacing.
-	compoundVariants: [{ variant: "framed", class: { footer: "px-2.5 pt-2 pb-1" } }],
+	compoundVariants: [
+		{ variant: "framed", class: { footer: "px-2.5 pt-2 pb-1" } },
+		{ variant: "tile", class: { footer: "px-4 pt-6 pb-3" } },
+	],
 	defaultVariants: { variant: "solid", size: "default" },
 });
 

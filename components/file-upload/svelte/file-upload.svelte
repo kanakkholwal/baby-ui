@@ -7,6 +7,7 @@ import {
 	type FileRejection,
 	type FileUploadLabels,
 	isImage,
+	replay,
 	splitFiles,
 	type UploadFile,
 	uploadHint,
@@ -93,13 +94,9 @@ function take(list: FileList | null | undefined) {
 	});
 	rejections = rejected;
 	onRejectionsChange?.(rejected);
-	if (rejected.length && zone) {
-		// Restart the shake on every refusal.
-		zone.dataset.nudge = "false";
-		zone.getBoundingClientRect();
-		zone.dataset.nudge = "true";
-	}
 	if (rejected.length) onReject?.(rejected);
+	// Any refusal shakes; a clean drop lands. Restarted on every take.
+	if (zone) replay(zone, rejected.length ? "nudge" : "landed");
 	if (accepted.length) onFilesAdded(accepted);
 }
 

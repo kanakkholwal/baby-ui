@@ -389,6 +389,34 @@
 	}
 }
 
+/* FileUpload's landed drop: the zone dips from its 0.985 drag sag and bounces back, and a ring
+   runs out from the drop point. Applied by Tailwind `animate-[…]` classes on the zone. */
+@keyframes file-drop-land {
+	0% {
+		scale: 0.985;
+	}
+	35% {
+		scale: 0.97;
+	}
+	70% {
+		scale: 1.008;
+	}
+	100% {
+		scale: 1;
+	}
+}
+
+@keyframes file-drop-ring {
+	from {
+		opacity: 0.6;
+		scale: 0;
+	}
+	to {
+		opacity: 0;
+		scale: 1;
+	}
+}
+
 /* UpvoteButton: the +1 rises out of the button and fades. */
 .upvote-float {
 	animation: upvote-float var(--duration-spring-bouncy) var(--ease-ui-out) both;

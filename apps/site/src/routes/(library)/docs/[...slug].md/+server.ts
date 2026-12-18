@@ -5,7 +5,10 @@ import type { EntryGenerator, RequestHandler } from "./$types";
 
 export const prerender = true;
 export const entries: EntryGenerator = () =>
-	["index", "installation", "cli", "theming", "mcp"].map((slug) => ({ slug }));
+	guides
+		.getPages()
+		.filter((page) => !page.data.draft)
+		.map((page) => ({ slug: page.slugs.join("/") || "index" }));
 
 export const GET: RequestHandler = async ({ params }) => {
 	const slug = params.slug || "index";

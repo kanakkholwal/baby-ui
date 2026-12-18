@@ -18,12 +18,15 @@ import { cn } from "../../lib/cn";
 import { transitionMs } from "../../lib/motion";
 import { Progress } from "../../progress/react/progress";
 import {
+	aimAt,
 	FILE_UPLOAD_LABELS,
 	type FileRejection,
 	type FileUploadLabels,
-	formatBytes,
+	fileCount,
+	fileMeta,
 	isImage,
 	rejectionMessage,
+	replay,
 	splitFiles,
 	statusLabel,
 	type UploadFile,
@@ -147,16 +150,10 @@ export function FileUpload({
 		});
 		setRejections(rejected);
 		onRejectionsChange?.(rejected);
-		if (rejected.length) {
-			onReject?.(rejected);
-			// Restart the shake on every refusal.
-			const el = zone.current;
-			if (el) {
-				el.dataset.nudge = "false";
-				el.getBoundingClientRect();
-				el.dataset.nudge = "true";
-			}
-		}
+		if (rejected.length) onReject?.(rejected);
+		// Any refusal shakes; a clean drop lands. Restarted on every take.
+		const el = zone.current;
+		if (el) replay(el, rejected.length ? "nudge" : "landed");
 		if (accepted.length) onFilesAdded(accepted);
 	}
 
@@ -242,28 +239,37 @@ export function FileUploadDropzone({
 			disabled={ctx.disabled}
 			aria-describedby={ctx.hint ? ctx.hintId : undefined}
 			className={cn(s.zone(), className)}
-			onClick={ctx.browse}
+			onClick={(e) => {
+				aimAt(e.currentTarget);
+				ctx.browse();
+			}}
 			onDragEnter={(e) => {
 				e.preventDefault();
 				ctx.setDragging(true);
 			}}
-			onDragOver={(e) => e.preventDefault()}
+			onDragOver={(e) => {
+				e.preventDefault();
+				aimAt(e.currentTarget, e.clientX, e.clientY);
+			}}
 			onDragLeave={(e) => {
 				if (!e.currentTarget.contains(e.relatedTarget as Node | null))
 					ctx.setDragging(false);
 			}}
 			onDrop={(e) => {
 				e.preventDefault();
+				aimAt(e.currentTarget, e.clientX, e.clientY);
 				ctx.setDragging(false);
 				ctx.take(e.dataTransfer.files);
 			}}
 			onPaste={(e) => {
 				if (!e.clipboardData.files.length) return;
 				e.preventDefault();
+				aimAt(e.currentTarget);
 				ctx.take(e.clipboardData.files);
 			}}
 			{...props}
 		>
+			<span aria-hidden className={s.zoneRing()} />
 			{children ?? (
 				<>
 					<span aria-hidden className={s.zoneIcon()}>
@@ -271,7 +277,16 @@ export function FileUploadDropzone({
 					</span>
 					<span className={s.zoneCopy()}>
 						<span className={s.zoneTitle()}>
-							{ctx.dragging ? ctx.labels.dropping : ctx.labels.title}
+							{ctx.dragging ? (
+								ctx.labels.dropping
+							) : compact ? (
+								ctx.labels.title
+							) : (
+								<>
+									{ctx.labels.title} {ctx.labels.or}{" "}
+									<span className={s.zoneBrowse()}>{ctx.labels.browse}</span>
+								</>
+							)}
 						</span>
 						{ctx.hint ? (
 							<span id={ctx.hintId} className={s.zoneHint()}>
@@ -279,9 +294,11 @@ export function FileUploadDropzone({
 							</span>
 						) : null}
 					</span>
-					<span aria-hidden className={s.zoneBrowse()}>
-						{ctx.labels.browse}
-					</span>
+					{compact ? (
+						<span aria-hidden className={s.zoneBrowse()}>
+							{ctx.labels.browse}
+						</span>
+					) : null}
 				</>
 			)}
 		</button>
@@ -310,9 +327,45 @@ export function FileUploadList({ className, ...props }: ComponentProps<"ul">) {
 	return (
 		<ul
 			data-slot="file-upload-list"
-			className={cn(fileUpload({ size: ctx.size }).list(), className)}
+			className={cn(
+				fileUpload({ variant: ctx.variant, size: ctx.size }).list(),
+				className,
+			)}
 			{...props}
 		/>
+	);
+}
+
+export interface FileUploadListHeaderProps
+	extends Omit<ComponentProps<"div">, "children"> {
+	/** Shows Clear all; empty the files you track in it. */
+	onClear?: () => void;
+}
+
+/** "3 files" above the rows, with Clear all when `onClear` is passed. Hidden while the list is empty. */
+export function FileUploadListHeader({
+	onClear,
+	className,
+	...props
+}: FileUploadListHeaderProps) {
+	const ctx = useUpload("FileUploadListHeader");
+	if (!ctx.files.length) return null;
+	return (
+		<div
+			data-slot="file-upload-list-header"
+			className={cn(
+				fileUpload({ variant: ctx.variant, size: ctx.size }).listHeader(),
+				className,
+			)}
+			{...props}
+		>
+			<span aria-hidden>{fileCount(ctx.files.length, ctx.labels)}</span>
+			{onClear ? (
+				<Button variant="outline" size="xs" roundness="full" onClick={onClear}>
+					{ctx.labels.clear}
+				</Button>
+			) : null}
+		</div>
 	);
 }
 
@@ -335,19 +388,14 @@ export function FileUploadItem({
 	const ctx = useUpload("FileUploadItem");
 	const { labels, size } = ctx;
 	const status = item.status;
-	const s = fileUpload({ size, status });
+	const s = fileUpload({ variant: ctx.variant, size, status });
 	const root = useRef<HTMLLIElement>(null);
 	const [leaving, setLeaving] = useState(false);
 	const name = item.file.name;
 	const preview = ctx.previews[item.id];
 	const clamped = Math.min(100, Math.max(0, item.progress));
 	const done = status === "done";
-	const kind = fileLabel(name, item.file.type);
-	const meta = [
-		kind,
-		formatBytes(item.file.size),
-		...(status === "error" ? [item.error ?? labels.failed] : []),
-	].join(" · ");
+	const meta = fileMeta(item, fileLabel(name, item.file.type), labels);
 
 	// A ref, so parent re-renders during the fold (progress ticks) don't restart the timer.
 	const remove = useRef(onRemove);
@@ -383,41 +431,17 @@ export function FileUploadItem({
 					</span>
 					<div className={s.body()}>
 						<div className={s.line()}>
-							<span className={s.copy()}>
-								<span className={s.name()} title={name}>
-									{name}
-								</span>
-								<span className={s.meta()}>{meta}</span>
+							<span className={s.name()} title={name}>
+								{name}
 							</span>
-							<span className={s.actions()}>
+							{status === "uploading" ? (
+								<span className={s.percent()}>{Math.round(clamped)}%</span>
+							) : (
 								<span className={s.status()}>
 									<StatusIcon key={status} status={status} />
 									<span className="sr-only">{labels[statusLabel(status)]}</span>
 								</span>
-								{status === "error" && onRetry ? (
-									<Button
-										variant="ghost"
-										size={FILE_UPLOAD_ACTION_SIZE[size]}
-										roundness="full"
-										aria-label={`${labels.retry} ${name}`}
-										onClick={onRetry}
-									>
-										<RetryIcon />
-									</Button>
-								) : null}
-								{onRemove ? (
-									<Button
-										variant="ghost"
-										size={FILE_UPLOAD_ACTION_SIZE[size]}
-										roundness="full"
-										aria-label={`${labels.remove} ${name}`}
-										disabled={leaving}
-										onClick={() => setLeaving(true)}
-									>
-										<CloseIcon />
-									</Button>
-								) : null}
-							</span>
+							)}
 						</div>
 						<div className={s.progress()}>
 							<Progress
@@ -427,7 +451,35 @@ export function FileUploadItem({
 								label={`${name}, ${labels[statusLabel(status)]}`}
 							/>
 						</div>
+						<span className={s.meta()}>{meta}</span>
 					</div>
+					{onRetry || onRemove ? (
+						<span className={s.actions()}>
+							{status === "error" && onRetry ? (
+								<Button
+									variant="ghost"
+									size={FILE_UPLOAD_ACTION_SIZE[size]}
+									roundness="full"
+									aria-label={`${labels.retry} ${name}`}
+									onClick={onRetry}
+								>
+									<RetryIcon />
+								</Button>
+							) : null}
+							{onRemove ? (
+								<Button
+									variant="ghost"
+									size={FILE_UPLOAD_ACTION_SIZE[size]}
+									roundness="full"
+									aria-label={`${labels.remove} ${name}`}
+									disabled={leaving}
+									onClick={() => setLeaving(true)}
+								>
+									<CloseIcon />
+								</Button>
+							) : null}
+						</span>
+					) : null}
 				</div>
 			</div>
 		</li>
@@ -496,41 +548,37 @@ function KindIcon({ kind }: { kind: FileKind }) {
 	);
 }
 
-/** A swapped-in glyph for the state: a clock, a spinner, a check or a warning. */
+/** A swapped-in glyph for a resting state: a clock, a check or a warning. Uploading shows the percent. */
 function StatusIcon({ status }: { status: FileUploadStatus }) {
 	return (
-		<svg
-			aria-hidden
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			className={cn(
-				"file-status-in",
-				status === "uploading" && "animate-spin motion-reduce:animate-none",
-			)}
-		>
-			{status === "done" ? (
-				<>
-					<circle cx="12" cy="12" r="10" />
-					<path d="m9 12 2 2 4-4" />
-				</>
-			) : status === "error" ? (
-				<>
-					<circle cx="12" cy="12" r="10" />
-					<path d="M12 8v4M12 16h.01" />
-				</>
-			) : status === "uploading" ? (
-				<path d="M21 12a9 9 0 1 1-6.219-8.56" />
-			) : (
-				<>
-					<circle cx="12" cy="12" r="10" />
-					<path d="M12 7v5l3 2" />
-				</>
-			)}
-		</svg>
+		<span className="file-status-in grid place-items-center">
+			<svg
+				aria-hidden
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			>
+				{status === "done" ? (
+					<>
+						<circle cx="12" cy="12" r="10" />
+						<path d="m9 12 2 2 4-4" />
+					</>
+				) : status === "error" ? (
+					<>
+						<circle cx="12" cy="12" r="10" />
+						<path d="M12 8v4M12 16h.01" />
+					</>
+				) : (
+					<>
+						<circle cx="12" cy="12" r="10" />
+						<path d="M12 7v5l3 2" />
+					</>
+				)}
+			</svg>
+		</span>
 	);
 }
 

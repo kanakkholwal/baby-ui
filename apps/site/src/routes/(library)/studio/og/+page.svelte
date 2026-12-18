@@ -213,7 +213,7 @@ const code = new LiveCode(() => ({
 }));
 </script>
 
-<StudioSeo slug="og" crumb="OG images" />
+<StudioSeo slug="og" crumb="OG image" />
 
 <main class="flex flex-col gap-3 p-3 xl:h-[calc(100dvh-var(--header-h))]">
 	<div class="flex flex-wrap items-center justify-between gap-2">

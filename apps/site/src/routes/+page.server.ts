@@ -1,15 +1,39 @@
+import { specHref } from "#lib/registry.js";
 import { emailRender } from "#lib/server/emails.js";
-import { cardItems, freshness, latestNew, liveSpecs } from "#lib/server/registry.js";
+import {
+	cardItems,
+	freshness,
+	latestNew,
+	liveSpecs,
+	newFirst,
+} from "#lib/server/registry.js";
 import type { PageServerLoad } from "./$types";
+
+/** A category tile's sample links: its newest released components, five at most. */
+function categoryPicks(): Record<string, { name: string; href: string }[]> {
+	const picks: Record<string, { name: string; href: string }[]> = {};
+	for (const spec of liveSpecs
+		.filter((s) => s.status === "stable" || s.status === "beta")
+		.sort(newFirst)) {
+		const list = picks[spec.category] ?? [];
+		if (list.length < 5) list.push({ name: spec.name, href: specHref(spec) });
+		picks[spec.category] = list;
+	}
+	return picks;
+}
 
 /** The showcase grid: one live panel per area, none repeating the hero. */
 const GRID = [
-	"animated-beam",
+	"prism-gradient",
 	"voice-orb",
 	"notification-stack",
-	"image-compare",
+	"composer",
 	"github-calendar",
-	"status-monitor",
+	"dappled-light",
+	"dither-wave",
+	"light-beam",
+	"reaction-bar",
+	"collection-surfer",
 ];
 
 /** Micro-interactions, each one worth trying: a dense grid like a toolbox. */
@@ -39,6 +63,7 @@ export const load: PageServerLoad = async () => ({
 		? (await emailRender("email-newsletter"))?.svelte.html
 		: undefined,
 	grid: cardItems(GRID),
+	categoryPicks: categoryPicks(),
 	motion: cardItems(MOTION),
 	// Six fills the row at two and three columns.
 	fresh: latestNew(6, [...GRID, ...MOTION, ...BREADTH]),

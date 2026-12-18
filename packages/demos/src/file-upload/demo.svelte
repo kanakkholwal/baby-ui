@@ -5,6 +5,7 @@ import {
 	FileUploadError,
 	FileUploadItem,
 	FileUploadList,
+	FileUploadListHeader,
 	type UploadFile,
 } from "@baby-ui/svelte";
 import { type ComponentProps, untrack } from "svelte";
@@ -58,7 +59,6 @@ function upload(id: string) {
 		accept="image/*,.pdf,.csv"
 		maxSize={AVATAR_MAX_BYTES}
 		maxFiles={5}
-		compactAt={3}
 		variant={p.variant ?? "default"}
 		size={p.size ?? "default"}
 		disabled={p.disabled ?? false}
@@ -75,6 +75,12 @@ function upload(id: string) {
 	>
 		<FileUploadDropzone />
 		<FileUploadError />
+		<FileUploadListHeader
+			onClear={() => {
+				for (const timer of timers.values()) clearInterval(timer);
+				files = [];
+			}}
+		/>
 		<FileUploadList>
 			{#each files as file (file.id)}
 				<FileUploadItem

@@ -135,7 +135,7 @@ const installCommand = $derived(pmCommand("dlx", installArgs(item.slug), prefs.p
 
 {#snippet stageContent()}
 	<ShowcaseCardPreview
-		class="relative grid h-full min-w-0 place-items-center overflow-hidden bg-background bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]"
+		class="relative grid h-full min-w-0 place-items-center overflow-hidden"
 	>
 		<div
 			bind:this={stage}
@@ -171,7 +171,7 @@ const installCommand = $derived(pmCommand("dlx", installArgs(item.slug), prefs.p
 {/snippet}
 
 <ShowcaseCard
-	variant="framed"
+	variant="morphing"
 	size="sm"
 	class={cardFrame({ frame, class: "[content-visibility:auto] [--showcase-footer:3.5rem]" })}
 	style="contain-intrinsic-block-size: auto {intrinsic}px"
@@ -189,12 +189,12 @@ const installCommand = $derived(pmCommand("dlx", installArgs(item.slug), prefs.p
 			<ShowcaseCardDescription class="line-clamp-1 text-pretty">{item.description}</ShowcaseCardDescription>
 		</ShowcaseCardCopy>
 		<ShowcaseCardAction class="flex items-center gap-1">
-			<BookmarkButton slug={item.slug} name={item.name} class="size-8 rounded-full bg-background" />
+			<BookmarkButton slug={item.slug} name={item.name} class="size-8 rounded-full bg-background dark:bg-muted" />
 			<CopyButton
 				text={installCommand}
 				label="Copy {item.name} install command"
 				iconOnly
-				class="size-8 rounded-full bg-background"
+				class="size-8 rounded-full bg-background dark:bg-muted"
 			/>
 		</ShowcaseCardAction>
 	</ShowcaseCardFooter>

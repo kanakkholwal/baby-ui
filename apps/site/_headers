@@ -1,0 +1,26 @@
+# adapter-cloudflare copies this into the Worker's assets; it only applies to prerendered files.
+# /frame is a client-only shell, so its noindex meta tag needs JS; the header does not.
+/frame
+  X-Robots-Tag: noindex
+/components/:category/:slug/email/*
+  X-Robots-Tag: noindex
+
+# Markdown twins point search engines at their HTML page, so they never count as duplicates.
+/components/:category/:slug.md
+  Link: <https://baby-ui.nexonauts.com/components/:category/:slug>; rel="canonical"
+/charts/:slug.md
+  Link: <https://baby-ui.nexonauts.com/charts/:slug>; rel="canonical"
+/og-images/:slug.md
+  Link: <https://baby-ui.nexonauts.com/og-images/:slug>; rel="canonical"
+/emails/:slug.md
+  Link: <https://baby-ui.nexonauts.com/emails/:slug>; rel="canonical"
+/docs/index.md
+  Link: <https://baby-ui.nexonauts.com/docs>; rel="canonical"
+/docs/installation.md
+  Link: <https://baby-ui.nexonauts.com/docs/installation>; rel="canonical"
+/docs/cli.md
+  Link: <https://baby-ui.nexonauts.com/docs/cli>; rel="canonical"
+/docs/theming.md
+  Link: <https://baby-ui.nexonauts.com/docs/theming>; rel="canonical"
+/docs/mcp.md
+  Link: <https://baby-ui.nexonauts.com/docs/mcp>; rel="canonical"

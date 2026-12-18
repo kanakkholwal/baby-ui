@@ -15,7 +15,7 @@ export type { ShowcaseFrame, ShowcaseSpan };
 export interface ShowcaseGridProps {
 	children: ReactNode;
 	className?: string;
-	/** `rulers` draws corner ticks and hatch squares outside the grid from `md` up. */
+	/** `rulers` draws corner ticks and hatch squares outside the grid from `md` up; `cards` drops every line for gapped tiles. */
 	frame?: ShowcaseFrame;
 }
 
@@ -26,7 +26,7 @@ export function ShowcaseGrid({
 }: ShowcaseGridProps) {
 	const s = showcaseGrid({ frame });
 	return (
-		<div data-slot="showcase-grid" className={cn(s.root(), className)}>
+		<div data-slot="showcase-grid" data-frame={frame} className={cn(s.root(), className)}>
 			{children}
 			<div aria-hidden="true" className={s.rules()}>
 				{RULE_MARKS.map((mark) => (
@@ -47,6 +47,8 @@ export interface ShowcasePanelProps {
 	span?: ShowcaseSpan;
 	/** Top-right controls, shown on hover or focus and always on touch screens. */
 	actions?: ReactNode;
+	/** A label pinned bottom-left, such as the name of what the panel shows. */
+	caption?: ReactNode;
 }
 
 export function ShowcasePanel({
@@ -54,6 +56,7 @@ export function ShowcasePanel({
 	className,
 	span = 12,
 	actions,
+	caption,
 }: ShowcasePanelProps) {
 	const s = showcasePanel({ span });
 	return (
@@ -62,6 +65,7 @@ export function ShowcasePanel({
 				<span key={corner} aria-hidden="true" className={cn(s.dot(), corner)} />
 			))}
 			{actions ? <div className={s.actions()}>{actions}</div> : null}
+			{caption ? <div className={s.caption()}>{caption}</div> : null}
 			<div className={s.content()}>{children}</div>
 		</div>
 	);

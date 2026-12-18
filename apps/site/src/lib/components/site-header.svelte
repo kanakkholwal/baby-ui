@@ -1,26 +1,5 @@
 <script lang="ts">
-import {
-	IconBackground,
-	IconBook,
-	IconBrandGithub,
-	IconChartBar,
-	IconCode,
-	IconComponents,
-	IconFileText,
-	IconForms,
-	IconLayers,
-	IconLayoutGrid,
-	IconMail,
-	IconMenu2,
-	IconPalette,
-	IconPhoto,
-	IconPlayerPlay,
-	IconRobot,
-	IconStack2,
-	IconTable,
-	IconTerminal2,
-	IconTypography,
-} from "@baby-ui/icons";
+import { IconBrandGithub, IconMenu2 } from "@baby-ui/icons";
 import { Button, button } from "@baby-ui/svelte/button";
 import { IconMorph } from "@baby-ui/svelte/icon-morph";
 import {
@@ -57,33 +36,15 @@ import {
 } from "#lib/docs-sidebar.svelte.js";
 import { GITHUB_URL, githubStars } from "#lib/github-stars.js";
 import { mobileNav } from "#lib/mobile-nav.svelte.js";
+import { NAV_ICONS } from "#lib/nav-icons.js";
 import { pageOutline } from "#lib/page-outline.svelte.js";
 import { prefs } from "#lib/preferences.svelte.js";
-import { type NavIcon, siteNav } from "#lib/registry.js";
+import { siteNav } from "#lib/registry.js";
 import { page } from "$app/state";
 
 const NAV = $derived(siteNav(page.data.categories ?? []));
 
-const ICONS: Record<NavIcon, typeof IconBook> = {
-	agents: IconRobot,
-	data: IconTable,
-	forms: IconForms,
-	charts: IconChartBar,
-	base: IconComponents,
-	text: IconTypography,
-	animated: IconPlayerPlay,
-	backgrounds: IconBackground,
-	blocks: IconLayoutGrid,
-	advanced: IconStack2,
-	"og-images": IconPhoto,
-	emails: IconMail,
-	intro: IconBook,
-	install: IconTerminal2,
-	cli: IconCode,
-	theming: IconPalette,
-	design: IconLayers,
-	llms: IconFileText,
-};
+const ICONS = NAV_ICONS;
 
 // Menu items become NavigationMenu panels; plain links (Pricing) sit beside them. Featured items keep
 // their descriptions; the rest collapse to one-line links so a long menu stays short.

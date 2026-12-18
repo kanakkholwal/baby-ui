@@ -21,8 +21,16 @@ export interface FileUploadLabels {
 	/** `{accept}` and `{size}` are filled from the props; unset parts are dropped. */
 	hint: string;
 	dropping: string;
-	/** The pill on the drop zone. */
+	/** Joins the title to Browse in the roomy zone: "Drop files here or browse". */
+	or: string;
+	/** An underlined word in the roomy zone, a pill in the slim bar. */
 	browse: string;
+	/** FileUploadListHeader: one file, and `{count}` files. */
+	countOne: string;
+	count: string;
+	clear: string;
+	/** An uploading row's meta: "2.4 MB of 3.2 MB". */
+	progressOf: string;
 	remove: string;
 	retry: string;
 	queued: string;
@@ -37,10 +45,15 @@ export interface FileUploadLabels {
 }
 
 export const FILE_UPLOAD_LABELS: FileUploadLabels = {
-	title: "Drop files or click to browse",
+	title: "Drop files here",
 	hint: "{accept} up to {size}",
 	dropping: "Release to add",
-	browse: "Browse",
+	or: "or",
+	browse: "browse",
+	countOne: "1 file",
+	count: "{count} files",
+	clear: "Clear all",
+	progressOf: "{done} of {total}",
 	remove: "Remove",
 	retry: "Retry",
 	queued: "Waiting",
@@ -144,6 +157,46 @@ export function uploadSummary(files: UploadFile[], labels: FileUploadLabels): st
 }
 
 export const isImage = (file: File) => file.type.startsWith("image/");
+
+/** "1 file" or "3 files". */
+export function fileCount(count: number, labels: FileUploadLabels): string {
+	return count === 1 ? labels.countOne : fill(labels.count, { count });
+}
+
+/** The line under a row's bar: bytes sent while uploading, else kind and size, plus any error. */
+export function fileMeta(
+	item: UploadFile,
+	kind: string,
+	labels: FileUploadLabels,
+): string {
+	const total = formatBytes(item.file.size);
+	if (item.status === "uploading") {
+		const sent = (item.file.size * Math.min(100, Math.max(0, item.progress))) / 100;
+		return fill(labels.progressOf, { done: formatBytes(sent), total });
+	}
+	return [
+		kind,
+		total,
+		...(item.status === "error" ? [item.error ?? labels.failed] : []),
+	].join(" · ");
+}
+
+/** Points the zone's lit spot and landing ring at a client point, or its centre without one. */
+export function aimAt(zone: HTMLElement, x?: number, y?: number) {
+	const r = zone.getBoundingClientRect();
+	const px = x === undefined || !r.width ? 50 : ((x - r.left) / r.width) * 100;
+	const py = y === undefined || !r.height ? 50 : ((y - r.top) / r.height) * 100;
+	zone.style.setProperty("--drop-x", `${px}%`);
+	zone.style.setProperty("--drop-y", `${py}%`);
+}
+
+/** Restarts the zone's one-shot shake (`nudge`) or landing (`landed`) animation. */
+export function replay(zone: HTMLElement, name: "nudge" | "landed") {
+	zone.dataset.nudge = "false";
+	zone.dataset.landed = "false";
+	zone.getBoundingClientRect();
+	zone.dataset[name] = "true";
+}
 
 /** The label key for a status: `error` reads as `failed`. */
 export const statusLabel = (status: FileUploadStatus) =>

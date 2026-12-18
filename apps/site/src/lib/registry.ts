@@ -151,12 +151,22 @@ export const CATEGORY_GROUPS = {
 				"date-picker",
 				"date-range-picker",
 				"time-picker",
+				"password-input",
+				"phone-input",
+				"search-input",
 			],
 		},
 		{
 			id: "buttons",
 			label: "Buttons & Actions",
-			slugs: ["button", "toggle", "toggle-group", "copy-button", "shortcut"],
+			slugs: [
+				"button",
+				"button-group",
+				"toggle",
+				"toggle-group",
+				"copy-button",
+				"shortcut",
+			],
 		},
 		{
 			id: "overlays",
@@ -171,6 +181,7 @@ export const CATEGORY_GROUPS = {
 				"hover-card",
 				"tooltip",
 				"command",
+				"lightbox",
 			],
 		},
 		{
@@ -203,6 +214,8 @@ export const CATEGORY_GROUPS = {
 				"code-block",
 				"file-diff",
 				"empty",
+				"carousel",
+				"video-player",
 			],
 		},
 		{
@@ -221,7 +234,7 @@ export const CATEGORY_GROUPS = {
 		{
 			id: "utility",
 			label: "Utility",
-			slugs: ["theme-toggle", "swappable"],
+			slugs: ["theme-toggle", "swappable", "aspect-ratio"],
 		},
 	],
 } as const satisfies Partial<

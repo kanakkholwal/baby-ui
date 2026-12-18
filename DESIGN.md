@@ -74,6 +74,9 @@ component's `variants.ts`.
 - Base components are shadcn drop-ins: native Tailwind utilities or CSS-variable utilities
   (`shadow-(--overlay-shadow)`, `duration-(--duration-fast)`), never custom named utilities.
   tailwind-merge does not know custom names, so a consumer's `p-0` could not replace them.
+- Tailwind first: no custom CSS unless Tailwind cannot express it. `motion.css` holds `@keyframes`
+  plus the few rules that need real CSS (`::backdrop`, thumbs, scrollbars); animations attach
+  through `animate-[name_duration_ease]` classes, so they stay in the cascade layer utilities use.
 
 ## Spacing
 

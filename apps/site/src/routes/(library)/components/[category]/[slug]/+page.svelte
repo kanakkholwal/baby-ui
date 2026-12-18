@@ -8,6 +8,12 @@ import {
 	IconEye,
 } from "@baby-ui/icons";
 import { packsFor } from "@baby-ui/registry-schema/packs";
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from "@baby-ui/svelte/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@baby-ui/svelte/alert";
 import { Badge } from "@baby-ui/svelte/badge";
 import { Button } from "@baby-ui/svelte/button";
@@ -50,18 +56,13 @@ import { outlineSidebar, playgroundOutlineDrawer } from "#lib/docs-sidebar.svelt
 import { prefs } from "#lib/preferences.svelte.js";
 import { EmailPreview, OgPngPreview, PREVIEW_VIEWS } from "#lib/preview-modes.svelte.js";
 import { productFor } from "#lib/products.js";
-import {
-	CATEGORY_LABEL,
-	categoryHref,
-	defaultProps,
-	specHref,
-	TOP_LEVEL,
-} from "#lib/registry.js";
+import { CATEGORY_LABEL, categoryHref, defaultProps, specHref } from "#lib/registry.js";
 import {
 	absoluteUrl,
 	breadcrumbLd,
 	componentKeywords,
 	componentLd,
+	faqLd,
 	metaDescription,
 	SITE_URL,
 } from "#lib/seo.js";
@@ -187,6 +188,7 @@ const PAGE_SECTIONS = new Set([
 	"responsive",
 	"performance",
 	"notes-for-ai",
+	"faq",
 	"related",
 ]);
 const outline = $derived(
@@ -232,6 +234,7 @@ const outline = $derived(
 			label: "Notes for AI",
 			depth: 2 as const,
 		},
+		data.faq.length > 0 && { id: "faq", label: "FAQ", depth: 2 as const },
 		related.length > 0 && {
 			id: "related",
 			label: "Related components",
@@ -244,26 +247,25 @@ const outlineItems = $derived(outline);
 const usage = $derived(
 	dialect === "js" && port?.usage?.js ? port.usage.js : (port?.usage?.ts ?? null),
 );
+const frameworks = $derived(data.ports.map((p) => p.framework));
+const frameworkLabel = $derived(
+	frameworks.map((f) => (f === "react" ? "React" : "Svelte")).join(" & "),
+);
 const seoDescription = $derived(
 	metaDescription(
 		data.spec.description,
-		"React and Svelte component, installable with the shadcn CLI.",
+		`${frameworkLabel.replace("&", "and")} component, installable with the shadcn CLI.`,
 	),
-);
-const categoryTrail = $derived(
-	TOP_LEVEL.includes(data.spec.category)
-		? []
-		: [{ name: "Components", path: "/components" }],
 );
 const packs = $derived(packsFor(data.spec.slug));
 </script>
 
 <Seo
-	title="{data.spec.name}: React & Svelte Component"
+	title="{data.spec.name}: {frameworkLabel} component"
 	description={seoDescription}
 	tag={CATEGORY_LABEL[data.spec.category]}
 	keywords={componentKeywords(data.spec.name, data.spec.keywords)}
-	noindex={data.spec.retired || data.spec.status === "alpha" || data.spec.status === "experimental"}
+	noindex={!data.indexable}
 	markdown="{specHref(data.spec)}.md"
 	jsonLd={[
 		componentLd({
@@ -271,12 +273,18 @@ const packs = $derived(packsFor(data.spec.slug));
 			description: seoDescription,
 			path: specHref(data.spec),
 			keywords: componentKeywords(data.spec.name, data.spec.keywords),
+			frameworks,
+			free: data.spec.tier === "free",
+			dateModified: data.modified,
 		}),
+		// Matches the visible trail, which skips the Components index.
 		breadcrumbLd([
-			...categoryTrail,
 			{ name: CATEGORY_LABEL[data.spec.category], path: categoryHref(data.spec.category) },
 			{ name: data.spec.name, path: specHref(data.spec) },
 		]),
+		...(data.faq.length
+			? [faqLd(data.faq.map(({ question, answer }) => ({ question, answer })))]
+			: []),
 	]}
 />
 
@@ -574,11 +582,30 @@ const packs = $derived(packsFor(data.spec.slug));
 		</section>
 	{/if}
 
+	{#if data.faq.length}
+		<section id="faq" class={SECTION}>
+			<h2 class={HEADING}>FAQ</h2>
+			<Accordion type="multiple" class="mt-4">
+				{#each data.faq as item (item.question)}
+					<AccordionItem value={item.question}>
+						<AccordionTrigger>{item.question}</AccordionTrigger>
+						<AccordionContent>
+							<Markdown variant="muted" content={item.markdown} />
+						</AccordionContent>
+					</AccordionItem>
+				{/each}
+			</Accordion>
+		</section>
+	{/if}
+
 	{#if related.length}
 		<section id="related" class="mt-16 scroll-mt-[calc(var(--header-h)+1.5rem)]">
 			<h2 class={HEADING}>Related components</h2>
 			<p class="mt-2 text-body text-muted-foreground">
-				More from {CATEGORY_LABEL[data.spec.category]}.
+				More from <a
+					href={categoryHref(data.spec.category)}
+					class="font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+				>{CATEGORY_LABEL[data.spec.category]}</a>.
 			</p>
 			<div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 [grid-auto-rows:19rem] @lg:grid-cols-2 @4xl:grid-cols-3">
 				{#each related as item (item.slug)}

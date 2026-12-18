@@ -18,8 +18,12 @@ Any agent (Claude Code, Codex, Cursor, Copilot) should read this file first.
   consumer's alias, or keeps them relative when aliases are unmapped (monorepos). Check the emitted
   `apps/registry/dist/r/<slug>.json`, not just the source.
 - Never use `.js` extensions in relative imports (`scripts/check-import-extensions.mjs`).
-- Never write custom CSS when Tailwind utilities and CSS variables can do it. Custom CSS is
-  for keyframes, `::backdrop`, pseudo-element thumbs, scrollbars, and nothing else.
+- **HARD RULE:** Tailwind first (user, 2026-12-18). Never write custom CSS when Tailwind utilities,
+  arbitrary values/variants and CSS variables can do it. Custom CSS is for `@keyframes`,
+  `::backdrop`, pseudo-element thumbs, scrollbars, and nothing else. Attach animations with
+  `animate-[name_duration_ease]` classes, not a `.class { animation }` rule; the registry ships
+  any keyframes a component names. An unlayered rule also beats every utility (a `file-status-in`
+  rule once stopped `animate-spin` on the same element).
 - Never add site-only CSS to `packages/tokens`; it goes in `apps/site/src/routes/layout.css`.
 - Never use Lucide or Tabler in the site. Site chrome uses `@baby-ui/icons` (Solar line-duotone/linear,
   generated from `packages/icons/icons.json`; add an icon there, run `pnpm --filter

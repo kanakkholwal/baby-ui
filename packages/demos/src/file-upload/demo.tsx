@@ -4,6 +4,7 @@ import {
 	FileUploadError,
 	FileUploadItem,
 	FileUploadList,
+	FileUploadListHeader,
 	type UploadFile,
 } from "@baby-ui/react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
@@ -59,7 +60,6 @@ export function FileUploadDemo({ props }: { props: Props }) {
 				accept="image/*,.pdf,.csv"
 				maxSize={AVATAR_MAX_BYTES}
 				maxFiles={5}
-				compactAt={3}
 				variant={p.variant ?? "default"}
 				size={p.size ?? "default"}
 				disabled={p.disabled ?? false}
@@ -76,6 +76,12 @@ export function FileUploadDemo({ props }: { props: Props }) {
 			>
 				<FileUploadDropzone />
 				<FileUploadError />
+				<FileUploadListHeader
+					onClear={() => {
+						for (const timer of timers.current.values()) clearInterval(timer);
+						setFiles([]);
+					}}
+				/>
 				<FileUploadList>
 					{files.map((file) => (
 						<FileUploadItem

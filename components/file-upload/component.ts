@@ -30,7 +30,7 @@ export const fileUpload = defineComponent({
 			name: "variant",
 			type: '"default" | "inline"',
 			description:
-				"FileUpload: `default` is a roomy drop zone that folds at `compactAt`; `inline` is the slim bar from the start, for forms.",
+				"FileUpload: `default` frames the drop zone, a file count and flat rows in one card, and folds the zone at `compactAt`; `inline` is a slim dashed bar over separate rows, for forms.",
 			default: "default",
 			control: { kind: "select", options: ["default", "inline"] },
 		},
@@ -90,6 +90,13 @@ export const fileUpload = defineComponent({
 			control: { kind: "none" },
 		},
 		{
+			name: "onClear",
+			type: "() => void",
+			description:
+				"FileUploadListHeader: shows Clear all beside the file count; empty your files in it.",
+			control: { kind: "none" },
+		},
+		{
 			name: "onRetry",
 			type: "() => void",
 			description: "FileUploadItem: shows a retry button on a failed file.",
@@ -116,9 +123,10 @@ export const fileUpload = defineComponent({
 	motion: {
 		springs: [],
 		reducedMotion:
-			"Rows appear and leave without folding, bars jump to each value, and a refused drop does not shake.",
+			"Rows appear and leave without folding, bars jump to each value, the zone neither sags nor lands, and a refused drop does not shake; the lit spot still shows.",
 		behaviour: [
-			"Hover tints the zone 3%; drag-over also firms its edge and lifts its icon 2px over 150ms.",
+			"Hover tints the zone 3%; drag-over firms its edge, sags it to 0.985, lifts its icon 2px and lights a primary spot that follows the pointer.",
+			"An accepted drop dips the zone to 0.97 and bounces it to 1.008 over 460ms while a ring runs out from where it landed over 640ms.",
 			"A refused drop shakes the zone for 240ms beside its error.",
 			"New rows open from 0fr and rise from 8px below over 200ms; a removed row lifts 6px and folds shut over 150ms before onRemove runs.",
 			"The Progress bar fills on its snappy spring and stays, in the success tone, once the upload is done; a changed status icon rises in from 4px below over 150ms.",
@@ -136,7 +144,7 @@ export const fileUpload = defineComponent({
 			},
 		],
 		ai: [
-			"Compose FileUpload > FileUploadDropzone, FileUploadError, FileUploadList > FileUploadItem per file.",
+			"Compose FileUpload > FileUploadDropzone, FileUploadError, FileUploadListHeader, FileUploadList > FileUploadItem per file.",
 			"Keep upload state in your files array; flip status queued > uploading > done or error as your request runs.",
 		],
 	},

@@ -33,8 +33,11 @@ export const load: PageServerLoad = ({ params }) => {
 	const groupDefs = (
 		CATEGORY_GROUPS as Partial<Record<Category, typeof CATEGORY_GROUPS.base>>
 	)[category];
+	// Anything no group names still gets listed (and linked), so a new component is never orphaned.
+	const grouped = new Set<string>(groupDefs?.flatMap((g) => g.slugs));
+	const ungrouped = slugs.filter((slug) => !grouped.has(slug));
 	const groups = groupDefs
-		? groupDefs
+		? [...groupDefs, { id: "more", label: "More", slugs: ungrouped }]
 				.map((g) => ({
 					id: g.id,
 					label: g.label,

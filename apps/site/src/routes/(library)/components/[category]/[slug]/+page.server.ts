@@ -1,9 +1,10 @@
 import { components, pro } from "virtual:docvia/source";
-import type { Framework } from "@baby-ui/registry-schema";
+import type { ComponentSpec, Framework } from "@baby-ui/registry-schema";
 import { FRAMEWORKS, TOP_LEVEL_CATEGORIES } from "@baby-ui/registry-schema";
 import { error } from "@sveltejs/kit";
 import { prepare } from "#lib/docs-nodes.js";
 import { highlight, langFor } from "#lib/highlight.js";
+import { installArgs } from "#lib/install.js";
 import { specHref } from "#lib/registry.js";
 import { componentCss, cssNames } from "#lib/registry-items.js";
 import { emailRender } from "#lib/server/emails.js";
@@ -12,6 +13,8 @@ import {
 	cardItems,
 	findSpec,
 	freshness,
+	indexable,
+	lastModified,
 	specs,
 } from "#lib/server/registry.js";
 import { usageSnippet } from "#lib/usage.js";
@@ -86,6 +89,9 @@ export const load: PageServerLoad = async ({ params }) => {
 	return {
 		spec,
 		fresh: freshness(spec),
+		indexable: indexable(spec),
+		modified: lastModified(spec),
+		faq: faq(spec, alternatives),
 		alternatives,
 		related: cardItems(related),
 		adjacent: adjacentComponents(spec.category, spec.slug),
@@ -95,3 +101,65 @@ export const load: PageServerLoad = async ({ params }) => {
 		proseHeadings: prose?.headings ?? [],
 	};
 };
+
+type Faq = { question: string; answer: string; markdown: string };
+
+/** Questions answered only from the spec, so the FAQ never says more than the page does. */
+function faq(
+	spec: ComponentSpec,
+	alternatives: Record<string, { name: string; href: string }>,
+): Faq[] {
+	const { name, guidance } = spec;
+	const ports = FRAMEWORKS.filter((f) => spec.impl[f]);
+	const keyboard = spec.a11y.keyboard.map(
+		(k) => `${k.keys.join(" or ")}: ${k.action.replace(/\.?$/, ".")}`,
+	);
+	const items: (Faq | false)[] = [
+		{
+			question: `What is ${name}?`,
+			answer: spec.description,
+			markdown: spec.description,
+		},
+		guidance.when.length > 0 && {
+			question: `When should I use ${name}?`,
+			answer: guidance.when.join(" "),
+			markdown: guidance.when.map((w) => `- ${w}`).join("\n"),
+		},
+		guidance.whenNot.length > 0 && {
+			question: `When should I not use ${name}?`,
+			answer: guidance.whenNot
+				.map(({ text, use }) => {
+					const alt = use ? alternatives[use] : undefined;
+					return alt ? `${text} Use ${alt.name} instead.` : text;
+				})
+				.join(" "),
+			markdown: guidance.whenNot
+				.map(({ text, use }) => {
+					const alt = use ? alternatives[use] : undefined;
+					return `- ${alt ? `${text} Use [${alt.name}](${alt.href}) instead.` : text}`;
+				})
+				.join("\n"),
+		},
+		{
+			question: `Does ${name} work with React and Svelte?`,
+			answer:
+				ports.length === FRAMEWORKS.length
+					? `Yes. ${name} ships a React and a Svelte version with the same props; React takes className and Svelte takes class.`
+					: `${name} ships a ${ports.map((f) => (f === "react" ? "React" : "Svelte")).join(" and ")} version only.`,
+			markdown: "",
+		},
+		spec.tier === "free" && {
+			question: `How do I install ${name}?`,
+			answer: `Run npx ${installArgs(spec.slug)} in a project with a components.json. The CLI reads it to pick React or Svelte and TypeScript or JavaScript.`,
+			markdown: `Run \`npx ${installArgs(spec.slug)}\` in a project with a \`components.json\`. The CLI reads it to pick React or Svelte and TypeScript or JavaScript.`,
+		},
+		keyboard.length > 0 && {
+			question: `What keyboard interactions does ${name} support?`,
+			answer: keyboard.join(" "),
+			markdown: keyboard.map((k) => `- ${k}`).join("\n"),
+		},
+	];
+	return items
+		.filter((item): item is Faq => Boolean(item))
+		.map((item) => ({ ...item, markdown: item.markdown || item.answer }));
+}

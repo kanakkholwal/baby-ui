@@ -108,7 +108,7 @@ const button =
 							{...props}
 							{href}
 							target="_blank"
-							rel="noopener"
+							rel="nofollow noopener"
 							aria-label="Open preview in a new tab"
 							onclick={() => track("preview_action", { action: "new_tab" })}
 							class={button}

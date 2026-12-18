@@ -1,6 +1,7 @@
 <script lang="ts">
 import { IconArrowRight } from "@baby-ui/icons";
 import Seo from "#lib/components/seo.svelte";
+import { breadcrumbLd, collectionLd } from "#lib/seo.js";
 import type { PageProps } from "./$types";
 
 let { data }: PageProps = $props();
@@ -11,6 +12,19 @@ const SHOWN = 5;
 <Seo
 	title="Packs"
 	description="Components grouped by the screen they build, each installed with one command."
+	jsonLd={[
+		collectionLd({
+			name: "Packs",
+			description: "Components grouped by the screen they build, each installed with one command.",
+			path: "/packs",
+			items: data.packs.map((pack) => ({
+				name: pack.label,
+				path: `/packs/${pack.id}`,
+				description: pack.blurb,
+			})),
+		}),
+		breadcrumbLd([{ name: "Packs", path: "/packs" }]),
+	]}
 />
 
 <main class="w-full min-w-0 py-6 xl:col-span-2">

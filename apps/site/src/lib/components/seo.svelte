@@ -4,8 +4,10 @@ import {
 	DEFAULT_KEYWORDS,
 	type JsonLd,
 	jsonLdScript,
+	organizationLd,
 	SITE_NAME,
 	SITE_URL,
+	websiteLd,
 } from "#lib/seo.js";
 import { dev } from "$app/env";
 import { page } from "$app/state";
@@ -46,6 +48,12 @@ const origin = $derived(dev ? page.url.origin : SITE_URL);
 const canonical = $derived(absoluteUrl(origin, page.url.pathname));
 const ogImage = $derived(absoluteUrl(origin, image ?? cover));
 const keywordList = $derived(keywords.length ? keywords : DEFAULT_KEYWORDS);
+// Every page names the publisher and site it belongs to; a page's own copy of either node wins.
+const graph = $derived.by(() => {
+	const own = new Set(jsonLd.map((node) => node["@id"]));
+	const shared = [organizationLd(), websiteLd()].filter((node) => !own.has(node["@id"]));
+	return [...shared, ...jsonLd];
+});
 </script>
 
 <svelte:head>
@@ -77,7 +85,7 @@ const keywordList = $derived(keywords.length ? keywords : DEFAULT_KEYWORDS);
 	<meta name="twitter:description" content={description} />
 	<meta name="twitter:image" content={ogImage} />
 	<meta name="twitter:image:alt" content={fullTitle} />
-	{#if jsonLd.length}
-		{@html jsonLdScript(jsonLd)}
+	{#if !noindex}
+		{@html jsonLdScript(graph)}
 	{/if}
 </svelte:head>

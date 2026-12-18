@@ -13,6 +13,7 @@ import {
 	DEFAULT_KEYWORDS,
 	HOME_TITLE,
 	homeDescription,
+	itemListLd,
 	organizationLd,
 	softwareApplicationLd,
 	websiteLd,
@@ -43,6 +44,7 @@ $effect(() => {
 	title={HOME_TITLE}
 	description={DESCRIPTION}
 	tag="{componentCountLabel(total)} components"
+	markdown="/llms.txt"
 	jsonLd={[
 		organizationLd(),
 		websiteLd(DESCRIPTION),
@@ -50,6 +52,13 @@ $effect(() => {
 			description: DESCRIPTION,
 			keywords: DEFAULT_KEYWORDS,
 			componentCount: total,
+		}),
+		itemListLd({
+			name: "Featured components",
+			items: [...data.grid, ...data.breadth, ...data.motion].map((item) => ({
+				name: item.name,
+				path: item.href,
+			})),
 		}),
 	]}
 />
@@ -65,7 +74,7 @@ $effect(() => {
 
 	<HomeInteractions items={data.motion} />
 
-	<HomeCategories categories={data.categories ?? []} />
+	<HomeCategories categories={data.categories ?? []} picks={data.categoryPicks} />
 
 	{#if data.fresh.length}
 		<HomeNew items={data.fresh} count={data.freshCount} />

@@ -1,0 +1,43 @@
+import {
+	IconBackground,
+	IconBook,
+	IconChartBar,
+	IconCode,
+	IconComponents,
+	IconFileText,
+	IconForms,
+	IconLayers,
+	IconLayoutGrid,
+	IconMail,
+	IconPalette,
+	IconPhoto,
+	IconPlayerPlay,
+	IconRobot,
+	IconStack2,
+	IconTable,
+	IconTerminal2,
+	IconTypography,
+} from "@baby-ui/icons";
+import type { NavIcon } from "./registry";
+
+/** One icon per nav entry and category, shared by the header menus and the home page. */
+export const NAV_ICONS: Record<NavIcon, typeof IconBook> = {
+	agents: IconRobot,
+	data: IconTable,
+	forms: IconForms,
+	charts: IconChartBar,
+	base: IconComponents,
+	text: IconTypography,
+	animated: IconPlayerPlay,
+	backgrounds: IconBackground,
+	blocks: IconLayoutGrid,
+	advanced: IconStack2,
+	"og-images": IconPhoto,
+	emails: IconMail,
+	intro: IconBook,
+	install: IconTerminal2,
+	cli: IconCode,
+	theming: IconPalette,
+	design: IconLayers,
+	llms: IconFileText,
+};

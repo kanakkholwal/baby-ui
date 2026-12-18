@@ -10,7 +10,7 @@ export const voiceOrb = defineComponent({
 	description:
 		"A grainy liquid sphere for voice agents: its folds open and its outline ripples with the speaker's level, from a number or your audio analyser.",
 	category: "agents",
-	status: "beta",
+	status: "stable",
 	added: "2026-10-31",
 	variants: variantsOf(voiceOrbVariants, ["variant", "size"]),
 	props: [

@@ -15,7 +15,7 @@ const ctx = fileUploadState("FileUploadList");
 </script>
 
 {#if ctx.files.length}
-	<ul data-slot="file-upload-list" class={cn(fileUpload({ size: ctx.size }).list(), classProp)} {...rest}>
+	<ul data-slot="file-upload-list" class={cn(fileUpload({ variant: ctx.variant, size: ctx.size }).list(), classProp)} {...rest}>
 		{@render children?.()}
 	</ul>
 {/if}

@@ -1,23 +1,23 @@
 import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
 import { showcaseCard as showcaseCardVariants } from "./variants";
 
-const VARIANTS = ["solid", "translucent", "morphing", "framed"];
+const VARIANTS = ["solid", "translucent", "morphing", "framed", "tile"];
 const SIZES = ["sm", "default", "lg"];
 
 export const showcaseCard = defineComponent({
 	slug: "showcase-card",
 	name: "Showcase Card",
 	description:
-		"A preview-first link card with solid, translucent, morphing and framed footer treatments.",
+		"A preview-first link card with solid, translucent, morphing, framed and borderless tile footer treatments.",
 	category: "advanced",
-	status: "experimental",
+	status: "stable",
 	variants: variantsOf(showcaseCardVariants, ["variant", "size"]),
 	props: [
 		{
 			name: "variant",
 			type: VARIANTS.map((variant) => `"${variant}"`).join(" | "),
 			description:
-				"An in-flow solid footer, a persistent translucent overlay, a preview-first footer revealed on hover and focus, or that reveal inside a padded frame around an inset, bordered preview.",
+				"An in-flow solid footer, a persistent translucent overlay, a preview-first footer revealed on hover and focus, that reveal inside a padded frame around an inset preview, or a borderless tile with the title pinned bottom-left and actions shown on hover.",
 			default: "solid",
 			control: { kind: "select", options: VARIANTS },
 		},

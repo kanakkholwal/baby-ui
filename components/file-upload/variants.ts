@@ -6,16 +6,21 @@ export const fileUpload = tv({
 	slots: {
 		root: "flex w-full min-w-0 flex-col gap-3",
 		zone: [
-			"group/zone relative flex w-full cursor-pointer overflow-hidden border border-border border-dashed bg-transparent outline-none",
+			"group/zone relative isolate flex w-full cursor-pointer overflow-hidden border border-border border-dashed bg-transparent outline-none [--drop-x:50%] [--drop-y:50%]",
 			"transition-[border-color,background-color,min-height,padding,scale] duration-(--duration-base) ease-(--ease-ui-out) active:scale-[var(--press-scale-lg)] motion-reduce:transition-none",
 			"hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-			"data-[dragging=true]:border-foreground data-[dragging=true]:bg-foreground/[0.03]",
+			// Dragging, the zone sags a little and a lit spot follows the pointer under the content.
+			"data-[dragging=true]:scale-[0.985] motion-reduce:data-[dragging=true]:scale-100 data-[dragging=true]:border-foreground data-[dragging=true]:bg-foreground/[0.03]",
+			"before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[radial-gradient(circle_at_var(--drop-x)_var(--drop-y),color-mix(in_oklch,var(--primary)_16%,transparent),transparent_55%)] before:opacity-0 before:transition-opacity before:duration-(--duration-fast) data-[dragging=true]:before:opacity-100",
 			"disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-			// A refused drop shakes the zone, the same shake InputOTP uses.
-			"data-[nudge=true]:animate-[otp-shake_240ms_var(--ease-ui-out)] motion-reduce:animate-none",
+			// A refused drop shakes the zone, the same shake InputOTP uses; an accepted one lands (motion.css).
+			"data-[nudge=true]:animate-[otp-shake_240ms_var(--ease-ui-out)] data-[landed=true]:animate-[file-drop-land_460ms_var(--ease-ui-out)] motion-reduce:animate-none",
 		],
+		// The ring a landed drop sends out from where it hit, sized to reach every corner.
+		zoneRing:
+			"pointer-events-none absolute top-(--drop-y) left-(--drop-x) -z-10 aspect-square w-[260%] -translate-1/2 rounded-full border-2 border-primary/50 opacity-0 group-data-[landed=true]/zone:animate-[file-drop-ring_640ms_var(--ease-ui-out)] motion-reduce:animate-none",
 		zoneIcon: [
-			"grid shrink-0 place-items-center rounded-full bg-muted text-foreground",
+			"grid shrink-0 place-items-center rounded-xl bg-muted text-foreground",
 			"transition-[translate,width,height] duration-(--duration-fast) ease-(--ease-ui-out) motion-reduce:transition-none",
 			"group-data-[dragging=true]/zone:-translate-y-0.5",
 		],
@@ -24,6 +29,8 @@ export const fileUpload = tv({
 		zoneHint: "block text-muted-foreground text-xs",
 		zoneBrowse: "pointer-events-none shrink-0",
 		list: "flex flex-col gap-2",
+		// "3 files" and an optional Clear all, above the rows.
+		listHeader: "flex items-center justify-between gap-3 text-muted-foreground",
 		// A row arrives from 8px below as it opens from 0fr, and leaves 6px up as it folds back.
 		item: [
 			"grid grid-rows-[1fr] transition-[grid-template-rows,opacity,translate] duration-(--duration-base) ease-(--ease-ui-out) starting:translate-y-2 starting:grid-rows-[0fr] starting:opacity-0",
@@ -32,50 +39,69 @@ export const fileUpload = tv({
 		// Rows separate by a surface step, not an edge; the thumb takes its own step inside it.
 		row: "relative flex min-w-0 items-center overflow-hidden bg-muted/60",
 		thumb:
-			"grid shrink-0 place-items-center overflow-hidden rounded-full bg-background text-muted-foreground dark:bg-muted",
+			"grid shrink-0 place-items-center overflow-hidden rounded-xl bg-background text-muted-foreground dark:bg-muted",
 		thumbImage: "size-full object-cover",
-		body: "min-w-0 flex-1",
+		// Name and percent, then the bar, then "2.4 MB of 3.2 MB".
+		body: "flex min-w-0 flex-1 flex-col",
 		line: "flex items-center justify-between gap-3",
-		copy: "min-w-0",
-		name: "block truncate font-medium text-foreground",
-		meta: "mt-0.5 block text-muted-foreground",
-		// Swap slot for the state: a clock, a spinner, a check or a warning.
+		name: "block min-w-0 truncate font-medium text-foreground",
+		percent: "shrink-0 text-muted-foreground tabular-nums",
+		meta: "block text-muted-foreground",
+		// Swap slot for the state: a clock, a check or a warning; uploading shows the percent instead.
 		status:
-			"grid place-items-center [&_svg]:transition-[opacity,translate] [&_svg]:duration-(--duration-fast) [&_svg]:ease-(--ease-ui-out) motion-reduce:[&_svg]:transition-none",
+			"grid shrink-0 place-items-center [&_svg]:transition-[opacity,translate] [&_svg]:duration-(--duration-fast) [&_svg]:ease-(--ease-ui-out) motion-reduce:[&_svg]:transition-none",
 		progress: "block",
 		actions: "flex shrink-0 items-center gap-0.5",
 	},
 	variants: {
-		/** `default` is a roomy zone that folds at `compactAt`; `inline` is the slim bar from the start. */
-		variant: { default: {}, inline: {} },
+		/** `default` frames zone, header and flat rows in one card; `inline` is a slim bar over separate rows. */
+		variant: {
+			default: {
+				root: "gap-0 rounded-2xl bg-card p-1",
+				zone: "border-0 bg-background",
+				list: "gap-0.5 px-1 pb-1",
+				listHeader: "px-2 pt-2.5 pb-1",
+				row: "bg-transparent",
+			},
+			inline: {},
+		},
 		size: {
 			// A row matches the slim zone bar: same padding, gap and 32/36/44px round icon per size.
 			sm: {
+				root: "rounded-xl",
 				zone: "rounded-xl",
+				listHeader: "text-xs",
 				row: "gap-2.5 rounded-xl p-2",
 				thumb: "size-8 [&_svg]:size-4",
+				body: "gap-1",
 				name: "text-xs",
+				percent: "text-2xs",
 				meta: "text-2xs",
 				status: "size-5 [&_svg]:size-3.5",
-				progress: "mt-1.5",
 			},
 			default: {
+				root: "rounded-2xl",
 				zone: "rounded-2xl",
+				listHeader: "text-sm",
 				row: "gap-3 rounded-2xl p-2.5",
-				thumb: "size-9 [&_svg]:size-4",
+				thumb: "size-10 [&_svg]:size-4.5",
+				body: "gap-1.5",
 				name: "text-sm",
+				percent: "text-xs",
 				meta: "text-xs",
 				status: "size-5 [&_svg]:size-4",
-				progress: "mt-2",
 			},
 			lg: {
+				root: "rounded-3xl",
 				zone: "rounded-3xl",
+				listHeader: "text-sm",
 				row: "gap-3.5 rounded-3xl p-3",
-				thumb: "size-11 [&_svg]:size-5",
-				name: "text-sm",
-				meta: "text-xs",
+				thumb: "size-12 [&_svg]:size-5",
+				body: "gap-2",
+				name: "text-base",
+				percent: "text-sm",
+				meta: "text-sm",
 				status: "size-6 [&_svg]:size-4.5",
-				progress: "mt-2.5",
 			},
 		},
 		/** The slim bar: `inline`, or a list at `compactAt`. One look however it got there. */
@@ -84,13 +110,14 @@ export const fileUpload = tv({
 				zone: "flex-col items-center justify-center text-center",
 				zoneCopy: "max-w-xs",
 				zoneHint: "mt-1",
-				zoneBrowse: "mt-1",
+				zoneBrowse: "underline decoration-foreground/30 underline-offset-4",
 			},
 			true: {
 				zone: "min-h-0 flex-row items-center text-left",
 				zoneCopy: "flex-1",
 				zoneTitle: "truncate",
 				zoneHint: "mt-0.5 truncate",
+				zoneBrowse: "capitalize",
 			},
 		},
 		/** One file's state; the item reads it for its colours and its bar. */
@@ -106,24 +133,48 @@ export const fileUpload = tv({
 		},
 	},
 	compoundVariants: [
+		// Framed, the zone and rows are wells inside the card's 4px rim: its radius less the rim.
+		{
+			variant: "default",
+			size: "sm",
+			class: {
+				zone: "rounded-[calc(var(--radius-xl)-0.25rem)]",
+				row: "rounded-[calc(var(--radius-xl)-0.25rem)]",
+			},
+		},
+		{
+			variant: "default",
+			size: "default",
+			class: {
+				zone: "rounded-[calc(var(--radius-2xl)-0.25rem)]",
+				row: "rounded-[calc(var(--radius-2xl)-0.25rem)]",
+			},
+		},
+		{
+			variant: "default",
+			size: "lg",
+			class: {
+				zone: "rounded-[calc(var(--radius-3xl)-0.25rem)]",
+				row: "rounded-[calc(var(--radius-3xl)-0.25rem)]",
+			},
+		},
+		// The roomy zone names Browse inside its title; the slim bar keeps it as a pill at the end.
 		{
 			size: "sm",
 			compact: false,
 			class: {
 				zone: "min-h-40 gap-2.5 p-5",
-				zoneIcon: "size-12 [&_svg]:size-5",
+				zoneIcon: "size-10 [&_svg]:size-4.5",
 				zoneTitle: "text-sm",
-				zoneBrowse: button({ variant: "outline", size: "xs", roundness: "full" }),
 			},
 		},
 		{
 			size: "default",
 			compact: false,
 			class: {
-				zone: "min-h-56 gap-3 p-7",
-				zoneIcon: "size-16 [&_svg]:size-6",
+				zone: "min-h-52 gap-3 p-7",
+				zoneIcon: "size-12 [&_svg]:size-5",
 				zoneTitle: "text-base",
-				zoneBrowse: button({ variant: "outline", size: "sm", roundness: "full" }),
 			},
 		},
 		{
@@ -131,10 +182,9 @@ export const fileUpload = tv({
 			compact: false,
 			class: {
 				zone: "min-h-64 gap-4 p-8",
-				zoneIcon: "size-20 [&_svg]:size-7",
+				zoneIcon: "size-14 [&_svg]:size-6",
 				zoneTitle: "text-lg",
 				zoneHint: "text-sm",
-				zoneBrowse: button({ variant: "outline", size: "default", roundness: "full" }),
 			},
 		},
 		{

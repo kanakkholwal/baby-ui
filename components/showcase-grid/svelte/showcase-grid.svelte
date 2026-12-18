@@ -6,7 +6,7 @@ import { HATCH_MARKS, RULE_MARKS, type ShowcaseFrame, showcaseGrid } from "../va
 type Props = {
 	children: Snippet;
 	class?: string;
-	/** `rulers` draws corner ticks and hatch squares outside the grid from `md` up. */
+	/** `rulers` draws corner ticks and hatch squares outside the grid from `md` up; `cards` drops every line for gapped tiles. */
 	frame?: ShowcaseFrame;
 };
 
@@ -15,7 +15,7 @@ let { children, class: classProp, frame = "rulers" }: Props = $props();
 const s = $derived(showcaseGrid({ frame }));
 </script>
 
-<div data-slot="showcase-grid" class={cn(s.root(), classProp)}>
+<div data-slot="showcase-grid" data-frame={frame} class={cn(s.root(), classProp)}>
 	{@render children()}
 	<div aria-hidden="true" class={s.rules()}>
 		{#each RULE_MARKS as mark (mark)}

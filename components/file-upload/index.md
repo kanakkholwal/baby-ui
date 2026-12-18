@@ -13,6 +13,7 @@ the rest:
 <FileUpload files={files} onFilesAdded={add} accept="image/*,.pdf" maxSize={5_000_000}>
   <FileUploadDropzone />
   <FileUploadError />
+  <FileUploadListHeader onClear={() => setFiles([])} />
   <FileUploadList>
     {files.map((file) => (
       <FileUploadItem key={file.id} file={file} onRemove={() => remove(file.id)} onRetry={() => retry(file.id)} />

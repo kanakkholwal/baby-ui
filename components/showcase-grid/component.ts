@@ -10,11 +10,11 @@ export const showcaseGrid = defineComponent({
 	props: [
 		{
 			name: "frame",
-			type: '"rulers" | "plain"',
+			type: '"rulers" | "plain" | "cards"',
 			description:
-				"`rulers` draws ruler ticks and hatch squares past the grid's corners from `md` up.",
+				"`rulers` draws ruler ticks and hatch squares past the grid's corners from `md` up; `plain` keeps only the grid lines; `cards` drops every line for borderless tiles on the card surface, separated by a gap.",
 			default: "rulers",
-			control: { kind: "select", options: ["rulers", "plain"] },
+			control: { kind: "select", options: ["rulers", "plain", "cards"] },
 		},
 		{
 			name: "span",
@@ -29,6 +29,13 @@ export const showcaseGrid = defineComponent({
 			type: "ReactNode | Snippet",
 			description:
 				"On ShowcasePanel: top-right controls, revealed on hover or focus and always shown on touch screens.",
+			control: { kind: "none" },
+		},
+		{
+			name: "caption",
+			type: "ReactNode | Snippet",
+			description:
+				"On ShowcasePanel: a label pinned bottom-left, such as the name of what the panel shows.",
 			control: { kind: "none" },
 		},
 	],

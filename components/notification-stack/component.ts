@@ -9,7 +9,7 @@ export const notificationStack = defineComponent({
 	description:
 		"Notices stacked behind each other: only the front card reads, the rest peek out below, and dismissing one brings the next forward.",
 	category: "blocks",
-	status: "beta",
+	status: "stable",
 	added: "2026-10-21",
 	variants: variantsOf(notificationStackVariants, ["variant"]),
 	props: [

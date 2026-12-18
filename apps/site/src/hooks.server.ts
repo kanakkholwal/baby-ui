@@ -1,5 +1,7 @@
+import { redirect } from "@sveltejs/kit";
 import type { Handle } from "@sveltejs/kit/hooks";
 import { POSTHOG_REGION } from "#lib/analytics.js";
+import { redirectFor } from "#lib/server/redirects.js";
 
 const INGEST = `https://${POSTHOG_REGION}.i.posthog.com`;
 const FORWARDED = ["content-type", "content-encoding", "user-agent"];
@@ -7,6 +9,9 @@ const FORWARDED = ["content-type", "content-encoding", "user-agent"];
 // Same-origin proxy: ad blockers drop requests aimed at posthog.com directly.
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
+	// Dead URLs miss the prerendered assets, so the Worker answers them here with a real 308.
+	const moved = redirectFor(pathname);
+	if (moved) redirect(308, moved);
 	if (!pathname.startsWith("/ingest/")) return resolve(event);
 
 	// Read only here: prerendering throws on any access to url.search.

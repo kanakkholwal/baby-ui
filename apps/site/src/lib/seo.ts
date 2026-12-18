@@ -4,7 +4,11 @@ import { componentCountLabel } from "./registry";
 export const SITE_URL = origins.site;
 export const SITE_NAME = "Baby UI";
 export const REPO_URL = "https://github.com/kanakkholwal/baby-ui";
+export const NPM_URL = "https://www.npmjs.com/package/@baby-ui/cli";
 export const HOME_TITLE = "Baby UI: Animated React & Svelte Components";
+/** The site-wide summary every page's WebSite node carries. */
+export const SITE_DESCRIPTION =
+	"Animated, accessible React and Svelte components on one token layer, installed as source with the shadcn CLI.";
 
 export const homeDescription = (total: number) =>
 	`Animated, accessible React and Svelte components on one token layer. Install any of ${componentCountLabel(total)} components with the shadcn CLI, in TypeScript or JavaScript.`;
@@ -87,11 +91,12 @@ export function organizationLd(): JsonLd {
 		name: SITE_NAME,
 		url: site("/"),
 		logo: site("/logo.svg"),
-		sameAs: [REPO_URL],
+		sameAs: [REPO_URL, NPM_URL],
 	};
 }
 
-export function websiteLd(description: string): JsonLd {
+/** No SearchAction: search is an in-page dialog with no URL a crawler could fill in. */
+export function websiteLd(description = SITE_DESCRIPTION): JsonLd {
 	return {
 		"@type": "WebSite",
 		"@id": WEBSITE_ID,
@@ -216,25 +221,69 @@ export function collectionLd(params: {
 	};
 }
 
-/** A component page: source code in two languages, installable through the shadcn CLI. */
+/** A component page: source code for each port it ships, installable through the shadcn CLI. */
 export function componentLd(params: {
 	name: string;
 	description: string;
 	path: string;
 	keywords: string[];
+	frameworks: readonly ("react" | "svelte")[];
+	free: boolean;
+	dateModified?: string;
 }): JsonLd {
 	return {
 		"@type": "SoftwareSourceCode",
+		"@id": site(`${params.path}#code`),
 		name: params.name,
 		description: params.description,
 		url: site(params.path),
 		codeRepository: REPO_URL,
-		programmingLanguage: ["TypeScript", "Svelte", "React"],
-		runtimePlatform: "Web browser",
-		license: "https://www.apache.org/licenses/LICENSE-2.0",
+		programmingLanguage: [
+			"TypeScript",
+			"JavaScript",
+			...(params.frameworks.includes("svelte") ? ["Svelte"] : []),
+		],
+		runtimePlatform: params.frameworks.map((f) => (f === "react" ? "React" : "Svelte")),
+		...(params.free
+			? {
+					license: "https://www.apache.org/licenses/LICENSE-2.0",
+					isAccessibleForFree: true,
+				}
+			: {}),
+		...(params.dateModified ? { dateModified: params.dateModified } : {}),
 		keywords: params.keywords.join(", "),
 		isPartOf: { "@id": WEBSITE_ID },
 		publisher: { "@id": ORGANIZATION_ID },
+	};
+}
+
+/** Featured items on a page that is not itself a collection (the home page). */
+export function itemListLd(params: {
+	name: string;
+	items: { name: string; path: string }[];
+}): JsonLd {
+	return {
+		"@type": "ItemList",
+		name: params.name,
+		numberOfItems: params.items.length,
+		itemListElement: params.items.map((item, i) => ({
+			"@type": "ListItem",
+			position: i + 1,
+			name: item.name,
+			url: site(item.path),
+		})),
+	};
+}
+
+/** Questions answered on the page itself; Google ignores FAQ markup the reader cannot see. */
+export function faqLd(items: { question: string; answer: string }[]): JsonLd {
+	return {
+		"@type": "FAQPage",
+		mainEntity: items.map((item) => ({
+			"@type": "Question",
+			name: item.question,
+			acceptedAnswer: { "@type": "Answer", text: item.answer },
+		})),
 	};
 }
 
