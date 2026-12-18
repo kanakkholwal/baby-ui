@@ -32,7 +32,13 @@ export function Example() {
 				<ContactSectionFormTitle>Send us a note</ContactSectionFormTitle>
 				<Field>
 					<FieldLabel htmlFor="email">Work email</FieldLabel>
-					<Input id="email" name="email" type="email" required />
+					<Input
+						id="email"
+						name="email"
+						type="email"
+						placeholder="you@company.com"
+						required
+					/>
 				</Field>
 				<Button type="submit">Send message</Button>
 			</ContactSectionForm>

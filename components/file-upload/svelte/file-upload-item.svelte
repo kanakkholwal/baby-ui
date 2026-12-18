@@ -1,9 +1,19 @@
 <script lang="ts">
 import type { HTMLLiAttributes } from "svelte/elements";
+import Button from "../../button/svelte/button.svelte";
 import { cn } from "../../lib/cn";
 import { transitionMs } from "../../lib/motion";
+import Progress from "../../progress/svelte/progress.svelte";
 import { formatBytes, statusLabel, type UploadFile } from "../core";
-import { FILE_GLYPHS, FILE_SHEET, fileKind, fileLabel, fileUpload } from "../variants";
+import {
+	FILE_GLYPHS,
+	FILE_SHEET,
+	FILE_UPLOAD_ACTION_SIZE,
+	FILE_UPLOAD_PROGRESS_SIZE,
+	fileKind,
+	fileLabel,
+	fileUpload,
+} from "../variants";
 import { fileUploadState } from "./context";
 
 let {
@@ -54,7 +64,7 @@ $effect(() => {
 	data-leaving={leaving}
 	class={cn(s.item(), classProp)}
 >
-	<!-- The clip folds to 0; the row's own padding and border could not. -->
+	<!-- The clip folds to 0; the row's own padding could not. -->
 	<div class="min-h-0 overflow-hidden">
 		<div class={s.row()}>
 			<span aria-hidden="true" class={s.thumb()}>
@@ -67,8 +77,8 @@ $effect(() => {
 					</svg>
 				{/if}
 			</span>
-			<span class={s.body()}>
-				<span class={s.line()}>
+			<div class={s.body()}>
+				<div class={s.line()}>
 					<span class={s.copy()}>
 						<span class={s.name()} title={name}>{name}</span>
 						<span class={s.meta()}>{meta}</span>
@@ -95,40 +105,39 @@ $effect(() => {
 									{:else if item.status === "uploading"}
 										<path d="M21 12a9 9 0 1 1-6.219-8.56" />
 									{:else}
-										<path d={FILE_SHEET} />
+										<circle cx="12" cy="12" r="10" />
+										<path d="M12 7v5l3 2" />
 									{/if}
 								</svg>
 							{/key}
 							<span class="sr-only">{ctx.labels[statusLabel(item.status)]}</span>
 						</span>
 						{#if item.status === "error" && onRetry}
-							<button type="button" aria-label="{ctx.labels.retry} {name}" class={s.action()} onclick={() => onRetry?.()}>
+							<Button variant="ghost" size={FILE_UPLOAD_ACTION_SIZE[ctx.size]} roundness="full" aria-label="{ctx.labels.retry} {name}" onclick={() => onRetry?.()}>
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 									<path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4" />
 									<path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
 								</svg>
-							</button>
+							</Button>
 						{/if}
 						{#if onRemove}
-							<button type="button" aria-label="{ctx.labels.remove} {name}" class={s.action()} disabled={leaving} onclick={() => (leaving = true)}>
+							<Button variant="ghost" size={FILE_UPLOAD_ACTION_SIZE[ctx.size]} roundness="full" aria-label="{ctx.labels.remove} {name}" disabled={leaving} onclick={() => (leaving = true)}>
 								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 									<path d="M18 6 6 18M6 6l12 12" />
 								</svg>
-							</button>
+							</Button>
 						{/if}
 					</span>
-				</span>
-				<span
-					role="progressbar"
-					aria-label="{name}, {ctx.labels[statusLabel(item.status)]}"
-					aria-valuemin={0}
-					aria-valuemax={100}
-					aria-valuenow={Math.round(done ? 100 : clamped)}
-					class={s.progress()}
-				>
-					<span class={s.bar()} style:scale="{(done ? 100 : clamped) / 100} 1"></span>
-				</span>
-			</span>
+				</div>
+				<div class={s.progress()}>
+					<Progress
+						value={done ? 100 : clamped}
+						size={FILE_UPLOAD_PROGRESS_SIZE[ctx.size]}
+						tone={done ? "success" : "default"}
+						label="{name}, {ctx.labels[statusLabel(item.status)]}"
+					/>
+				</div>
+			</div>
 		</div>
 	</div>
 </li>

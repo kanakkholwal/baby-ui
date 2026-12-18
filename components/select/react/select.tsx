@@ -145,6 +145,7 @@ export function SelectContent({
 				<SelectPrimitive.Popup
 					data-slot="select-content"
 					data-size={size}
+					data-align-trigger={alignItemWithTrigger || undefined}
 					className={cn(
 						ANCHORED,
 						menu({ size }).surface(),

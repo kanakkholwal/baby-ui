@@ -1,6 +1,6 @@
 ---
 title: Combobox
-description: A Popover whose content is a Command; shadcn/ui's own combobox recipe.
+description: "Searchable single-choice picker: a field-sized trigger opens a filterable list with the same rows as Select."
 component: combobox
 category: base
 tags: [combobox, overlay]

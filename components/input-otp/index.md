@@ -1,6 +1,6 @@
 ---
 title: Input OTP
-description: One-time-code field with joined slots, a drawn caret, and native paste and autofill.
+description: "One-time-code field: a ring glides between slots, paste and autofill fill them in a stagger, and verifying and verified states are built in."
 component: input-otp
 category: base
 tags: [otp, 2fa, verification, form, auth]

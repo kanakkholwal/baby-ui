@@ -10,6 +10,7 @@ let email = $state("");
 	<Input
 		id="email"
 		type="email"
+		placeholder="you@company.com"
 		bind:value={email}
 		aria-invalid={error ? true : undefined}
 		aria-describedby="email-hint email-error"

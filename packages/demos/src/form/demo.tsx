@@ -37,6 +37,7 @@ export function FormDemo({ props }: { props: Props }) {
 								<Input
 									{...control}
 									autoComplete="name"
+									placeholder="Ada Lovelace"
 									value={field.state.value}
 									onChange={(e) => field.handleChange(e.currentTarget.value)}
 								/>
@@ -56,6 +57,7 @@ export function FormDemo({ props }: { props: Props }) {
 									{...control}
 									type="email"
 									autoComplete="email"
+									placeholder="you@company.com"
 									value={field.state.value}
 									onChange={(e) => field.handleChange(e.currentTarget.value)}
 								/>

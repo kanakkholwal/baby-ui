@@ -29,7 +29,7 @@ const RUNTIMES = [
 		<SelectTrigger aria-label="Runtime" variant={pTrigger.variant} size={pTrigger.size} label="Runtime">
 			<SelectValue placeholder={pValue.placeholder || "Select an option"} />
 		</SelectTrigger>
-		<SelectContent side={pContent.side ?? "bottom"}>
+		<SelectContent side={pContent.side ?? "bottom"} alignItemWithTrigger={pContent.alignItemWithTrigger ?? false}>
 			<SelectItem value="edge" label="Edge runtime">Edge runtime</SelectItem>
 			<SelectItem value="node" label="Node runtime">Node runtime</SelectItem>
 			<SelectItem value="static" label="Static export">Static export</SelectItem>

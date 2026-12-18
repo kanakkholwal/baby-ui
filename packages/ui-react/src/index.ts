@@ -297,7 +297,7 @@ export { type FileTreeNode, type FlatRow, flatten } from "@baby-ui/components/re
 export { fileTree, type FileTreeSize, ROW_INSET } from "@baby-ui/components/react/file-tree";
 export { type FileUploadProps, FileUpload, type FileUploadDropzoneProps, FileUploadDropzone, FileUploadError, FileUploadList, type FileUploadItemProps, FileUploadItem } from "@baby-ui/components/react/file-upload";
 export { type UploadFile, type FileRejectionReason, type FileRejection, type FileUploadLabels, FILE_UPLOAD_LABELS, acceptsFile, splitFiles, rejectionMessage, uploadHint, uploadSummary, isImage, statusLabel } from "@baby-ui/components/react/file-upload";
-export { fileUpload, type FileUploadVariant, type FileUploadSize, type FileUploadStatus, type FileKind, fileKind, fileLabel, FILE_GLYPHS, FILE_SHEET } from "@baby-ui/components/react/file-upload";
+export { fileUpload, type FileUploadVariant, type FileUploadSize, type FileUploadStatus, FILE_UPLOAD_ACTION_SIZE, FILE_UPLOAD_PROGRESS_SIZE, isCompactZone, type FileKind, fileKind, fileLabel, FILE_GLYPHS, FILE_SHEET } from "@baby-ui/components/react/file-upload";
 export { type FillButtonProps, FillButton } from "@baby-ui/components/react/fill-button";
 export { fillButton, type FillButtonTone, type FillButtonSize } from "@baby-ui/components/react/fill-button";
 export { type FilterMenuProps, FilterMenu, FilterMenuHeader, FilterMenuTitle, FilterMenuClear, FilterMenuChips, FilterMenuGroups } from "@baby-ui/components/react/filter-menu";
@@ -424,7 +424,7 @@ export { type RayField, type LightRaysOptions, mountLightRays } from "@baby-ui/c
 export { lightRays, type LightRaysVariant, type LightRaysTone, type LightRaysSpeed, type LightRaysPosition, LIGHT_RAYS_COLORS, LIGHT_RAYS_SPEED, LIGHT_RAYS_FIELD, LIGHT_RAYS_COUNT } from "@baby-ui/components/react/light-rays";
 export { type LightboxImage, useLightbox, Lightbox, LightboxTrigger, LightboxContent, LightboxToolbar, LightboxCounter, LightboxPrevious, LightboxNext, LightboxZoom, LightboxDetailsToggle, LightboxClose, LightboxBody, LightboxStage, LightboxDetails, LightboxFilmstrip, LightboxTitle, LightboxMinimap } from "@baby-ui/components/react/lightbox";
 export { LIGHTBOX_ICONS, type LightboxIcon } from "@baby-ui/components/react/lightbox";
-export { type Origin, readOrigin, playMorph, playSlide } from "@baby-ui/components/react/lightbox";
+export { type Origin, readOrigin, playMorph, playZoom, playSlide, playSlideOut } from "@baby-ui/components/react/lightbox";
 export { lightbox, type LightboxVariant } from "@baby-ui/components/react/lightbox";
 export { type Size, type View, MIN_SCALE, MAX_SCALE, ZOOM_STEP, FIT, containSize, clampView, actualPixelsScale, wheelFactor, type ViewportRect, viewportRect, viewForCentre } from "@baby-ui/components/react/lightbox";
 export { type LineChartProps, LineChart, type LineProps, Line, type ProfitLossLineProps, ProfitLossLine } from "@baby-ui/components/react/line-chart";

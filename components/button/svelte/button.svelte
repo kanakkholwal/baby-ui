@@ -28,7 +28,8 @@ const faceStyles = buttonFace();
 
 let {
 	ref = $bindable(null),
-	variant,
+	// Defaulted here, not only in tv(), so `data-variant` is always written for nested parts to read.
+	variant = "default",
 	size,
 	roundness,
 	href,

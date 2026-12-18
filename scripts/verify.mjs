@@ -84,6 +84,7 @@ const STAGES = [
 			{ name: "Lint and format", cmd: "pnpm exec biome ci ." },
 			{ name: "Comment gate", cmd: "node scripts/check-comments.mjs --all" },
 			{ name: "Import extensions", cmd: "node scripts/check-import-extensions.mjs" },
+			{ name: "Placeholders", cmd: "node scripts/check-placeholders.mjs" },
 		],
 	},
 	{ id: "tests", level: 1, name: "Tests", steps: [{ name: "Tests", cmd: "pnpm test" }] },

@@ -11,8 +11,12 @@ export const inputGroup = tv({
 			"has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=block-end]]:[&>input]:pt-3",
 		],
 		text: "flex items-center gap-2 text-muted-foreground [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none",
-		control:
-			"h-full min-w-0 flex-1 rounded-none border-0 text-[length:inherit] md:text-[length:inherit] bg-transparent shadow-none ring-0 hover:border-0 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0",
+		// The group draws the one frame; each reset matches a fieldFrame variant so cn drops it.
+		control: [
+			"h-full min-w-0 flex-1 rounded-none border-0 text-[length:inherit] md:text-[length:inherit] bg-transparent",
+			"shadow-none hover:shadow-none focus-visible:shadow-none aria-invalid:shadow-none aria-invalid:hover:shadow-none aria-invalid:focus-visible:shadow-none",
+			"disabled:bg-transparent disabled:opacity-100 disabled:hover:shadow-none",
+		],
 		textarea: "resize-none py-2.5",
 		button: "flex items-center gap-2 shadow-none",
 	},

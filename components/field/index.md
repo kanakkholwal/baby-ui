@@ -1,6 +1,6 @@
 ---
 title: Field
-description: Label, control, description and error laid out as one accessible unit, with shadcn's exact part names.
+description: Label, control, description and error as one accessible unit, stacked, side by side or switching by width.
 component: field
 category: base
 tags: [field, form, validation, fieldset]

@@ -27,7 +27,7 @@ export const shortcut = defineComponent({
 			name: "variant",
 			type: '"default" | "ghost" | "solid" | "outline"',
 			description:
-				"Cap treatment. Inside a primary button the cap takes the button's foreground.",
+				"`default` a soft tint, `ghost` bare text, `solid` an inverted cap, `outline` a hairline edge. Inside a primary button the cap takes the button's foreground.",
 			default: "default",
 			control: { kind: "select", options: ["default", "ghost", "solid", "outline"] },
 		},
@@ -47,6 +47,13 @@ export const shortcut = defineComponent({
 			control: { kind: "select", options: ["sm", "default", "lg", "xl"] },
 		},
 	],
+	motion: {
+		springs: [],
+		reducedMotion: "Caps change colour while held but do not move.",
+		behaviour: [
+			"While its combo is held, every cap sinks 1px and darkens over 100ms, and rises on release.",
+		],
+	},
 	a11y: {
 		keyboard: [],
 		notes: [

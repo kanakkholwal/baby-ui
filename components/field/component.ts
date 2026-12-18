@@ -5,7 +5,7 @@ export const field = defineComponent({
 	slug: "field",
 	name: "Field",
 	description:
-		"Label, control, description and error laid out as one accessible unit, with shadcn's exact part names.",
+		"Label, control, description and error as one accessible unit, stacked, side by side or switching by width.",
 	category: "base",
 	status: "stable",
 	variants: variantsOf(fieldVariants, ["orientation", "size"]),

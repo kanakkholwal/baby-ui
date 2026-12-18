@@ -19,7 +19,14 @@ import { Button } from "../../button/react/button";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/react/use-controllable";
 import { LIGHTBOX_ICONS, type LightboxIcon } from "../icons";
-import { type Origin, playMorph, playSlide, readOrigin } from "../morph";
+import {
+	type Origin,
+	playMorph,
+	playSlide,
+	playSlideOut,
+	playZoom,
+	readOrigin,
+} from "../morph";
 import { type LightboxVariant, lightbox } from "../variants";
 import {
 	actualPixelsScale,
@@ -86,6 +93,9 @@ export function useLightbox() {
 }
 
 const PADDING = 24;
+
+/** The picture being paged away from, frozen at its last size and view while it slides out. */
+type Ghost = { src: string; w: number; h: number; transform: string; direction: 1 | -1 };
 
 export function Lightbox({
 	children,
@@ -473,13 +483,17 @@ export function LightboxStage({ className, ...props }: ComponentProps<"div">) {
 	const [dragging, setDragging] = useState(false);
 	const [loaded, setLoaded] = useState(false);
 	const imgRef = useRef<HTMLImageElement>(null);
+	const ghostRef = useRef<HTMLImageElement>(null);
 	const arrived = useRef(false);
 	const lastIndex = useRef(viewer.index);
+	const shown = useRef<Ghost | null>(null);
+	const [ghost, setGhost] = useState<Ghost | null>(null);
 	const { image, index, images, view, setView, setStage } = viewer;
 	const latest = useRef(viewer);
 	latest.current = viewer;
+	const direction = index >= lastIndex.current ? 1 : -1;
 
-	// The first picture flies out of its thumbnail; later ones slide in from the side they came from.
+	// The first picture flies out of its thumbnail (or rises in without one); later ones slide in.
 	useLayoutEffect(() => {
 		const img = imgRef.current;
 		if (!loaded || !img) return;
@@ -487,16 +501,52 @@ export function LightboxStage({ className, ...props }: ComponentProps<"div">) {
 			arrived.current = true;
 			const from = latest.current.thumbOrigin(latest.current.index);
 			if (from) playMorph(img, from, "in");
+			else playZoom(img, "in");
 		} else playSlide(img, latest.current.index >= lastIndex.current ? 1 : -1);
 		lastIndex.current = latest.current.index;
 	}, [loaded]);
 
-	// Closing sends the fitted picture back into its thumbnail while the viewer fades.
+	// Paging keeps the old picture as a ghost that slides out the other way.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new src is the trigger.
+	useLayoutEffect(() => {
+		const previous = shown.current;
+		if (previous && image && previous.src !== image.src && arrived.current)
+			setGhost({ ...previous, direction });
+	}, [image?.src]);
+	// Runs after the effect above, so it still read the old picture's size and view.
+	useLayoutEffect(() => {
+		shown.current = image
+			? {
+					src: image.src,
+					w: viewer.base.w,
+					h: viewer.base.h,
+					transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+					direction,
+				}
+			: null;
+	});
+
+	useLayoutEffect(() => {
+		const el = ghostRef.current;
+		if (!ghost || !el) return;
+		let live = true;
+		playSlideOut(el, ghost.direction).then(() => live && setGhost(null));
+		return () => {
+			live = false;
+		};
+	}, [ghost]);
+
+	// Closing sends the fitted picture back into its thumbnail, or sinks it, while the viewer fades.
 	useLayoutEffect(() => {
 		const img = imgRef.current;
-		if (viewer.open || !img || !arrived.current || latest.current.view.scale > 1) return;
+		if (viewer.open) return;
+		arrived.current = false;
+		shown.current = null;
+		setGhost(null);
+		if (!img || latest.current.view.scale > 1) return;
 		const to = latest.current.thumbOrigin(latest.current.index);
 		if (to) playMorph(img, to, "out");
+		else playZoom(img, "out");
 	}, [viewer.open]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new src is the trigger.
@@ -579,6 +629,23 @@ export function LightboxStage({ className, ...props }: ComponentProps<"div">) {
 			onDoubleClick={onDoubleClick}
 			{...props}
 		>
+			{ghost ? (
+				<img
+					ref={ghostRef}
+					key={`ghost-${ghost.src}`}
+					src={ghost.src}
+					alt=""
+					aria-hidden
+					draggable={false}
+					data-loaded=""
+					style={{
+						width: ghost.w || undefined,
+						height: ghost.h || undefined,
+						transform: ghost.transform,
+					}}
+					className={cn(styles.image(), "pointer-events-none")}
+				/>
+			) : null}
 			{image ? (
 				<img
 					ref={imgRef}

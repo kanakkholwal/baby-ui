@@ -24,13 +24,13 @@ export const radioGroup = defineComponent({
 		},
 		{
 			name: "variant",
-			type: '"default" | "solid" | "card" | "list" | "segmented"',
+			type: '"default" | "solid" | "card" | "list"',
 			description:
-				"Bare rows; `solid` fills the checked ring so selection reads at small sizes; `card` puts each option in a bordered tile; `list` tints the checked row; `segmented` is a track of segments with one pill gliding to the checked one: a form-native single choice, with arrow keys, a hidden-radio value and forced-colours support.",
+				"Bare rows; `solid` fills the checked ring so selection reads at small sizes; `card` puts each option in a full-width tile that edges in the primary colour when checked; `list` glides one tint to the checked row. For a segmented track, use ToggleGroup.",
 			default: "default",
 			control: {
 				kind: "select",
-				options: ["default", "solid", "card", "list", "segmented"],
+				options: ["default", "solid", "card", "list"],
 			},
 		},
 		{

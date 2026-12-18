@@ -17,6 +17,10 @@ pre-commit:
       glob: "*.{ts,tsx,js,jsx,mjs,svelte}"
       run: node scripts/check-comments.mjs {staged_files}
       fail_text: "Comments must be 2 lines or fewer, with no banners or blank lines (listed above). Shorten them, then stage and commit again."
+    - name: placeholders
+      glob: "{components,packages/demos/src}/**/*.{tsx,svelte}"
+      run: node scripts/check-placeholders.mjs {staged_files}
+      fail_text: "Every Input, Textarea and text input needs a placeholder (listed above). Add one, then stage and commit again."
     - name: generated files
       glob: "{components,packages,pro/components,pro/packages}/**/*.{ts,tsx,svelte}"
       run: node scripts/generate.mjs --check

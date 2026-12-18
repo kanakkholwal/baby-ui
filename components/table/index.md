@@ -1,6 +1,6 @@
 ---
 title: Table
-description: Styled semantic table primitives, drop-in compatible with shadcn's Table.
+description: Semantic table parts (header, body, footer, row, head, cell, caption) with hairline row dividers and an optional bordered edge.
 component: table
 category: base
 tags: [table, data, grid, rows, columns]

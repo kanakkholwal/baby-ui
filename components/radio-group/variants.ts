@@ -3,12 +3,16 @@ import { tv, type VariantProps } from "tailwind-variants";
 export const radioGroup = tv({
 	slots: {
 		root: "flex gap-2",
-		label: "inline-flex cursor-pointer items-start gap-2.5 text-foreground",
+		label: [
+			"inline-flex cursor-pointer items-start gap-2.5 text-foreground",
+			"has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50",
+		],
 		// The ring is the primitive itself: Base UI marks it data-checked, bits-ui data-state.
 		ring: [
-			"relative mt-0.5 grid shrink-0 place-items-center rounded-full border-2 before:absolute before:-inset-1.5 before:rounded-full border-muted-foreground/75 bg-background outline-none",
+			"relative grid shrink-0 place-items-center rounded-full border-2 before:absolute before:-inset-1.5 before:rounded-full border-muted-foreground/75 bg-background outline-none",
 			"transition-[background-color,border-color] duration-(--duration-fast) ease-(--ease-ui-out) hover:border-muted-foreground motion-reduce:transition-none",
 			"aria-invalid:border-destructive data-checked:border-primary data-[state=checked]:border-primary",
+			"data-checked:hover:border-primary-hover data-[state=checked]:hover:border-primary-hover",
 			"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 		],
 		dot: "radio-dot rounded-full bg-primary",
@@ -19,90 +23,78 @@ export const radioGroup = tv({
 			default: {},
 			// Checked, the ring fills and the dot turns to the label colour: reads at the smallest size.
 			solid: {
-				ring: "data-checked:bg-primary data-[state=checked]:bg-primary",
+				ring: "data-checked:bg-primary data-[state=checked]:bg-primary data-checked:hover:bg-primary-hover data-[state=checked]:hover:bg-primary-hover",
 				dot: "bg-primary-foreground",
 			},
+			// Full-width tiles; the checked one edges in the primary colour (read from the radio, which both primitives mark).
 			card: {
-				label:
-					"rounded-xl border border-transparent bg-card px-3.5 py-3 transition-[border-color,scale] duration-(--duration-press) ease-(--ease-ui-out) active:scale-(--press-scale-lg) motion-reduce:transition-none has-checked:border-primary",
+				label: [
+					"flex w-full rounded-xl border border-transparent bg-card px-3.5 py-3 transition-[border-color,scale] duration-(--duration-press) ease-(--ease-ui-out) active:scale-(--press-scale-lg) motion-reduce:transition-none",
+					"hover:border-border has-data-checked:border-primary has-data-[state=checked]:border-primary",
+				],
 			},
 			// Menu-style rows: the checked row is tinted, for pickers inside a popover.
 			// One highlight glides to the checked row instead of each row tinting itself.
 			list: {
 				root: "relative isolate gap-0.5",
+				// Hover is half the glide's tint, so it never reads as the checked row.
 				label: [
-					"relative z-1 w-full items-center rounded-md px-2 py-1.5 transition-colors hover:bg-accent/60",
+					"relative z-1 w-full items-center transition-colors hover:bg-foreground/[0.03]",
 					"has-data-checked:font-medium has-data-[state=checked]:font-medium",
 				],
-				ring: "mt-0",
+
 				pill: "pointer-events-none absolute top-0 left-0 block rounded-md bg-foreground/[0.06] data-[ready=true]:transition-[translate,width,height,opacity] data-[ready=true]:duration-(--duration-spring-snappy) data-[ready=true]:ease-(--ease-spring-snappy) motion-reduce:transition-none",
 			},
-			// A segmented control: one track, one pill gliding to the checked segment. The radio stays the
-			// focusable, form-native element, laid over its segment; forced colours keep a filled segment.
-			segmented: {
-				root: "relative isolate inline-flex flex-row items-center gap-0 bg-muted",
-				label: [
-					"relative z-1 flex min-w-0 flex-1 cursor-pointer select-none items-center justify-center rounded-[inherit] font-medium text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground has-data-checked:text-foreground has-data-[state=checked]:text-foreground",
-					"has-focus-visible:outline-2 has-focus-visible:outline-ring has-focus-visible:outline-offset-2 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 motion-reduce:transition-none pointer-coarse:min-h-11",
-					"forced-colors:has-data-checked:text-[HighlightText] forced-colors:has-data-[state=checked]:text-[HighlightText]",
-				],
-				ring: "absolute inset-0 mt-0 size-full rounded-[inherit] border-0 bg-transparent opacity-0 shadow-none before:hidden focus-visible:ring-0 focus-visible:ring-offset-0 data-checked:bg-transparent",
-				dot: "hidden",
-				pill: "pointer-events-none absolute top-0 left-0 block bg-background shadow-xs data-[ready=true]:transition-[translate,width,height,opacity] data-[ready=true]:duration-(--duration-spring-snappy) data-[ready=true]:ease-(--ease-spring-snappy) motion-reduce:transition-none forced-colors:bg-[Highlight]",
-			},
 		},
+		// The ring's top margin centres it on the first line of its label at each size.
 		size: {
-			sm: { label: "text-xs", ring: "size-3.5", dot: "size-1.5" },
-			default: { label: "text-sm", ring: "size-4", dot: "size-2" },
-			lg: { label: "text-sm", ring: "size-5", dot: "size-2.5" },
-			xl: { label: "text-base", ring: "size-6", dot: "size-3" },
+			sm: { label: "text-xs", ring: "mt-px size-3.5", dot: "size-1.5" },
+			default: { label: "text-sm", ring: "mt-0.5 size-4", dot: "size-2" },
+			lg: { label: "text-sm", ring: "mt-0 size-5", dot: "size-2.5" },
+			xl: { label: "text-base", ring: "mt-0 size-6", dot: "size-3" },
 		},
 		orientation: {
 			vertical: { root: "flex-col" },
-			horizontal: { root: "flex-row flex-wrap items-start" },
+			horizontal: { root: "flex-row flex-wrap items-start gap-x-5 gap-y-2" },
 			// Responsive columns for `card` items; a column never narrows below 12rem.
 			grid: { root: "grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))]" },
 		},
 	},
-	// Segmented ignores orientation and takes the control ladder: items are the height minus the rim.
 	compoundVariants: [
-		{ variant: "segmented", class: { root: "flex-row" } },
+		// Menu rows follow the menu ladder; side by side they size to their label.
 		{
-			variant: "segmented",
+			variant: "list",
 			size: "sm",
-			class: {
-				root: "h-8 rounded-md p-0.5",
-				label: "h-6.5 rounded-[calc(var(--radius-md)-3px)] px-2 text-xs",
-				pill: "rounded-[calc(var(--radius-md)-3px)]",
-			},
+			class: { label: "rounded-md px-2 py-1", pill: "rounded-md" },
 		},
 		{
-			variant: "segmented",
+			variant: "list",
 			size: "default",
-			class: {
-				root: "h-9 rounded-lg p-0.5",
-				label: "h-7.5 rounded-[calc(var(--radius-lg)-3px)] px-2.5 text-sm",
-				pill: "rounded-[calc(var(--radius-lg)-3px)]",
-			},
+			class: { label: "rounded-md px-2 py-1.5", pill: "rounded-md" },
 		},
 		{
-			variant: "segmented",
+			variant: "list",
 			size: "lg",
-			class: {
-				root: "h-10 rounded-lg p-0.5",
-				label: "h-8.5 rounded-[calc(var(--radius-lg)-3px)] px-3 text-sm",
-				pill: "rounded-[calc(var(--radius-lg)-3px)]",
-			},
+			class: { label: "rounded-md px-3 py-2", pill: "rounded-md" },
 		},
 		{
-			variant: "segmented",
+			variant: "list",
 			size: "xl",
-			class: {
-				root: "h-12 rounded-xl p-1",
-				label: "h-9.5 rounded-[calc(var(--radius-xl)-5px)] px-3.5 text-base",
-				pill: "rounded-[calc(var(--radius-xl)-5px)]",
-			},
+			class: { label: "rounded-lg px-3 py-2.5", pill: "rounded-lg" },
 		},
+		// List rows centre their ring; the size's first-line margin is for wrapped labels.
+		{ variant: "list", class: { ring: "mt-0" } },
+		{
+			variant: "list",
+			orientation: "horizontal",
+			class: { root: "gap-0.5", label: "w-auto" },
+		},
+		{
+			variant: "card",
+			orientation: "horizontal",
+			class: { label: "w-auto min-w-40 flex-1" },
+		},
+		{ variant: ["card", "list"], orientation: "grid", class: { root: "gap-2" } },
 	],
 	defaultVariants: { variant: "default", size: "default", orientation: "vertical" },
 });

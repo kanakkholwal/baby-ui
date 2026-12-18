@@ -390,6 +390,7 @@ export function ApprovalGateEditor({
 					ref={editorRef}
 					id={`${id}-editor`}
 					value={draft}
+					placeholder={labels.argsPlaceholder}
 					onChange={(event) => setDraft(event.target.value)}
 					spellCheck={false}
 					aria-invalid={!parsed.ok}

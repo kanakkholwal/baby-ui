@@ -176,6 +176,9 @@ Any agent (Claude Code, Codex, Cursor, Copilot) should read this file first.
 - Every registry item ships the CSS its own files reference (`component-css.ts`); the
   `tokens` item carries variables only. Component docs never tell users to import a
   workspace package.
+- Every text field (`Input`, `Textarea`, the InputGroup controls, raw text `<input>`/`<textarea>`) in
+  a component or demo has a placeholder; `scripts/check-placeholders.mjs` gates it. Wrappers that
+  forward `{...props}`/`{...rest}` are exempt (user, 2026-12-18).
 - Demo controls drive exactly one instance. Hide controls (`control: { kind: "none" }`)
   that cannot show in the demo (controlled `open`, `value`, frame-bound props).
 - Sidebar, category pages and palette are alphabetical.

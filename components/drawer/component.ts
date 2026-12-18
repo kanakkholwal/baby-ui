@@ -4,7 +4,7 @@ export const drawer = defineComponent({
 	slug: "drawer",
 	name: "Drawer",
 	description:
-		"Draggable sheet on vaul, with snap points, an inset surface and the same rim as Dialog.",
+		"Draggable sheet with snap points, an inset surface and the same rim as Dialog.",
 	category: "base",
 	status: "stable",
 	variants: { direction: ["bottom", "top", "left", "right"] },

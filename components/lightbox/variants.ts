@@ -4,14 +4,20 @@ export const lightbox = tv({
 	slots: {
 		// Fills the window; the primitive owns the top layer, focus trap and inertness.
 		popup: [
-			"fixed inset-0 z-50 flex flex-col outline-none backdrop-blur-xl",
+			"group/lightbox fixed inset-0 z-50 flex flex-col outline-none backdrop-blur-xl",
 			"transition-opacity duration-(--duration-overlay) ease-(--ease-out-quad)",
 			"data-[closed]:opacity-0 data-[closed]:duration-(--duration-base)",
 			"data-[state=closed]:opacity-0 data-[state=closed]:duration-(--duration-base)",
 			"starting:data-[open]:opacity-0 starting:data-[state=open]:opacity-0",
 			"motion-reduce:transition-none",
 		],
-		toolbar: "flex h-14 shrink-0 items-center gap-1 px-3",
+		// The chrome drops in from its edge with the viewer and leaves the same way, faster.
+		toolbar: [
+			"flex h-14 shrink-0 items-center gap-1 px-3",
+			"transition-[opacity,translate] duration-(--duration-overlay) ease-(--ease-ui-out) starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-opacity",
+			"group-data-[closed]/lightbox:-translate-y-2 group-data-[closed]/lightbox:opacity-0 group-data-[closed]/lightbox:duration-(--duration-base)",
+			"group-data-[state=closed]/lightbox:-translate-y-2 group-data-[state=closed]/lightbox:opacity-0 group-data-[state=closed]/lightbox:duration-(--duration-base)",
+		],
 		control: "",
 		counter: "min-w-16 text-center text-sm tabular-nums",
 		zoomValue:
@@ -33,7 +39,12 @@ export const lightbox = tv({
 		detailsWrap:
 			"hidden shrink-0 overflow-hidden transition-[width,opacity] duration-(--duration-overlay) ease-(--ease-out-quad) motion-reduce:transition-none md:block",
 		details: "flex h-full w-80 flex-col gap-4 overflow-y-auto p-5",
-		filmstrip: "flex shrink-0 gap-2 overflow-x-auto p-3 [scrollbar-width:none]",
+		filmstrip: [
+			"flex shrink-0 gap-2 overflow-x-auto p-3 [scrollbar-width:none]",
+			"transition-[opacity,translate] duration-(--duration-overlay) ease-(--ease-ui-out) starting:translate-y-2 starting:opacity-0 motion-reduce:transition-opacity",
+			"group-data-[closed]/lightbox:translate-y-2 group-data-[closed]/lightbox:opacity-0 group-data-[closed]/lightbox:duration-(--duration-base)",
+			"group-data-[state=closed]/lightbox:translate-y-2 group-data-[state=closed]/lightbox:opacity-0 group-data-[state=closed]/lightbox:duration-(--duration-base)",
+		],
 		thumb:
 			"relative h-14 shrink-0 overflow-hidden rounded-md outline-none transition-[opacity,scale,box-shadow] duration-(--duration-base) ease-(--ease-ui-out) focus-visible:ring-2 focus-visible:ring-ring active:scale-(--press-scale) motion-reduce:transition-none",
 	},

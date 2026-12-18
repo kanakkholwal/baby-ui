@@ -35,7 +35,10 @@ export function SelectDemo({ props }: { props: Props }) {
 				<SelectTrigger aria-label="Runtime" variant={pTrigger.variant} label="Runtime">
 					<SelectValue placeholder={pValue.placeholder || "Select an option"} />
 				</SelectTrigger>
-				<SelectContent side={pContent.side ?? "bottom"}>
+				<SelectContent
+					side={pContent.side ?? "bottom"}
+					alignItemWithTrigger={pContent.alignItemWithTrigger ?? false}
+				>
 					{RUNTIMES.map((runtime) => (
 						<SelectItem
 							key={runtime.value}

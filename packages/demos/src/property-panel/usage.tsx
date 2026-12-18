@@ -16,7 +16,7 @@ export function Example() {
 				<PropertyPanelGroupContent>
 					<Field orientation="horizontal" size="sm">
 						<FieldLabel htmlFor="width">Width</FieldLabel>
-						<Input id="width" size="sm" defaultValue="1280" />
+						<Input id="width" size="sm" defaultValue="1280" placeholder="Auto" />
 					</Field>
 				</PropertyPanelGroupContent>
 			</PropertyPanelGroup>

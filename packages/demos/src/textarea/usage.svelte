@@ -14,6 +14,7 @@ let value = $state("");
 	<FieldLabel for="notes">Release notes</FieldLabel>
 	<Textarea
 		id="notes"
+		placeholder="What changed in this release?"
 		bind:value
 		aria-describedby="notes-description"
 		maxlength={280}

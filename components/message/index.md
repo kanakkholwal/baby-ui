@@ -1,6 +1,6 @@
 ---
 title: Message
-description: Composable chat-turn parts, shadcn-primitive style, with a spring entrance and independent colour variant.
+description: "Composable chat-turn parts: group, row, avatar, content, bubble, header and footer, with a spring entrance and its own colour variant."
 component: message
 category: agents
 tags: [message, chat, ai]

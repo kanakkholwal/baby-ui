@@ -4,7 +4,7 @@ export const chart = defineComponent({
 	slug: "chart",
 	name: "Chart",
 	description:
-		"Chart base: container, config, grid, axes, tooltip and legend on d3 and SVG, shared by every chart.",
+		"Chart base: container, config, grid, axes, tooltip and legend in SVG, shared by every chart.",
 	category: "charts",
 	status: "stable",
 	props: [

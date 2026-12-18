@@ -25,11 +25,12 @@ export const inputOtp = tv({
 			"data-[show]:opacity-100",
 		],
 		verified: [
-			"pointer-events-none absolute top-1/2 left-1/2 z-20 inline-flex h-9 -translate-x-1/2 -translate-y-1/2 scale-90 items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-3.5 font-medium text-foreground text-sm opacity-0 shadow-xs",
+			// The success tint Badge uses; it sits in the field's place, so no shadow lifts it.
+			"pointer-events-none absolute top-1/2 left-1/2 z-20 inline-flex -translate-x-1/2 -translate-y-1/2 scale-90 items-center gap-1.5 whitespace-nowrap rounded-full bg-[color-mix(in_oklch,var(--success)_15%,transparent)] font-medium text-success-strong opacity-0",
 			"transition-[opacity,scale] duration-(--duration-slow) ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 		],
 		check:
-			"size-4 fill-none stroke-success [stroke-dasharray:1] [stroke-dashoffset:1] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.4] transition-[stroke-dashoffset] delay-300 duration-(--duration-slow) ease-[var(--ease-ui-out)] motion-reduce:transition-none",
+			"size-4 shrink-0 fill-none stroke-current [stroke-dasharray:1] [stroke-dashoffset:1] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.4] transition-[stroke-dashoffset] delay-300 duration-(--duration-slow) ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 	},
 	variants: {
 		/** `default` is a hairline field per slot; `soft` sits empty slots on a muted fill. */
@@ -43,10 +44,21 @@ export const inputOtp = tv({
 		},
 		size: {
 			// Square slots on the control ladder, so a code field lines up with the button beside it.
-			sm: { slot: "size-8 rounded-md text-sm", root: "gap-1.5", group: "gap-1.5" },
-			default: { slot: "size-9 rounded-lg text-base" },
-			lg: { slot: "size-10 rounded-lg text-lg" },
-			xl: { slot: "size-12 rounded-xl text-xl", root: "gap-2.5", group: "gap-2.5" },
+			// The verified pill takes the slot height, so the field keeps its size when it folds.
+			sm: {
+				slot: "size-8 rounded-md text-sm",
+				root: "gap-1.5",
+				group: "gap-1.5",
+				verified: "h-8 px-3 text-sm",
+			},
+			default: { slot: "size-9 rounded-lg text-base", verified: "h-9 px-3.5 text-sm" },
+			lg: { slot: "size-10 rounded-lg text-lg", verified: "h-10 px-4 text-sm" },
+			xl: {
+				slot: "size-12 rounded-xl text-xl",
+				root: "gap-2.5",
+				group: "gap-2.5",
+				verified: "h-12 px-5 text-base [&_svg]:size-5",
+			},
 		},
 		invalid: {
 			true: {

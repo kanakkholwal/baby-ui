@@ -1,6 +1,6 @@
 ---
 title: Collab Card
-description: "A Figma-style multiplayer canvas: wandering cursors, click bursts, live presence."
+description: "A multiplayer canvas: wandering cursors, click bursts and live presence."
 component: collab-card
 category: blocks
 tags: [collaboration, multiplayer, cursors, presence, figma]

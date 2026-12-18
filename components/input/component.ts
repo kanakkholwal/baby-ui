@@ -4,7 +4,8 @@ import { input as inputVariants } from "./variants";
 export const input = defineComponent({
 	slug: "input",
 	name: "Input",
-	description: "Text field with invalid and disabled states that stay legible together.",
+	description:
+		"Single-line text field on the control ladder, with a focus halo or edge and clear invalid and disabled states.",
 	category: "base",
 	status: "stable",
 	variants: variantsOf(inputVariants, ["size", "variant"]),

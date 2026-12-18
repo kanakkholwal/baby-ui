@@ -1,6 +1,6 @@
 ---
 title: Toast
-description: "A styled stack on sonner: one Toaster, then toast() from anywhere."
+description: "A stacked notification queue: mount one Toaster, then call toast() from anywhere."
 component: toast
 category: base
 tags: [toast, sonner, notification]

@@ -155,7 +155,7 @@ const brand = $derived(cardBrand(card));
 	<div class="flex flex-col gap-1.5">
 		<Label for="{id}-invite">Invite link</Label>
 		<InputGroup {size}>
-			<InputGroupInput id="{id}-invite" readonly value="https://acme.dev/join/7fk2" />
+			<InputGroupInput id="{id}-invite" readonly placeholder="Invite link" value="https://acme.dev/join/7fk2" />
 			<InputGroupAddon align="inline-end">
 				<InputGroupButton
 					size="icon-xs"

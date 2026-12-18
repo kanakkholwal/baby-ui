@@ -92,7 +92,7 @@ function formatStep(step: number, next: number) {
 				bind:checked={() => value === true, (next) => onChange(next)}
 			/>
 		{:else if field.kind === "text"}
-			<Input {id} size="sm" bind:value={() => text, (next) => onChange(next)} />
+			<Input {id} size="sm" placeholder={field.placeholder ?? field.label} bind:value={() => text, (next) => onChange(next)} />
 		{:else if field.kind === "select"}
 			<Select items={field.options} bind:value={() => text, (next) => onChange(next)}>
 				<SelectTrigger size="sm" aria-label={field.label} class={s.fill()}>

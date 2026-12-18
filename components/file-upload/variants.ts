@@ -1,89 +1,103 @@
 import { tv, type VariantProps } from "tailwind-variants";
+import { type ButtonSize, button } from "../button/variants";
+import type { ProgressSize } from "../progress/variants";
 
 export const fileUpload = tv({
 	slots: {
 		root: "flex w-full min-w-0 flex-col gap-3",
 		zone: [
-			"group/zone relative flex w-full cursor-pointer overflow-hidden rounded-2xl border border-border border-dashed bg-background outline-none",
-			"transition-[border-color,scale] duration-(--duration-base) ease-(--ease-ui-out) active:scale-[0.99] motion-reduce:transition-none",
-			"hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-			"data-[dragging=true]:border-foreground",
-			"disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-55",
+			"group/zone relative flex w-full cursor-pointer overflow-hidden border border-border border-dashed bg-transparent outline-none",
+			"transition-[border-color,background-color,min-height,padding,scale] duration-(--duration-base) ease-(--ease-ui-out) active:scale-[var(--press-scale-lg)] motion-reduce:transition-none",
+			"hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+			"data-[dragging=true]:border-foreground data-[dragging=true]:bg-foreground/[0.03]",
+			"disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
 			// A refused drop shakes the zone, the same shake InputOTP uses.
 			"data-[nudge=true]:animate-[otp-shake_240ms_var(--ease-ui-out)] motion-reduce:animate-none",
-			// Once the list is long the zone folds to a slim bar.
-			"data-[compact=true]:min-h-0 data-[compact=true]:flex-row data-[compact=true]:items-center data-[compact=true]:justify-start data-[compact=true]:gap-4 data-[compact=true]:p-3 data-[compact=true]:text-left",
 		],
 		zoneIcon: [
-			"grid shrink-0 place-items-center rounded-full bg-muted text-foreground [&_svg]:size-6",
-			"transition-[translate] duration-(--duration-fast) ease-(--ease-ui-out) motion-reduce:transition-none",
+			"grid shrink-0 place-items-center rounded-full bg-muted text-foreground",
+			"transition-[translate,width,height] duration-(--duration-fast) ease-(--ease-ui-out) motion-reduce:transition-none",
 			"group-data-[dragging=true]/zone:-translate-y-0.5",
-			"group-data-[compact=true]/zone:size-9 group-data-[compact=true]/zone:[&_svg]:size-4",
 		],
 		zoneCopy: "min-w-0",
 		zoneTitle: "block font-medium text-foreground",
 		zoneHint: "block text-muted-foreground text-xs",
-		// The pill that says what the zone does.
-		zoneBrowse:
-			"shrink-0 rounded-full border border-border font-medium text-foreground text-xs transition-colors duration-(--duration-fast) group-hover/zone:bg-muted motion-reduce:transition-none",
+		zoneBrowse: "pointer-events-none shrink-0",
 		list: "flex flex-col gap-2",
 		// A row arrives from 8px below as it opens from 0fr, and leaves 6px up as it folds back.
 		item: [
 			"grid grid-rows-[1fr] transition-[grid-template-rows,opacity,translate] duration-(--duration-base) ease-(--ease-ui-out) starting:translate-y-2 starting:grid-rows-[0fr] starting:opacity-0",
 			"data-[leaving=true]:-translate-y-1.5 data-[leaving=true]:grid-rows-[0fr] data-[leaving=true]:opacity-0 data-[leaving=true]:duration-(--duration-fast) motion-reduce:transition-none",
 		],
-		row: "relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-border bg-background p-3",
-		// The round file icon: its kind, or a picture of the file when it is an image.
+		// Rows separate by a surface step, not an edge; the thumb takes its own step inside it.
+		row: "relative flex min-w-0 items-center overflow-hidden bg-muted/60",
 		thumb:
-			"grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-muted-foreground [&_svg]:size-5",
+			"grid shrink-0 place-items-center overflow-hidden rounded-full bg-background text-muted-foreground dark:bg-muted",
 		thumbImage: "size-full object-cover",
 		body: "min-w-0 flex-1",
-		line: "flex items-start justify-between gap-3",
+		line: "flex items-center justify-between gap-3",
 		copy: "min-w-0",
-		name: "block truncate font-medium text-foreground text-sm",
-		meta: "mt-0.5 block text-muted-foreground text-xs",
-		// 24px swap slot for the state: a file, a spinner, a check or a warning.
+		name: "block truncate font-medium text-foreground",
+		meta: "mt-0.5 block text-muted-foreground",
+		// Swap slot for the state: a clock, a spinner, a check or a warning.
 		status:
-			"grid size-6 place-items-center [&_svg]:size-4 [&_svg]:transition-[opacity,translate] [&_svg]:duration-(--duration-fast) [&_svg]:ease-(--ease-ui-out) motion-reduce:[&_svg]:transition-none",
-		progress: "mt-3 block h-1.5 overflow-hidden rounded-full bg-muted",
-		bar: "block h-full origin-left rounded-full transition-[scale] duration-(--duration-slow) ease-(--ease-ui-out) motion-reduce:transition-none",
-		actions: "flex shrink-0 items-center gap-1",
-		action:
-			"grid size-7 place-items-center rounded-full text-muted-foreground outline-none transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-ui-out) hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-95 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none [&_svg]:size-3.5",
+			"grid place-items-center [&_svg]:transition-[opacity,translate] [&_svg]:duration-(--duration-fast) [&_svg]:ease-(--ease-ui-out) motion-reduce:[&_svg]:transition-none",
+		progress: "block",
+		actions: "flex shrink-0 items-center gap-0.5",
 	},
 	variants: {
-		/** `default` is the stacked, centred block; `inline` is a row. */
-		variant: {
-			default: {
-				zone: "min-h-56 flex-col items-center justify-center gap-3 p-7 text-center",
-				zoneIcon: "size-16 border border-border",
-				zoneCopy: "max-w-xs",
-				zoneTitle: "text-base",
-				zoneHint: "mt-1 leading-5",
-				zoneBrowse: "mt-1 px-4 py-2",
+		/** `default` is a roomy zone that folds at `compactAt`; `inline` is the slim bar from the start. */
+		variant: { default: {}, inline: {} },
+		size: {
+			// A row matches the slim zone bar: same padding, gap and 32/36/44px round icon per size.
+			sm: {
+				zone: "rounded-xl",
+				row: "gap-2.5 rounded-xl p-2",
+				thumb: "size-8 [&_svg]:size-4",
+				name: "text-xs",
+				meta: "text-2xs",
+				status: "size-5 [&_svg]:size-3.5",
+				progress: "mt-1.5",
 			},
-			inline: {
-				zone: "items-center gap-4 p-5 text-left",
-				zoneIcon: "size-14",
-				zoneCopy: "flex-1",
-				zoneTitle: "text-sm",
-				zoneHint: "mt-0.5",
-				zoneBrowse: "px-3.5 py-2",
+			default: {
+				zone: "rounded-2xl",
+				row: "gap-3 rounded-2xl p-2.5",
+				thumb: "size-9 [&_svg]:size-4",
+				name: "text-sm",
+				meta: "text-xs",
+				status: "size-5 [&_svg]:size-4",
+				progress: "mt-2",
+			},
+			lg: {
+				zone: "rounded-3xl",
+				row: "gap-3.5 rounded-3xl p-3",
+				thumb: "size-11 [&_svg]:size-5",
+				name: "text-sm",
+				meta: "text-xs",
+				status: "size-6 [&_svg]:size-4.5",
+				progress: "mt-2.5",
 			},
 		},
-		size: {
-			sm: {
-				zone: "data-[compact=false]:min-h-40 data-[compact=false]:p-5",
-				zoneIcon: "size-12",
-				thumb: "size-9 [&_svg]:size-4",
+		/** The slim bar: `inline`, or a list at `compactAt`. One look however it got there. */
+		compact: {
+			false: {
+				zone: "flex-col items-center justify-center text-center",
+				zoneCopy: "max-w-xs",
+				zoneHint: "mt-1",
+				zoneBrowse: "mt-1",
 			},
-			default: {},
+			true: {
+				zone: "min-h-0 flex-row items-center text-left",
+				zoneCopy: "flex-1",
+				zoneTitle: "truncate",
+				zoneHint: "mt-0.5 truncate",
+			},
 		},
 		/** One file's state; the item reads it for its colours and its bar. */
 		status: {
 			queued: { status: "text-muted-foreground", progress: "hidden" },
-			uploading: { status: "text-foreground", bar: "bg-primary" },
-			done: { status: "text-success-strong", bar: "bg-success" },
+			uploading: { status: "text-foreground" },
+			done: { status: "text-success-strong" },
 			error: {
 				status: "text-destructive",
 				meta: "text-destructive-strong",
@@ -91,12 +105,104 @@ export const fileUpload = tv({
 			},
 		},
 	},
-	defaultVariants: { variant: "default", size: "default", status: "queued" },
+	compoundVariants: [
+		{
+			size: "sm",
+			compact: false,
+			class: {
+				zone: "min-h-40 gap-2.5 p-5",
+				zoneIcon: "size-12 [&_svg]:size-5",
+				zoneTitle: "text-sm",
+				zoneBrowse: button({ variant: "outline", size: "xs", roundness: "full" }),
+			},
+		},
+		{
+			size: "default",
+			compact: false,
+			class: {
+				zone: "min-h-56 gap-3 p-7",
+				zoneIcon: "size-16 [&_svg]:size-6",
+				zoneTitle: "text-base",
+				zoneBrowse: button({ variant: "outline", size: "sm", roundness: "full" }),
+			},
+		},
+		{
+			size: "lg",
+			compact: false,
+			class: {
+				zone: "min-h-64 gap-4 p-8",
+				zoneIcon: "size-20 [&_svg]:size-7",
+				zoneTitle: "text-lg",
+				zoneHint: "text-sm",
+				zoneBrowse: button({ variant: "outline", size: "default", roundness: "full" }),
+			},
+		},
+		{
+			size: "sm",
+			compact: true,
+			class: {
+				zone: "gap-2.5 p-2",
+				zoneIcon: "size-8 [&_svg]:size-4",
+				zoneTitle: "text-xs",
+				zoneHint: "text-2xs",
+				zoneBrowse: button({ variant: "outline", size: "xs", roundness: "full" }),
+			},
+		},
+		{
+			size: "default",
+			compact: true,
+			class: {
+				zone: "gap-3 p-2.5",
+				zoneIcon: "size-9 [&_svg]:size-4",
+				zoneTitle: "text-sm",
+				zoneBrowse: button({ variant: "outline", size: "sm", roundness: "full" }),
+			},
+		},
+		{
+			size: "lg",
+			compact: true,
+			class: {
+				zone: "gap-3.5 p-3",
+				zoneIcon: "size-11 [&_svg]:size-5",
+				zoneTitle: "text-sm",
+				zoneBrowse: button({ variant: "outline", size: "default", roundness: "full" }),
+			},
+		},
+	],
+	defaultVariants: {
+		variant: "default",
+		size: "default",
+		compact: false,
+		status: "queued",
+	},
 });
 
 export type FileUploadVariant = NonNullable<VariantProps<typeof fileUpload>["variant"]>;
 export type FileUploadSize = NonNullable<VariantProps<typeof fileUpload>["size"]>;
 export type FileUploadStatus = NonNullable<VariantProps<typeof fileUpload>["status"]>;
+
+/** The registry parts a row composes, one step per size: remove/retry buttons and the bar. */
+export const FILE_UPLOAD_ACTION_SIZE: Record<FileUploadSize, ButtonSize> = {
+	sm: "icon-xs",
+	default: "icon-sm",
+	lg: "icon",
+};
+export const FILE_UPLOAD_PROGRESS_SIZE: Record<FileUploadSize, ProgressSize> = {
+	sm: "sm",
+	default: "sm",
+	lg: "default",
+};
+
+/** Whether the zone shows as the slim bar; a drag always opens it back up. */
+export function isCompactZone(
+	variant: FileUploadVariant,
+	files: number,
+	dragging: boolean,
+	compactAt?: number,
+): boolean {
+	if (variant === "inline") return true;
+	return compactAt !== undefined && files >= compactAt && !dragging;
+}
 
 /** The kinds of file that get their own glyph on a row. */
 export type FileKind =

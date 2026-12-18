@@ -1,6 +1,6 @@
 ---
 title: Input
-description: Text field with invalid and disabled states that stay legible together.
+description: Single-line text field on the control ladder, with a focus halo or edge and clear invalid and disabled states.
 component: input
 category: base
 tags: [input, form, text field]

@@ -68,11 +68,12 @@ export const lightbox = defineComponent({
 	motion: {
 		springs: [],
 		reducedMotion:
-			"The viewer still fades, but the picture neither flies nor slides, the filmstrip jumps instead of gliding and the zoom transform is not animated.",
+			"The viewer and its chrome still fade, but the picture neither flies, zooms nor slides, the filmstrip jumps instead of gliding and the zoom transform is not animated.",
 		behaviour: [
-			"Opens as a fade over the whole window while the picture flies out of its thumbnail over --duration-slow, clipped to the thumbnail until it lands.",
-			"Closing sends a fitted picture back into its thumbnail over --duration-base, as long as the window takes to fade out; a zoomed picture just fades.",
-			"Stepping to another picture slides it in 48px from the side it came from.",
+			"Opens as a fade over the whole window while the picture flies out of its thumbnail over --duration-slow, clipped to the thumbnail until it lands; with no thumbnail it rises from 0.96.",
+			"The toolbar drops 8px from the top and the filmstrip rises 8px from the bottom as the viewer opens, and leave the same way over --duration-base.",
+			"Closing sends a fitted picture back into its thumbnail (or sinks it to 0.96) over --duration-base, as long as the window takes to fade out; a zoomed picture just fades.",
+			"Stepping pages both pictures: the old one slides 72px out and blurs away over --duration-base while the new one slides in from the side it came from over --duration-slow.",
 			"A picture fades in once it has loaded; zoom and reset ease over 200ms, a drag follows the pointer with no easing.",
 			"The details panel animates its width so the picture grows into the space.",
 		],

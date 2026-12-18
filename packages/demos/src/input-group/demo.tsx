@@ -221,6 +221,7 @@ export function InputGroupDemo({ props }: { props: Props }) {
 					<InputGroupInput
 						id={`${id}-invite`}
 						readOnly
+						placeholder="Invite link"
 						value="https://acme.dev/join/7fk2"
 					/>
 					<InputGroupAddon align="inline-end">

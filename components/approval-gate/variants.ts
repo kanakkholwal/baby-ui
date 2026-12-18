@@ -110,6 +110,7 @@ export type ApprovalLabels = Record<ApprovalStatus, string> &
 		cancel: string;
 		back: string;
 		args: string;
+		argsPlaceholder: string;
 		confirmPrompt: string;
 		confirmApprove: string;
 		reason: string;
@@ -136,6 +137,7 @@ export const APPROVAL_LABELS: ApprovalLabels = {
 	cancel: "Cancel",
 	back: "Back",
 	args: "Arguments",
+	argsPlaceholder: '{ "key": "value" }',
 	confirmPrompt:
 		"This action is high risk and cannot be undone by the agent. Approve it?",
 	confirmApprove: "Yes, approve",

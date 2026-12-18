@@ -38,7 +38,7 @@ export const calendar = defineComponent({
 	slug: "calendar",
 	name: "Calendar",
 	description:
-		"Date grid with month and year grids, direction-aware paging and shadcn's API.",
+		"Date grid with month and year views, paging that slides the way it travels, and full keyboard navigation.",
 	category: "base",
 	status: "stable",
 	props: [

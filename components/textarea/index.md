@@ -1,6 +1,6 @@
 ---
 title: Textarea
-description: Multi-line field that can grow with its content instead of scrolling.
+description: Multi-line text field that can grow with its content up to a row limit, then scroll.
 component: textarea
 category: base
 tags: [textarea, form, multiline]

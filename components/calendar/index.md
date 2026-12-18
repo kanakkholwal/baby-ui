@@ -1,6 +1,6 @@
 ---
 title: Calendar
-description: Date grid with month and year dropdowns, keyboard navigation and shadcn's API.
+description: Date grid with month and year views, paging that slides the way it travels, and full keyboard navigation.
 component: calendar
 category: base
 tags: [calendar, date, date picker, form]

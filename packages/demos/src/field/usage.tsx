@@ -7,6 +7,7 @@ export function Example({ error }: { error?: string }) {
 			<Input
 				id="email"
 				type="email"
+				placeholder="you@company.com"
 				aria-invalid={error ? true : undefined}
 				aria-describedby="email-hint email-error"
 			/>

@@ -1,6 +1,6 @@
 ---
 title: Wheel Picker
-description: "iOS-style barrel columns that flick, snap and loop, for times, dates and lists."
+description: "Barrel columns that flick, snap and loop, for times, dates and lists."
 component: wheel-picker
 category: advanced
 tags: [wheel, picker, time, scroll]

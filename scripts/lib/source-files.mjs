@@ -19,10 +19,10 @@ const SKIP = new Set([
 
 export const repoPath = (file) => relative(ROOT, file).replaceAll(sep, "/");
 
-const gated = (file, ext) =>
+const gated = (file, ext, roots) =>
 	ext.test(file) &&
 	!file.endsWith(".d.ts") &&
-	ROOTS.some((root) => file.startsWith(root + sep)) &&
+	roots.some((root) => file.startsWith(root + sep)) &&
 	!relative(ROOT, file)
 		.split(sep)
 		.some((part) => SKIP.has(part));
@@ -40,15 +40,15 @@ async function* walk(dir) {
  * Files a repo gate checks: the paths given on the command line (a git hook's staged files), or
  * every matching file under packages/, apps/ and scripts/ when none are given or with `--all`.
  */
-export async function sourceFiles(args, ext) {
+export async function sourceFiles(args, ext, roots = ROOTS) {
 	const paths = args.filter((arg) => !arg.startsWith("--"));
 	if (paths.length && !args.includes("--all")) {
 		return paths
 			.map((path) => resolve(path))
-			.filter((file) => existsSync(file) && gated(file, ext));
+			.filter((file) => existsSync(file) && gated(file, ext, roots));
 	}
 	const files = [];
-	for (const root of ROOTS)
-		for await (const file of walk(root)) if (gated(file, ext)) files.push(file);
+	for (const root of roots)
+		for await (const file of walk(root)) if (gated(file, ext, roots)) files.push(file);
 	return files;
 }

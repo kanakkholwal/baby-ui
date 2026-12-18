@@ -7,7 +7,7 @@ export const authForm = defineComponent({
 	slug: "auth-form",
 	name: "Auth Form",
 	description:
-		"Sign in or sign up with providers, a passkey, or email and a one-time code; every step and status comes from your props.",
+		"Sign in or sign up with providers, a passkey, or email and a one-time code. Every step and status comes from your props.",
 	category: "blocks",
 	status: "stable",
 	variants: variantsOf(authFormVariants, ["variant"]),

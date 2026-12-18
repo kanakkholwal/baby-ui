@@ -7,7 +7,7 @@ type Props = {
 	value?: string;
 	class?: string;
 	size?: InputSize;
-	/** `outline` (default) shows focus as the border; `ring` adds a soft halo. */
+	/** `ring` (default) adds a soft focus halo; `outline` shows focus as a crisp edge. */
 	variant?: InputVariant;
 	invalid?: boolean;
 	/** Bindable: the `<input>` element. */

@@ -8,7 +8,7 @@ export const table = defineComponent({
 	slug: "table",
 	name: "Table",
 	description:
-		"Styled semantic table primitives: Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell, TableCaption.",
+		"Semantic table parts (header, body, footer, row, head, cell, caption) with hairline row dividers and an optional bordered edge.",
 	category: "base",
 	status: "stable",
 	variants: variantsOf(tableVariants, ["variant", "density", "bordered"]),

@@ -3,8 +3,7 @@ import { defineComponent } from "@baby-ui/registry-schema";
 export const collabCard = defineComponent({
 	slug: "collab-card",
 	name: "Collab Card",
-	description:
-		"A Figma-style multiplayer canvas: wandering cursors, click bursts, live presence.",
+	description: "A multiplayer canvas: wandering cursors, click bursts and live presence.",
 	category: "blocks",
 	status: "stable",
 	demo: { mode: "auto", frame: "md" },

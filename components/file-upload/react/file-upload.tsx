@@ -12,9 +12,11 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { Button } from "../../button/react/button";
 import { FieldError } from "../../field/react/field";
 import { cn } from "../../lib/cn";
 import { transitionMs } from "../../lib/motion";
+import { Progress } from "../../progress/react/progress";
 import {
 	FILE_UPLOAD_LABELS,
 	type FileRejection,
@@ -31,6 +33,8 @@ import {
 import {
 	FILE_GLYPHS,
 	FILE_SHEET,
+	FILE_UPLOAD_ACTION_SIZE,
+	FILE_UPLOAD_PROGRESS_SIZE,
 	type FileKind,
 	type FileUploadSize,
 	type FileUploadStatus,
@@ -38,6 +42,7 @@ import {
 	fileKind,
 	fileLabel,
 	fileUpload,
+	isCompactZone,
 } from "../variants";
 
 export type {
@@ -84,6 +89,10 @@ export interface FileUploadProps extends Omit<ComponentProps<"div">, "onDrop"> {
 	onFilesAdded: (files: File[]) => void;
 	/** Files turned away by `accept`, `maxSize` or `maxFiles`; FileUploadError lists them too. */
 	onReject?: (rejections: FileRejection[]) => void;
+	/** Controlled refusals from the last drop or pick; pass `[]` to clear FileUploadError. */
+	rejections?: FileRejection[];
+	/** Every drop or pick sets the refusals, `[]` when all were accepted. */
+	onRejectionsChange?: (rejections: FileRejection[]) => void;
 	/** Same syntax as the input attribute: `"image/*,.pdf"`. */
 	accept?: string;
 	/** Largest file in bytes. */
@@ -104,6 +113,8 @@ export function FileUpload({
 	files,
 	onFilesAdded,
 	onReject,
+	rejections: rejectionsProp,
+	onRejectionsChange,
 	accept,
 	maxSize,
 	maxFiles,
@@ -122,7 +133,8 @@ export function FileUpload({
 	const input = useRef<HTMLInputElement>(null);
 	const zone = useRef<HTMLButtonElement>(null);
 	const [dragging, setDragging] = useState(false);
-	const [rejections, setRejections] = useState<FileRejection[]>([]);
+	const [rejectionsState, setRejections] = useState<FileRejection[]>([]);
+	const rejections = rejectionsProp ?? rejectionsState;
 	const previews = usePreviews(files);
 
 	function take(list: FileList | null) {
@@ -134,6 +146,7 @@ export function FileUpload({
 			current: files.length,
 		});
 		setRejections(rejected);
+		onRejectionsChange?.(rejected);
 		if (rejected.length) {
 			onReject?.(rejected);
 			// Restart the shake on every refusal.
@@ -211,10 +224,13 @@ export function FileUploadDropzone({
 	...props
 }: FileUploadDropzoneProps) {
 	const ctx = useUpload("FileUploadDropzone");
-	const s = fileUpload({ variant: ctx.variant, size: ctx.size });
-	const compact =
-		ctx.variant === "inline" ||
-		(ctx.compactAt !== undefined && ctx.files.length >= ctx.compactAt && !ctx.dragging);
+	const compact = isCompactZone(
+		ctx.variant,
+		ctx.files.length,
+		ctx.dragging,
+		ctx.compactAt,
+	);
+	const s = fileUpload({ variant: ctx.variant, size: ctx.size, compact });
 
 	return (
 		<button
@@ -240,6 +256,11 @@ export function FileUploadDropzone({
 				e.preventDefault();
 				ctx.setDragging(false);
 				ctx.take(e.dataTransfer.files);
+			}}
+			onPaste={(e) => {
+				if (!e.clipboardData.files.length) return;
+				e.preventDefault();
+				ctx.take(e.clipboardData.files);
 			}}
 			{...props}
 		>
@@ -303,7 +324,7 @@ export interface FileUploadItemProps extends Omit<ComponentProps<"li">, "childre
 	onRetry?: () => void;
 }
 
-/** One file row: thumbnail, name, state, and a progress bar that folds away once done. */
+/** One file row: thumbnail, name, state, and a progress bar that turns green once done. */
 export function FileUploadItem({
 	file: item,
 	onRemove,
@@ -350,7 +371,7 @@ export function FileUploadItem({
 			className={cn(s.item(), className)}
 			{...props}
 		>
-			{/* The clip folds to 0; the row's own padding and border could not. */}
+			{/* The clip folds to 0; the row's own padding could not. */}
 			<div className="min-h-0 overflow-hidden">
 				<div className={s.row()}>
 					<span aria-hidden className={s.thumb()}>
@@ -360,8 +381,8 @@ export function FileUploadItem({
 							<KindIcon kind={fileKind(name, item.file.type)} />
 						)}
 					</span>
-					<span className={s.body()}>
-						<span className={s.line()}>
+					<div className={s.body()}>
+						<div className={s.line()}>
 							<span className={s.copy()}>
 								<span className={s.name()} title={name}>
 									{name}
@@ -374,42 +395,39 @@ export function FileUploadItem({
 									<span className="sr-only">{labels[statusLabel(status)]}</span>
 								</span>
 								{status === "error" && onRetry ? (
-									<button
-										type="button"
+									<Button
+										variant="ghost"
+										size={FILE_UPLOAD_ACTION_SIZE[size]}
+										roundness="full"
 										aria-label={`${labels.retry} ${name}`}
-										className={s.action()}
 										onClick={onRetry}
 									>
 										<RetryIcon />
-									</button>
+									</Button>
 								) : null}
 								{onRemove ? (
-									<button
-										type="button"
+									<Button
+										variant="ghost"
+										size={FILE_UPLOAD_ACTION_SIZE[size]}
+										roundness="full"
 										aria-label={`${labels.remove} ${name}`}
-										className={s.action()}
 										disabled={leaving}
 										onClick={() => setLeaving(true)}
 									>
 										<CloseIcon />
-									</button>
+									</Button>
 								) : null}
 							</span>
-						</span>
-						<span
-							role="progressbar"
-							aria-label={`${name}, ${labels[statusLabel(status)]}`}
-							aria-valuemin={0}
-							aria-valuemax={100}
-							aria-valuenow={Math.round(done ? 100 : clamped)}
-							className={s.progress()}
-						>
-							<span
-								className={s.bar()}
-								style={{ scale: `${(done ? 100 : clamped) / 100} 1` }}
+						</div>
+						<div className={s.progress()}>
+							<Progress
+								value={done ? 100 : clamped}
+								size={FILE_UPLOAD_PROGRESS_SIZE[size]}
+								tone={done ? "success" : "default"}
+								label={`${name}, ${labels[statusLabel(status)]}`}
 							/>
-						</span>
-					</span>
+						</div>
+					</div>
 				</div>
 			</div>
 		</li>
@@ -478,7 +496,7 @@ function KindIcon({ kind }: { kind: FileKind }) {
 	);
 }
 
-/** A swapped-in glyph for the state: a file, a spinner, a check or a warning. */
+/** A swapped-in glyph for the state: a clock, a spinner, a check or a warning. */
 function StatusIcon({ status }: { status: FileUploadStatus }) {
 	return (
 		<svg
@@ -508,7 +526,8 @@ function StatusIcon({ status }: { status: FileUploadStatus }) {
 				<path d="M21 12a9 9 0 1 1-6.219-8.56" />
 			) : (
 				<>
-					<path d={FILE_SHEET} />
+					<circle cx="12" cy="12" r="10" />
+					<path d="M12 7v5l3 2" />
 				</>
 			)}
 		</svg>

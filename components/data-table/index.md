@@ -1,6 +1,6 @@
 ---
 title: Data Table
-description: Composable parts over TanStack Table core, with virtualized rows, async states, pagination and infinite loading.
+description: Composable table parts with sorting, selection, virtualized rows, async states, pagination and infinite loading.
 component: data-table
 category: base
 tags: [data table, datagrid, tanstack table, virtualized, infinite scroll, pagination]

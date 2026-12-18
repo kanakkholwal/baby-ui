@@ -3,7 +3,8 @@ import { defineComponent } from "@baby-ui/registry-schema";
 export const textarea = defineComponent({
 	slug: "textarea",
 	name: "Textarea",
-	description: "Multi-line field that can grow with its content instead of scrolling.",
+	description:
+		"Multi-line text field that can grow with its content up to a row limit, then scroll.",
 	category: "base",
 	status: "stable",
 	props: [

@@ -210,6 +210,7 @@ export function PropertyPanelRow({
 				<Input
 					id={id}
 					size="sm"
+					placeholder={field.placeholder ?? field.label}
 					value={text}
 					onChange={(event) => onChange(event.currentTarget.value)}
 				/>

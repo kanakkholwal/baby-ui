@@ -47,7 +47,7 @@ export const tabs = defineComponent({
 			name: "orientation",
 			type: '"horizontal" | "vertical"',
 			description:
-				"Vertical stacks the triggers, grows the list with them and moves arrow keys to up and down. Underline and enclosed drop their edge marker when vertical.",
+				"Vertical stacks the triggers, grows the list with them and moves arrow keys to up and down. Underline becomes a start-edge rail and enclosed opens into a panel on the end side.",
 			default: "horizontal",
 			control: { kind: "select", options: ["horizontal", "vertical"] },
 		},

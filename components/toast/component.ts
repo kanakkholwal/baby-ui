@@ -3,7 +3,8 @@ import { defineComponent } from "@baby-ui/registry-schema";
 export const toast = defineComponent({
 	slug: "toast",
 	name: "Toast",
-	description: "A styled stack on sonner: one Toaster, then toast() from anywhere.",
+	description:
+		"A stacked notification queue: mount one Toaster, then call toast() from anywhere.",
 	category: "base",
 	status: "stable",
 	props: [

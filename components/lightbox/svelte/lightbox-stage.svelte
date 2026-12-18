@@ -1,7 +1,8 @@
 <script lang="ts">
+import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import { cn } from "../../lib/cn";
-import { playMorph, playSlide } from "../morph";
+import { playMorph, playSlide, playSlideOut, playZoom } from "../morph";
 import { lightbox } from "../variants";
 import { wheelFactor } from "../zoom";
 import { getLightbox } from "./context.svelte";
@@ -17,24 +18,63 @@ let img = $state<HTMLImageElement>();
 let arrived = false;
 let lastIndex = viewer.index;
 
-// The first picture flies out of its thumbnail; later ones slide in from the side they came from.
+/** The picture being paged away from, frozen at its last size and view while it slides out. */
+type Ghost = { src: string; w: number; h: number; transform: string; direction: 1 | -1 };
+let ghost = $state<Ghost | null>(null);
+let shown: Ghost | null = null;
+
+// The first picture flies out of its thumbnail (or rises in without one); later ones slide in.
 $effect(() => {
 	if (!loaded || !img) return;
 	if (!arrived) {
 		arrived = true;
 		const from = viewer.thumbOrigin(viewer.index);
 		if (from) playMorph(img, from, "in");
+		else playZoom(img, "in");
 	} else playSlide(img, viewer.index >= lastIndex ? 1 : -1);
 	lastIndex = viewer.index;
 });
 
-// Closing sends the fitted picture back into its thumbnail while the viewer fades.
+// Paging keeps the old picture as a ghost that slides out the other way; read before the DOM swaps.
+$effect.pre(() => {
+	const src = viewer.image?.src;
+	const direction = viewer.index >= lastIndex ? 1 : -1;
+	if (shown && src && shown.src !== src && arrived) ghost = { ...shown, direction };
+	shown = src
+		? {
+				src,
+				w: viewer.base.w,
+				h: viewer.base.h,
+				transform: `translate(${viewer.view.x}px, ${viewer.view.y}px) scale(${viewer.view.scale})`,
+				direction,
+			}
+		: null;
+});
+
+const slideOut: Attachment<HTMLImageElement> = (el) => {
+	let live = true;
+	const direction = untrack(() => ghost?.direction ?? 1);
+	playSlideOut(el, direction).then(() => {
+		if (live) ghost = null;
+	});
+	return () => {
+		live = false;
+	};
+};
+
+// Closing sends the fitted picture back into its thumbnail, or sinks it, while the viewer fades.
 let wasOpen = viewer.open;
 $effect.pre(() => {
 	const open = viewer.open;
-	if (wasOpen && !open && img && arrived && viewer.view.scale <= 1) {
-		const to = viewer.thumbOrigin(viewer.index);
-		if (to) playMorph(img, to, "out");
+	if (wasOpen && !open) {
+		ghost = null;
+		shown = null;
+		if (img && arrived && viewer.view.scale <= 1) {
+			const to = viewer.thumbOrigin(viewer.index);
+			if (to) playMorph(img, to, "out");
+			else playZoom(img, "out");
+		}
+		arrived = false;
 	}
 	wasOpen = open;
 });
@@ -119,6 +159,22 @@ function ondblclick(event: MouseEvent) {
 	onpointercancel={endDrag}
 	{ondblclick}
 >
+	{#if ghost}
+		{#key ghost.src}
+			<img
+				{@attach slideOut}
+				src={ghost.src}
+				alt=""
+				aria-hidden="true"
+				draggable="false"
+				data-loaded=""
+				style:width={ghost.w ? `${ghost.w}px` : undefined}
+				style:height={ghost.h ? `${ghost.h}px` : undefined}
+				style:transform={ghost.transform}
+				class={cn(styles.image(), "pointer-events-none")}
+			/>
+		{/key}
+	{/if}
 	{#if viewer.image}
 		{#key viewer.image.src}
 			<img

@@ -1,6 +1,6 @@
 ---
 title: Drawer
-description: "Draggable sheet on vaul, with snap points, an inset surface and the same rim as Dialog."
+description: "Draggable sheet with snap points, an inset surface and the same rim as Dialog."
 component: drawer
 category: base
 tags: [drawer, sheet, bottom sheet, vaul]

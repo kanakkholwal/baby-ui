@@ -8,6 +8,7 @@ let {
 	value = $bindable(""),
 	onValueChange,
 	label = "Email text",
+	placeholder = "Write your email",
 	class: classProp,
 	children,
 }: {
@@ -15,6 +16,8 @@ let {
 	value?: string;
 	onValueChange?: (value: string) => void;
 	label?: string;
+	/** Shown in the editor once the text is cleared. */
+	placeholder?: string;
 	class?: string;
 	/** Shown after the text while it is not being edited, such as a link. */
 	children?: Snippet;
@@ -51,6 +54,7 @@ function keydown(event: KeyboardEvent) {
 			size="sm"
 			variant="soft"
 			aria-label={label}
+			{placeholder}
 			class={ctx.styles.editor()}
 			onblur={() => ctx.setEditing(false)}
 			onkeydown={keydown}

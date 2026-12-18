@@ -117,6 +117,7 @@ export function FieldDemo({ props }: { props: Props }) {
 						<Input
 							id="signup-name"
 							autoComplete="name"
+							placeholder="Ada Lovelace"
 							value={values.name}
 							onChange={(e) => set("name")(e.currentTarget.value)}
 							aria-invalid={errors.name ? true : undefined}
@@ -157,6 +158,7 @@ export function FieldDemo({ props }: { props: Props }) {
 								id="signup-password"
 								type={showPassword ? "text" : "password"}
 								autoComplete="new-password"
+								placeholder="At least 8 characters"
 								value={values.password}
 								onChange={(e) => set("password")(e.currentTarget.value)}
 								aria-invalid={errors.password ? true : undefined}

@@ -275,12 +275,15 @@ export function EmailDraftMessage({
 	value,
 	onValueChange,
 	label = "Email text",
+	placeholder = "Write your email",
 	className,
 	children,
 }: {
 	value: string;
 	onValueChange: (value: string) => void;
 	label?: string;
+	/** Shown in the editor once the text is cleared. */
+	placeholder?: string;
 	className?: string;
 	/** Shown after the text while it is not being edited, such as a link. */
 	children?: ReactNode;
@@ -308,6 +311,7 @@ export function EmailDraftMessage({
 					size="sm"
 					variant="soft"
 					aria-label={label}
+					placeholder={placeholder}
 					value={value}
 					className={styles.editor()}
 					onChange={(event) => onValueChange(event.currentTarget.value)}

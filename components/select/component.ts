@@ -57,6 +57,14 @@ export const select = defineComponent({
 				options: ["top", "right", "bottom", "left"],
 			},
 		},
+		{
+			name: "alignItemWithTrigger",
+			type: "boolean",
+			description:
+				"SelectContent: opens over the trigger with the selected option centred on it, its text over the value. Ignores `side`.",
+			default: false,
+			control: { kind: "boolean" },
+		},
 	],
 	motion: {
 		springs: [],

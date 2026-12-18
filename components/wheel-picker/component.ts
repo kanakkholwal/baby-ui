@@ -6,8 +6,7 @@ const ROWS = ["3", "5", "7"];
 export const wheelPicker = defineComponent({
 	slug: "wheel-picker",
 	name: "Wheel Picker",
-	description:
-		"iOS-style barrel columns that flick, snap and loop, for times, dates and lists.",
+	description: "Barrel columns that flick, snap and loop, for times, dates and lists.",
 	category: "advanced",
 	status: "stable",
 	variants: variantsOf(wheelPickerVariants, ["rows"]),

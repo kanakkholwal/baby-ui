@@ -56,7 +56,13 @@ export function PropertyPanelDemo({ props }: { props: Props }) {
 				<PropertyPanelGroupContent>
 					<Field orientation="horizontal" size="sm">
 						<FieldLabel htmlFor="panel-width">Width</FieldLabel>
-						<Input id="panel-width" size="sm" defaultValue="1280" inputMode="numeric" />
+						<Input
+							id="panel-width"
+							size="sm"
+							defaultValue="1280"
+							placeholder="Auto"
+							inputMode="numeric"
+						/>
 					</Field>
 					<Field orientation="horizontal" size="sm">
 						<FieldLabel>Align</FieldLabel>

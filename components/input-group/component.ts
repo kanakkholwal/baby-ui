@@ -4,7 +4,7 @@ export const inputGroup = defineComponent({
 	slug: "input-group",
 	name: "Input Group",
 	description:
-		"An input or textarea with icons, text or buttons docked inside its border, sharing one focus ring.",
+		"An input or textarea with icons, text or buttons docked inside one frame, with one focus edge for the whole group.",
 	category: "base",
 	status: "stable",
 	variants: {

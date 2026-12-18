@@ -518,6 +518,7 @@ const FORMATS: ColorFormat[] = ["hsv", "hsl", "rgb"];
 				aria-invalid={invalid || parsed === null || undefined}
 				spellcheck={false}
 				autocomplete="off"
+				placeholder="#RRGGBB"
 				value={draft ?? preview.toUpperCase()}
 				oninput={(e) => (draft = e.currentTarget.value)}
 				onblur={() => (parsed ? commitHex(parsed) : (draft = null))}
@@ -538,6 +539,7 @@ const FORMATS: ColorFormat[] = ["hsv", "hsl", "rgb"];
 				invalid={invalid || parsed === null}
 				spellcheck={false}
 				autocomplete="off"
+				placeholder="#RRGGBB"
 				value={draft ?? preview.toUpperCase()}
 				oninput={(e) => (draft = e.currentTarget.value)}
 				onblur={() => (parsed ? commitHex(parsed) : (draft = null))}

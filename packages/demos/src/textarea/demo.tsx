@@ -23,6 +23,7 @@ export function TextareaDemo({ props }: { props: Props }) {
 			<FieldLabel htmlFor={id}>Message</FieldLabel>
 			<Textarea
 				id={id}
+				placeholder="Tell us what you think"
 				value={value}
 				onChange={(e) => setValue(e.currentTarget.value)}
 				aria-describedby={`${id}-description`}

@@ -1,5 +1,7 @@
 <script lang="ts">
 import Badge from "../../badge/svelte/badge.svelte";
+import Checkbox from "../../checkbox/svelte/checkbox.svelte";
+import type { CheckboxSize } from "../../checkbox/svelte/variants";
 import Command from "../../command/svelte/command.svelte";
 import CommandEmpty from "../../command/svelte/command-empty.svelte";
 import CommandGroup from "../../command/svelte/command-group.svelte";
@@ -89,6 +91,13 @@ const allSelected = $derived.by(() => {
 	return enabled.length > 0 && enabled.every((o) => value.includes(o.value));
 });
 const chipSize = $derived(MULTI_SELECT_CHIP[size]);
+// Each row draws a Checkbox, one step per field size; the row owns focus and the click.
+const BOX_SIZE: Record<MultiSelectSize, CheckboxSize> = {
+	sm: "sm",
+	default: "default",
+	lg: "default",
+	xl: "lg",
+};
 
 function set(next: string[]) {
 	value = next;
@@ -101,12 +110,6 @@ function removeLast() {
 }
 </script>
 
-<!-- Always mounted: the tick draws in when the row is chosen and back out when it is not. -->
-{#snippet checkIcon(on: boolean)}
-	<svg viewBox="0 0 14 14" fill="none" aria-hidden="true" data-on={on} class={s.check()}>
-		<path d="M3 7.4 5.6 10 11 4.2" pathLength="1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-	</svg>
-{/snippet}
 
 <Popover bind:open>
 	<div
@@ -132,7 +135,7 @@ function removeLast() {
 			</Badge>
 		{/each}
 		{#if hidden > 0}
-			<Badge size={chipSize} variant="outline" class="pop-in">{labels.more.split("{count}")[0]}<RollingDigits value={hidden} startOnView={false} />{labels.more.split("{count}")[1]}</Badge>
+			<Badge size={chipSize} variant="outline" class={s.more()}>{labels.more.split("{count}")[0]}<RollingDigits value={hidden} startOnView={false} />{labels.more.split("{count}")[1]}</Badge>
 		{/if}
 		<PopoverTrigger
 			{id}
@@ -158,7 +161,7 @@ function removeLast() {
 			</svg>
 		</PopoverTrigger>
 		{#if clearable && value.length > 0 && !disabled}
-			<button type="button" aria-label={labels.clear} class={s.clear()} onclick={() => set([])}>
+			<button type="button" data-slot="multi-select-clear" aria-label={labels.clear} class={s.clear()} onclick={() => set([])}>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 					<path d="M18 6 6 18M6 6l12 12" />
 				</svg>
@@ -189,10 +192,8 @@ function removeLast() {
 							class={s.item()}
 							onSelect={() => toggle(option.value)}
 						>
-							<span class="flex min-w-0 items-center gap-2">
-								<span aria-hidden="true" data-checked={checked} class={s.box()}>
-									{@render checkIcon(checked)}
-								</span>
+							<span class="flex min-w-0 items-center gap-2.5">
+								<Checkbox {checked} size={BOX_SIZE[size]} aria-hidden={true} tabindex={-1} class={s.box()} />
 								<span class="truncate">{option.label}</span>
 								{#if checked}<span class="sr-only">, {labels.selected}</span>{/if}
 							</span>

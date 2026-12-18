@@ -1,6 +1,6 @@
 ---
 title: License Key
-description: "A masked registry token with reveal, copy and a confirmed regenerate, plus the components.json and .env setup for shadcn and shadcn-svelte."
+description: "A registry token built from parts: a masked key that rolls in on reveal and shimmers while rotating, copy, seats and dates, a confirmed regenerate, and numbered setup steps."
 component: license-key
 category: blocks
 tags: [license, api key, token, registry, shadcn, settings]

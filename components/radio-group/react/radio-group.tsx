@@ -51,8 +51,7 @@ export function RadioGroup({
 	const root = useRef<HTMLDivElement>(null);
 	const pill = useRef<HTMLSpanElement>(null);
 	useLayoutEffect(() => {
-		if ((variant !== "list" && variant !== "segmented") || !root.current || !pill.current)
-			return;
+		if (variant !== "list" || !root.current || !pill.current) return;
 		return attachRadioPill(root.current, pill.current);
 	}, [variant]);
 	return (
@@ -72,7 +71,7 @@ export function RadioGroup({
 			{...props}
 		>
 			<RadioGroupItemVariantCtx.Provider value={itemVariant}>
-				{variant === "list" || variant === "segmented" ? (
+				{variant === "list" ? (
 					<span ref={pill} aria-hidden className={radioGroup({ variant, size }).pill()} />
 				) : null}
 				{children}

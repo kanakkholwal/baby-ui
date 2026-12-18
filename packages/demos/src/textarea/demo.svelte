@@ -22,6 +22,7 @@ let value = $state(
 	<FieldLabel for={id}>Message</FieldLabel>
 	<Textarea
 		{id}
+		placeholder="Tell us what you think"
 		bind:value
 		aria-describedby="{id}-description"
 		size={p.size ?? "default"}

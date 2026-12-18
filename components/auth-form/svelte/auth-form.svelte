@@ -163,7 +163,7 @@ function submit(event: SubmitEvent) {
 						<div class={s.foldInner()}>
 							<Field data-invalid={Boolean(problems.name)}>
 								<FieldLabel for="{uid}-name">Full name</FieldLabel>
-								<Input id="{uid}-name" autocomplete="name" bind:value={name} invalid={Boolean(problems.name)} />
+								<Input id="{uid}-name" autocomplete="name" placeholder="Your full name" bind:value={name} invalid={Boolean(problems.name)} />
 								{#if problems.name}<FieldError>{problems.name}</FieldError>{/if}
 							</Field>
 						</div>

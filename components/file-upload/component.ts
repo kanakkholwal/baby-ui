@@ -5,7 +5,7 @@ export const fileUpload = defineComponent({
 	slug: "file-upload",
 	name: "File Upload",
 	description:
-		"Composable upload: a drop zone with type, size and count checks, and file rows with progress, retry and remove. You own the upload.",
+		"Drop, paste or browse files into a checked list with per-file progress, retry and remove. You run the upload; it renders the state.",
 	category: "base",
 	status: "beta",
 	variants: variantsOf(fileUploadVariants, ["variant", "size"]),
@@ -30,16 +30,24 @@ export const fileUpload = defineComponent({
 			name: "variant",
 			type: '"default" | "inline"',
 			description:
-				"FileUpload: `default` is a roomy drop zone over the list; `inline` is a slim bar from the start, for forms.",
+				"FileUpload: `default` is a roomy drop zone that folds at `compactAt`; `inline` is the slim bar from the start, for forms.",
 			default: "default",
 			control: { kind: "select", options: ["default", "inline"] },
 		},
 		{
 			name: "size",
-			type: '"sm" | "default"',
-			description: "FileUpload: drop zone padding and thumbnail size.",
+			type: '"sm" | "default" | "lg"',
+			description:
+				"FileUpload: scales the zone, its Browse button, each row, thumbnail, actions and bar together.",
 			default: "default",
-			control: { kind: "select", options: ["sm", "default"] },
+			control: { kind: "select", options: ["sm", "default", "lg"] },
+		},
+		{
+			name: "rejections",
+			type: '{ file: File; reason: "type" | "size" | "count" }[]',
+			description:
+				"FileUpload: controlled refusals shown by FileUploadError; pair with `onRejectionsChange`, pass `[]` to clear.",
+			control: { kind: "none" },
 		},
 		{
 			name: "disabled",
@@ -91,6 +99,10 @@ export const fileUpload = defineComponent({
 	a11y: {
 		keyboard: [
 			{ keys: ["Enter", "Space"], action: "On the drop zone, opens the file picker" },
+			{
+				keys: ["Ctrl", "V"],
+				action: "On the focused drop zone, adds files from the clipboard",
+			},
 			{ keys: ["Tab"], action: "Reaches each row's retry and remove" },
 		],
 		notes: [
@@ -106,11 +118,11 @@ export const fileUpload = defineComponent({
 		reducedMotion:
 			"Rows appear and leave without folding, bars jump to each value, and a refused drop does not shake.",
 		behaviour: [
-			"Drag-over firms the zone's edge and lifts its icon 2px over 150ms.",
+			"Hover tints the zone 3%; drag-over also firms its edge and lifts its icon 2px over 150ms.",
 			"A refused drop shakes the zone for 240ms beside its error.",
 			"New rows open from 0fr and rise from 8px below over 200ms; a removed row lifts 6px and folds shut over 150ms before onRemove runs.",
-			"The bar fills by scale over 250ms and stays, in the success colour, once the upload is done; a changed status icon rises in from 4px below over 150ms.",
-			"With compactAt or the inline variant, the zone folds to a slim bar; a drag opens it again.",
+			"The Progress bar fills on its snappy spring and stays, in the success tone, once the upload is done; a changed status icon rises in from 4px below over 150ms.",
+			"At compactAt the zone glides its height down to the slim bar over 200ms; a drag opens it again. The inline variant stays slim.",
 		],
 	},
 	guidance: {

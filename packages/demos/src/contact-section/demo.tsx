@@ -63,7 +63,13 @@ export function ContactSectionDemo({ props }: { props: Record<string, unknown> }
 				<FieldGroup>
 					<Field>
 						<FieldLabel htmlFor="contact-name">Full name</FieldLabel>
-						<Input id="contact-name" name="name" autoComplete="name" required />
+						<Input
+							id="contact-name"
+							name="name"
+							autoComplete="name"
+							placeholder="Ada Lovelace"
+							required
+						/>
 					</Field>
 					<Field>
 						<FieldLabel htmlFor="contact-email">Work email</FieldLabel>
@@ -72,6 +78,7 @@ export function ContactSectionDemo({ props }: { props: Record<string, unknown> }
 							name="email"
 							type="email"
 							autoComplete="email"
+							placeholder="you@company.com"
 							required
 						/>
 					</Field>
@@ -87,7 +94,13 @@ export function ContactSectionDemo({ props }: { props: Record<string, unknown> }
 					</Field>
 					<Field>
 						<FieldLabel htmlFor="contact-message">Message</FieldLabel>
-						<Textarea id="contact-message" name="message" rows={4} required />
+						<Textarea
+							id="contact-message"
+							name="message"
+							rows={4}
+							placeholder="What are you building, and how can we help?"
+							required
+						/>
 					</Field>
 				</FieldGroup>
 				<Button type="submit">{copy.form.submit}</Button>

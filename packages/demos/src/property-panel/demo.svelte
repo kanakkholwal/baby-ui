@@ -40,7 +40,7 @@ let blur = $state(24);
 		<PropertyPanelGroupContent>
 			<Field orientation="horizontal" size="sm">
 				<FieldLabel for="panel-width">Width</FieldLabel>
-				<Input id="panel-width" size="sm" value="1280" inputmode="numeric" />
+				<Input id="panel-width" size="sm" value="1280" placeholder="Auto" inputmode="numeric" />
 			</Field>
 			<Field orientation="horizontal" size="sm">
 				<FieldLabel>Align</FieldLabel>

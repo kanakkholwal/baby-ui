@@ -38,6 +38,7 @@ const form = createForm(() => ({
 						<Input
 							{...control}
 							autocomplete="name"
+							placeholder="Ada Lovelace"
 							value={field.state.value}
 							oninput={(e) => field.handleChange(e.currentTarget.value)}
 						/>
@@ -57,6 +58,7 @@ const form = createForm(() => ({
 							{...control}
 							type="email"
 							autocomplete="email"
+							placeholder="you@company.com"
 							value={field.state.value}
 							oninput={(e) => field.handleChange(e.currentTarget.value)}
 						/>

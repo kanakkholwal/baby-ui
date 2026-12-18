@@ -1,6 +1,6 @@
 ---
 title: Form
-description: Field parts wired to TanStack Form, so ids, invalid state, errors and submit are handled for you.
+description: "Form field parts: label, control, description and errors linked by id, with validation, invalid state and submit handled."
 component: form
 category: base
 tags: [form, tanstack form, validation, zod, standard schema]

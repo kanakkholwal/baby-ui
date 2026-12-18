@@ -55,14 +55,55 @@ export function playMorph(img: HTMLElement, origin: Origin, direction: "in" | "o
 	});
 }
 
-/** A short slide in the direction of travel when the picture changes. */
-export function playSlide(img: HTMLElement, direction: 1 | -1) {
+/** With no thumbnail to fly from, the picture rises from 0.96 as the viewer fades in, and sinks back out. */
+export function playZoom(img: HTMLElement, direction: "in" | "out") {
 	if (reduced()) return;
 	const t = tokens(img);
 	const rest = getComputedStyle(img).transform;
-	const base = rest === "none" ? "" : rest;
-	img.animate(
-		[{ transform: `translate(${direction * 48}px, 0px) ${base}` }, { transform: rest }],
-		{ duration: t.close, easing: t.easing, fill: "backwards" },
+	const away = { transform: `${rest === "none" ? "" : rest} scale(0.96)`, opacity: 0 };
+	const home = { transform: rest, opacity: 1 };
+	img.animate(direction === "in" ? [away, home] : [home, away], {
+		duration: direction === "in" ? t.open : t.close,
+		easing: t.easing,
+		fill: direction === "in" ? "backwards" : "forwards",
+	});
+}
+
+// How far a picture travels when the viewer pages; 72px reads as travel without a full carousel.
+const SLIDE_PX = 72;
+
+function slideFrames(img: HTMLElement, offset: number) {
+	const rest = getComputedStyle(img).transform;
+	return {
+		away: {
+			transform: `translate(${offset}px, 0px) ${rest === "none" ? "" : rest}`,
+			opacity: 0,
+			filter: "blur(4px)",
+		},
+		home: { transform: rest, opacity: 1, filter: "blur(0px)" },
+	};
+}
+
+/** The new picture slides in from the side it came from with a short blur-fade. */
+export function playSlide(img: HTMLElement, direction: 1 | -1) {
+	if (reduced()) return;
+	const t = tokens(img);
+	const { away, home } = slideFrames(img, direction * SLIDE_PX);
+	img.animate([away, home], { duration: t.open, easing: t.easing, fill: "backwards" });
+}
+
+/** The old picture leaves the other way; resolves when it has gone so the caller can drop it. */
+export function playSlideOut(img: HTMLElement, direction: 1 | -1): Promise<void> {
+	if (reduced()) return Promise.resolve();
+	const t = tokens(img);
+	const { away, home } = slideFrames(img, -direction * SLIDE_PX);
+	const run = img.animate([home, away], {
+		duration: t.close,
+		easing: t.easing,
+		fill: "forwards",
+	});
+	return run.finished.then(
+		() => undefined,
+		() => undefined,
 	);
 }

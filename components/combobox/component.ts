@@ -4,7 +4,7 @@ export const combobox = defineComponent({
 	slug: "combobox",
 	name: "Combobox",
 	description:
-		"A Popover whose content is a Command: searchable selection, shadcn/ui's own recipe.",
+		"Searchable single-choice picker: a field-sized trigger opens a filterable list with the same rows as Select.",
 	category: "base",
 	status: "stable",
 	props: [

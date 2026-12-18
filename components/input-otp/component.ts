@@ -4,7 +4,7 @@ export const inputOtp = defineComponent({
 	slug: "input-otp",
 	name: "Input OTP",
 	description:
-		"One-time-code field with a ring that glides between slots, staggered paste, verifying and verified states, and native paste and autofill.",
+		"One-time-code field: a ring glides between slots, paste and autofill fill them in a stagger, and verifying and verified states are built in.",
 	category: "base",
 	status: "stable",
 	props: [

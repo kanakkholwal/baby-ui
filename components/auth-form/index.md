@@ -1,6 +1,6 @@
 ---
 title: Auth Form
-description: "Sign in or sign up with providers, a passkey, or email and a one-time code; every step and status comes from your props."
+description: "Sign in or sign up with providers, a passkey, or email and a one-time code. Every step and status comes from your props."
 component: auth-form
 category: blocks
 tags: [auth, sign in, sign up, login, otp, passkey, sso, form]

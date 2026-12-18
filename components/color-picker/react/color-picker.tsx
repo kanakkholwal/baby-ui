@@ -651,6 +651,7 @@ function HexField({
 				</label>
 				<input
 					{...hexProps}
+					placeholder="#RRGGBB"
 					aria-invalid={invalid || parsed === null || undefined}
 					className={s.rowHex()}
 				/>
@@ -668,6 +669,7 @@ function HexField({
 			<InputGroupAddon>{swatchPicker("start")}</InputGroupAddon>
 			<InputGroupInput
 				{...hexProps}
+				placeholder="#RRGGBB"
 				aria-label={label}
 				invalid={invalid || parsed === null}
 				className={s.hexInput()}

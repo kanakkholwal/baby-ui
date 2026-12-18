@@ -2,7 +2,7 @@
 import type { Snippet } from "svelte";
 import type { HTMLButtonAttributes } from "svelte/elements";
 import { cn } from "../../lib/cn";
-import { fileUpload } from "../variants";
+import { fileUpload, isCompactZone } from "../variants";
 import { fileUploadState } from "./context";
 
 let {
@@ -15,11 +15,10 @@ let {
 } = $props();
 
 const ctx = fileUploadState("FileUploadDropzone");
-const s = $derived(fileUpload({ variant: ctx.variant, size: ctx.size }));
 const compact = $derived(
-	ctx.variant === "inline" ||
-		(ctx.compactAt !== undefined && ctx.files.length >= ctx.compactAt && !ctx.dragging),
+	isCompactZone(ctx.variant, ctx.files.length, ctx.dragging, ctx.compactAt),
 );
+const s = $derived(fileUpload({ variant: ctx.variant, size: ctx.size, compact }));
 let el = $state<HTMLButtonElement>();
 $effect(() => ctx.setZone(el));
 </script>
@@ -46,6 +45,11 @@ $effect(() => ctx.setZone(el));
 		e.preventDefault();
 		ctx.setDragging(false);
 		ctx.take(e.dataTransfer?.files);
+	}}
+	onpaste={(e) => {
+		if (!e.clipboardData?.files.length) return;
+		e.preventDefault();
+		ctx.take(e.clipboardData.files);
 	}}
 	{...rest}
 >

@@ -42,7 +42,7 @@ export const commandFrame = tv({
 		// cmdk writes data-selected="true"/"false"; bits-ui writes a bare attribute.
 		item: [
 			"relative flex w-full cursor-default select-none items-center gap-2 text-left text-sm outline-none",
-			"[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+			"[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&>svg]:text-muted-foreground",
 			'data-[disabled=""]:pointer-events-none data-[disabled=""]:opacity-50 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
 		],
 		// One marker for the active row. It snaps: arrow keys repeat too fast for motion to help.
@@ -73,7 +73,7 @@ export const commandFrame = tv({
 				groupHeading: "px-2 py-1.5",
 				item: [
 					"rounded-md px-2 py-1.5 text-md",
-					'data-[selected=""]:bg-foreground/[0.06] data-[selected=""]:[&_svg]:text-foreground data-[selected=true]:bg-foreground/[0.06] data-[selected=true]:[&_svg]:text-foreground',
+					'data-[selected=""]:bg-foreground/[0.06] data-[selected=""]:[&>svg]:text-foreground data-[selected=true]:bg-foreground/[0.06] data-[selected=true]:[&>svg]:text-foreground',
 				],
 				marker: "hidden",
 				empty: "py-6",

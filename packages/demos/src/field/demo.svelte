@@ -57,6 +57,7 @@ async function submit(event: SubmitEvent) {
 				<Input
 					id="signup-name"
 					autocomplete="name"
+					placeholder="Ada Lovelace"
 					bind:value={values.name}
 					aria-invalid={errors.name ? true : undefined}
 					aria-describedby={errors.name ? "signup-name-error" : undefined}
@@ -91,6 +92,7 @@ async function submit(event: SubmitEvent) {
 						id="signup-password"
 						type={showPassword ? "text" : "password"}
 						autocomplete="new-password"
+						placeholder="At least 8 characters"
 						bind:value={values.password}
 						aria-invalid={errors.password ? true : undefined}
 						aria-describedby="signup-password-hint{errors.password ? ' signup-password-error' : ''}"

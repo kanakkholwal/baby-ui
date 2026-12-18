@@ -59,11 +59,11 @@ function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
 		<FieldGroup>
 			<Field>
 				<FieldLabel for="contact-name">Full name</FieldLabel>
-				<Input id="contact-name" name="name" autocomplete="name" required />
+				<Input id="contact-name" name="name" autocomplete="name" placeholder="Ada Lovelace" required />
 			</Field>
 			<Field>
 				<FieldLabel for="contact-email">Work email</FieldLabel>
-				<Input id="contact-email" name="email" type="email" autocomplete="email" required />
+				<Input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required />
 			</Field>
 			<Field>
 				<FieldLabel for="contact-topic">Topic</FieldLabel>
@@ -75,7 +75,13 @@ function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
 			</Field>
 			<Field>
 				<FieldLabel for="contact-message">Message</FieldLabel>
-				<Textarea id="contact-message" name="message" rows={4} required />
+				<Textarea
+					id="contact-message"
+					name="message"
+					rows={4}
+					placeholder="What are you building, and how can we help?"
+					required
+				/>
 			</Field>
 		</FieldGroup>
 		<Button type="submit">{copy.form.submit}</Button>

@@ -29,6 +29,7 @@ $effect(() => {
 			bind:this={editorEl}
 			id="{ctx.id}-editor"
 			bind:value={draft}
+			placeholder={ctx.labels.argsPlaceholder}
 			spellcheck={false}
 			aria-invalid={!parsed.ok}
 			aria-describedby={parsed.ok ? undefined : `${ctx.id}-error`}

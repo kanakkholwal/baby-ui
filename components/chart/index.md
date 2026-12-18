@@ -1,6 +1,6 @@
 ---
 title: Chart
-description: "The chart base: container, config, grid, axes, tooltip and legend, on d3 and SVG."
+description: "Chart base: container, config, grid, axes, tooltip and legend in SVG, shared by every chart."
 component: chart
 category: charts
 tags: [chart, graph, data, visualization]

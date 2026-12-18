@@ -5,7 +5,7 @@ export const form = defineComponent({
 	slug: "form",
 	name: "Form",
 	description:
-		"Field parts wired to TanStack Form: label, control, description and errors linked by id, with invalid state and submit handled for you.",
+		"Form field parts: label, control, description and errors linked by id, with validation, invalid state and submit handled.",
 	category: "base",
 	status: "beta",
 	variants: variantsOf(formVariants, ["spacing"]),

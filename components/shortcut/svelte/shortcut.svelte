@@ -32,6 +32,7 @@ let {
 let el = $state<HTMLElement>();
 // Apple glyphs on the server and first paint; the platform is only known in the browser.
 let apple = $state(true);
+let pressed = $state(false);
 $effect(() => {
 	apple = isApplePlatform();
 });
@@ -47,21 +48,31 @@ $effect(() => {
 	const onKey = (event: KeyboardEvent) => {
 		if (event.repeat || !matchesShortcut(event, combo) || shortcutBlocked(event, combo))
 			return;
+		pressed = true;
 		const owner = ontrigger ? undefined : el && shortcutOwner(el);
 		if (!ontrigger && !owner) return;
 		event.preventDefault();
 		if (ontrigger) ontrigger(event);
 		else owner?.click();
 	};
+	const release = () => {
+		pressed = false;
+	};
 	window.addEventListener("keydown", onKey);
-	return () => window.removeEventListener("keydown", onKey);
+	window.addEventListener("keyup", release);
+	window.addEventListener("blur", release);
+	return () => {
+		window.removeEventListener("keydown", onKey);
+		window.removeEventListener("keyup", release);
+		window.removeEventListener("blur", release);
+	};
 });
 </script>
 
-<span bind:this={el} data-slot="shortcut" class={cn("inline-flex items-center gap-1", classProp)}>
+<span bind:this={el} data-slot="shortcut" class={cn("inline-flex items-center gap-0.5", classProp)}>
 	<span class="sr-only">{parsed?.spoken ?? shortcut}</span>
 	{#each caps as cap, i (i)}
-		<kbd aria-hidden="true" class={shortcutCap({ variant, size })}>
+		<kbd aria-hidden="true" data-pressed={pressed || undefined} class={shortcutCap({ variant, size })}>
 			{cap}
 		</kbd>
 	{/each}

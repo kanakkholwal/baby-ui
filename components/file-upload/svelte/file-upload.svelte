@@ -19,6 +19,8 @@ let {
 	files,
 	onFilesAdded,
 	onReject,
+	rejections = $bindable([]),
+	onRejectionsChange,
 	accept,
 	maxSize,
 	maxFiles,
@@ -38,6 +40,10 @@ let {
 	onFilesAdded: (files: File[]) => void;
 	/** Files turned away by `accept`, `maxSize` or `maxFiles`; FileUploadError lists them too. */
 	onReject?: (rejections: FileRejection[]) => void;
+	/** Bindable refusals from the last drop or pick; set `[]` to clear FileUploadError. */
+	rejections?: FileRejection[];
+	/** Every drop or pick sets the refusals, `[]` when all were accepted. */
+	onRejectionsChange?: (rejections: FileRejection[]) => void;
 	/** Same syntax as the input attribute: `"image/*,.pdf"`. */
 	accept?: string;
 	/** Largest file in bytes. */
@@ -59,7 +65,6 @@ const hintId = $props.id();
 let input = $state<HTMLInputElement>();
 let zone: HTMLButtonElement | undefined;
 let dragging = $state(false);
-let rejections = $state<FileRejection[]>([]);
 
 // Object URLs for image files, revoked when a file leaves the list or on unmount.
 let cache = new Map<string, string>();
@@ -87,6 +92,7 @@ function take(list: FileList | null | undefined) {
 		current: files.length,
 	});
 	rejections = rejected;
+	onRejectionsChange?.(rejected);
 	if (rejected.length && zone) {
 		// Restart the shake on every refusal.
 		zone.dataset.nudge = "false";

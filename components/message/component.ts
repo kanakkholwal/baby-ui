@@ -8,7 +8,7 @@ export const message = defineComponent({
 	slug: "message",
 	name: "Message",
 	description:
-		"Composable chat-turn parts: group, row, avatar, content, bubble, header and footer, assembled shadcn-primitive style.",
+		"Composable chat-turn parts: group, row, avatar, content, bubble, header and footer, with a spring entrance and its own colour variant.",
 	category: "agents",
 	status: "stable",
 	variants: {

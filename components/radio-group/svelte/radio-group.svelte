@@ -47,7 +47,7 @@ setRadioGroupItemContext({
 let root = $state<HTMLElement | null>(null);
 let pill = $state<HTMLSpanElement | null>(null);
 $effect(() => {
-	if ((variant !== "list" && variant !== "segmented") || !root || !pill) return;
+	if (variant !== "list" || !root || !pill) return;
 	return attachRadioPill(root, pill);
 });
 </script>
@@ -62,6 +62,6 @@ $effect(() => {
 	data-slot="radio-group"
 	class={cn(radioGroup({ orientation, variant, size }).root(), disabled && "opacity-50", classProp)}
 >
-	{#if variant === "list" || variant === "segmented"}<span bind:this={pill} aria-hidden="true" class={radioGroup({ variant, size }).pill()}></span>{/if}
+	{#if variant === "list"}<span bind:this={pill} aria-hidden="true" class={radioGroup({ variant, size }).pill()}></span>{/if}
 	{@render children?.()}
 </RadioGroupPrimitive.Root>

@@ -203,6 +203,7 @@ export function AuthForm({
 										<Input
 											id={`${id}-name`}
 											autoComplete="name"
+											placeholder="Your full name"
 											value={details.name}
 											invalid={Boolean(problems.name)}
 											onChange={(event) => set("name", event.target.value)}

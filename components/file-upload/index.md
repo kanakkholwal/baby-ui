@@ -1,6 +1,6 @@
 ---
 title: File Upload
-description: Composable upload with a drop zone that checks type, size and count, and file rows with progress, retry and remove.
+description: Drop, paste or browse files into a checked list with per-file progress, retry and remove. You run the upload; it renders the state.
 component: file-upload
 category: base
 tags: [file upload, dropzone, drag and drop, upload, progress]
@@ -29,16 +29,19 @@ the way.
 ## States
 
 - **Drop zone:**
-  - rest, hover and keyboard focus;
+  - rest, a 3% hover tint and keyboard focus;
   - drag-over (the edge firms to the text colour, the icon lifts);
+  - paste: `Ctrl+V` on the focused zone adds clipboard files;
   - a refused drop (it shakes beside FileUploadError's reasons);
   - disabled;
   - compact (a slim bar once `compactAt` files are listed, or always with `variant="inline"`).
 - **Row:**
   - the round icon shows the file kind, or the picture for an image;
   - the line under the name reads `KIND · size`, with the reason after it on an error;
-  - the status icon swaps between a file, a spinner, a check and a warning;
-  - `uploading` and `done` show the bar (green once done); `error` shows Retry.
+  - the status icon swaps between a clock, a spinner, a check and a warning;
+  - `uploading` and `done` show a Progress bar (success tone once done); `error` shows Retry.
+- `size` (`sm`, `default`, `lg`) scales the zone, Browse, rows, actions and bar together.
+- `rejections` with `onRejectionsChange` makes the refusals controlled; pass `[]` to clear them.
 - Remove folds the row shut before `onRemove` runs.
 - Image files show a picture in the round icon. Its object URL is released when the file leaves `files`.
 

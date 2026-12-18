@@ -17,6 +17,7 @@ export function Example() {
 			<FieldLabel htmlFor="notes">Release notes</FieldLabel>
 			<Textarea
 				id="notes"
+				placeholder="What changed in this release?"
 				value={value}
 				onChange={(e) => setValue(e.currentTarget.value)}
 				aria-describedby="notes-description"

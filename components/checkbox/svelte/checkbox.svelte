@@ -13,6 +13,9 @@ type Props = {
 	label?: string;
 	description?: string;
 	"aria-label"?: string;
+	/** With `tabindex={-1}`, a box drawn inside another control (a list option) that owns focus. */
+	"aria-hidden"?: boolean;
+	tabindex?: number;
 	class?: string;
 	name?: string;
 	onCheckedChange?: (checked: boolean) => void;
@@ -27,6 +30,8 @@ let {
 	label,
 	description,
 	"aria-label": ariaLabel,
+	"aria-hidden": ariaHidden,
+	tabindex,
 	class: classProp,
 	name,
 	onCheckedChange,
@@ -45,6 +50,8 @@ const id = $props.id();
 		bind:indeterminate
 		{onCheckedChange}
 		aria-label={label ? undefined : ariaLabel}
+		aria-hidden={ariaHidden}
+		{tabindex}
 		data-slot="checkbox"
 		data-variant={variant}
 		class={cn(frame.box(), !label && !description && classProp)}

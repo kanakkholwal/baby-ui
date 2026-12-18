@@ -1,6 +1,6 @@
 ---
 title: Input Group
-description: An input or textarea with icons, text or buttons docked inside its border, sharing one focus ring.
+description: An input or textarea with icons, text or buttons docked inside one frame, with one focus edge for the whole group.
 component: input-group
 category: base
 tags: [input group, addon, prefix, suffix]
