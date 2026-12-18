@@ -40,9 +40,30 @@ re-fits every template.
 | `radius` | `none`, `sm`, `md`, `lg` or `full`: card, panel, button and badge corners together. |
 | `density` | `compact`, `default` or `relaxed`: gutters, padding and gaps scale as one. |
 | `fontSans`, `fontMono` | Font stacks. |
+| `fonts` | Web font files for those stacks, linked in the head. Defaults to Inter and JetBrains Mono from a public CDN; `[]` sends system fonts only. |
 | `colors` | Any other token, in hex. |
 
 React takes it per send; Better Svelte Email takes it on the renderer.
+
+## Fonts
+
+Inboxes cannot read fonts bundled with your app, so `EmailShell` links each face by URL in a
+`<style>` block: Apple Mail, iOS Mail, Outlook for Mac, Thunderbird and Samsung Mail load it, and
+the preview here does too. Gmail and Outlook on Windows ignore web fonts and fall back to the
+system faces in the stack, which is why the stacks end in `-apple-system`, `Segoe UI` and `Arial`.
+
+To self-host, upload the woff2 files somewhere public and pass them (in Svelte, as the shell's
+`fonts` prop, since the brand goes to the renderer):
+
+```tsx
+<EmailShell
+  preview="Your receipt"
+  brand={{
+    fontSans: ["Geist", "Arial", "sans-serif"],
+    fonts: [{ family: "Geist", weight: 400, url: "https://cdn.example.com/geist-400.woff2" }],
+  }}
+>
+```
 
 ```tsx
 <EmailShell preview="Your receipt" brand={{ primary: "#e11d48", radius: "lg", density: "compact" }}>

@@ -1,5 +1,40 @@
 import { emailColors, emailFonts, emailTailwindConfig } from "./email-theme";
 
+/** One web font file an email links in its head; Apple Mail, iOS, Outlook for Mac and Thunderbird load it. */
+export interface EmailFontFace {
+	family: string;
+	weight: number;
+	style?: "normal" | "italic";
+	/** An absolute https URL; mail clients cannot read files bundled with your app. */
+	url: string;
+	format?: "woff2" | "woff";
+}
+
+const fontsource = (id: string, weight: number) =>
+	`https://cdn.jsdelivr.net/fontsource/fonts/${id}@latest/latin-${weight}-normal.woff2`;
+
+// Decision (product): link faces from a public CDN rather than bundle them, so the registry
+// preview and every send match; point `fonts` at your own host to self-serve.
+/** The faces the default stack names first: Inter at the weights templates use, and JetBrains Mono. */
+export const emailFontFaces: readonly EmailFontFace[] = [
+	...[400, 500, 600, 700].map((weight) => ({
+		family: "Inter",
+		weight,
+		url: fontsource("inter", weight),
+	})),
+	{ family: "JetBrains Mono", weight: 400, url: fontsource("jetbrains-mono", 400) },
+];
+
+/** `@font-face` rules for an email's `<style>`; Gmail and Outlook on Windows skip them and keep the stack. */
+export function emailFontCss(faces: readonly EmailFontFace[]): string {
+	return faces
+		.map(
+			(face) =>
+				`@font-face{font-family:'${face.family}';font-style:${face.style ?? "normal"};font-weight:${face.weight};font-display:swap;src:url('${face.url}') format('${face.format ?? "woff2"}');}`,
+		)
+		.join("");
+}
+
 export type EmailRadius = "none" | "sm" | "md" | "lg" | "full";
 export type EmailDensity = "compact" | "default" | "relaxed";
 
@@ -14,6 +49,8 @@ export interface EmailBrand {
 	density?: EmailDensity;
 	fontSans?: readonly string[];
 	fontMono?: readonly string[];
+	/** Web font files for the families above, linked in the email's head; `[]` sends system fonts only. */
+	fonts?: readonly EmailFontFace[];
 	/** Any other token, in hex, replacing the default. */
 	colors?: Partial<Record<keyof typeof emailColors, string>>;
 }

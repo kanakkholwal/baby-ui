@@ -18,7 +18,13 @@ import {
 	Text,
 } from "react-email";
 import { cn } from "../../lib/cn";
-import { createEmailTheme, type EmailBrand } from "../../lib/email-brand";
+import {
+	createEmailTheme,
+	type EmailBrand,
+	type EmailFontFace,
+	emailFontCss,
+	emailFontFaces,
+} from "../../lib/email-brand";
 import {
 	EMAIL_STAT_TREND_GLYPH,
 	type EmailBadgeTone,
@@ -120,6 +126,8 @@ export interface EmailShellProps {
 	cardFooter?: ReactNode;
 	/** Colour, corners, density and fonts for this send; omit for the default theme. */
 	brand?: EmailBrand;
+	/** Web font files linked in the head; defaults to `brand.fonts`, then Inter and JetBrains Mono. `[]` links none. */
+	fonts?: readonly EmailFontFace[];
 }
 
 /** Document, theme and layout for every template: a centred card on a quiet page. */
@@ -131,14 +139,17 @@ export function EmailShell({
 	footer,
 	cardFooter,
 	brand,
+	fonts,
 }: EmailShellProps) {
 	const s = emailShell({ surface });
+	const faces = fonts ?? brand?.fonts ?? emailFontFaces;
 	return (
 		<Html lang={lang}>
 			<Tailwind config={brand ? themeFor(brand) : defaultTheme}>
 				<Head>
 					<meta name="color-scheme" content="light dark" />
 					<meta name="supported-color-schemes" content="light dark" />
+					{faces.length ? <style>{emailFontCss(faces)}</style> : null}
 				</Head>
 				<Preview>{preview}</Preview>
 				<Body className={s.body()}>
