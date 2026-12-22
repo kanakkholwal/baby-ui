@@ -6,6 +6,7 @@ import {
 	IconArrowUpRight,
 	IconCode,
 	IconEye,
+	IconStack2,
 } from "@baby-ui/icons";
 import { packsFor } from "@baby-ui/registry-schema/packs";
 import {
@@ -56,7 +57,13 @@ import { outlineSidebar, playgroundOutlineDrawer } from "#lib/docs-sidebar.svelt
 import { prefs } from "#lib/preferences.svelte.js";
 import { EmailPreview, OgPngPreview, PREVIEW_VIEWS } from "#lib/preview-modes.svelte.js";
 import { productFor } from "#lib/products.js";
-import { CATEGORY_LABEL, categoryHref, defaultProps, specHref } from "#lib/registry.js";
+import {
+	CATEGORY_LABEL,
+	categoryHref,
+	defaultProps,
+	specHref,
+	variantDepth,
+} from "#lib/registry.js";
 import {
 	absoluteUrl,
 	breadcrumbLd,
@@ -157,6 +164,7 @@ const frameHref = $derived(
 	})}`,
 );
 const adjacent = $derived(data.adjacent);
+const depth = $derived(variantDepth(data.spec.variants));
 const hasControls = $derived(data.spec.props.some((p) => p.control.kind !== "none"));
 const related = $derived(data.related);
 const tabs = [
@@ -308,6 +316,11 @@ const packs = $derived(packsFor(data.spec.slug));
 					<Badge size="sm" variant="info">New</Badge>
 				{:else if data.fresh === "updated"}
 					<Badge size="sm" variant="success">Updated</Badge>
+				{/if}
+				{#if depth}
+					<Badge size="sm" variant="secondary" title="{depth.total} variants to try in the preview">
+						<IconStack2 size={12} aria-hidden="true" />{depth.label}
+					</Badge>
 				{/if}
 				{#if data.spec.status !== "stable"}
 					<Badge size="sm" variant="outline">{data.spec.status}</Badge>

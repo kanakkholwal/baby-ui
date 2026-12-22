@@ -17,6 +17,7 @@ import {
 	type NavCategory,
 	type SidebarGroup,
 	specHref,
+	variantDepth,
 } from "#lib/registry.js";
 import { proSpecs } from "#lib/server/pro.js";
 
@@ -205,6 +206,7 @@ export function sidebarGroups(): SidebarGroup[] {
 				status: s.status,
 				tier: s.tier,
 				fresh: freshness(s),
+				depth: variantDepth(s.variants),
 			}))
 			.sort((a, b) => a.name.localeCompare(b.name)),
 	})).filter((g) => g.items.length > 0);

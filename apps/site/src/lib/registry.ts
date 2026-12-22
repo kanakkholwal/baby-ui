@@ -450,8 +450,20 @@ export type SidebarGroup = {
 		status: ComponentSpec["status"];
 		tier: ComponentSpec["tier"];
 		fresh: "new" | "updated" | null;
+		/** How many options the `variant` axis holds, when there are enough to be worth exploring. */
+		depth: { total: number; label: string } | null;
 	}[];
 };
+
+/** Rows with at least this many options get the depth marker; fewer would make it noise. */
+export const DEPTH_THRESHOLD = 6;
+
+/** How many looks the `variant` axis offers, e.g. 9 and "9 variants"; sizes and other axes don't count. */
+export function variantDepth(variants: Record<string, string[]>) {
+	const total = variants.variant?.length ?? 0;
+	if (total < DEPTH_THRESHOLD) return null;
+	return { total, label: `${total} variants` };
+}
 
 export type AdjacentComponent = { name: string; href: string };
 

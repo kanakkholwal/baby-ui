@@ -78,6 +78,14 @@ function onEnter(event: PointerEvent, index: number) {
 				class={styles.link()}
 			>
 				<span class={styles.label()}>{item.label}</span>
+				{#if item.hint}
+					{@const HintIcon = item.hintIcon}
+					<span title={item.hintLabel} class={styles.hint()}>
+						{#if HintIcon}<HintIcon size={12} aria-hidden={true} />{/if}
+						<span aria-hidden={item.hintLabel ? true : undefined}>{item.hint}</span>
+						{#if item.hintLabel}<span class="sr-only">{item.hintLabel}</span>{/if}
+					</span>
+				{/if}
 				{#if item.badge && item.badgeDot}
 					{@const dot = docsNavDot({ tone: item.badgeVariant })}
 					<span title={item.badge} class={dot.hit()}>

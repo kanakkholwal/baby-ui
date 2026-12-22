@@ -24,6 +24,8 @@ export const docsNav = tv({
 		label:
 			"truncate transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 		badge: "h-4.5 rounded px-1 text-xs",
+		// Pushed to the row's end, quieter than the label; a badge after it still sits last.
+		hint: "ms-auto inline-flex shrink-0 items-center gap-0.5 text-muted-foreground/70 text-xs tabular-nums",
 	},
 	variants: {
 		variant: {

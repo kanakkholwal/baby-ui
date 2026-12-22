@@ -121,6 +121,14 @@ const sections = $derived.by<DocsNavSection[]>(() => {
 			items: group.items.map((item) => ({
 				href: item.href,
 				label: item.name,
+				// Deep components carry a quiet stack and count, so the hidden variants get noticed.
+				...(item.depth
+					? {
+							hint: String(item.depth.total),
+							hintLabel: item.depth.label,
+							hintIcon: IconStack2,
+						}
+					: {}),
 				...navBadge(item),
 			})),
 		})),

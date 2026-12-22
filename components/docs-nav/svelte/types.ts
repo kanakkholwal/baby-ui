@@ -18,6 +18,12 @@ export interface DocsNavItem {
 	badgeVariant?: BadgeVariant;
 	/** Show the badge as a coloured dot; its text becomes the hover title and screen-reader label. */
 	badgeDot?: boolean;
+	/** Quiet text at the row's end, e.g. how many variants the page holds. */
+	hint?: string;
+	/** What the hint means, for the hover title and screen readers, e.g. "9 layouts, 3 sizes". */
+	hintLabel?: string;
+	/** A 12px glyph before the hint. */
+	hintIcon?: DocsNavIcon;
 }
 
 export interface DocsNavSection {
