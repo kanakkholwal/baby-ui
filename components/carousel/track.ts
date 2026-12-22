@@ -10,7 +10,8 @@ export type CarouselTrackOptions = {
 	flat: boolean;
 	/** Keys and arrows wrap from the last slide to the first and back. */
 	loop: boolean;
-	projection: "linear" | "concave" | "convex";
+	/** Slide geometry: a row, a cylinder seen from inside or outside, a turning wheel, or a crossfade. */
+	projection: "linear" | "concave" | "convex" | "arc" | "fade";
 	visibleItems: number;
 	minScale: number;
 	arc?: number;
@@ -36,6 +37,19 @@ const SCALE = 0.9;
 const DIM = 0.5;
 const EDGE_ANGLE = (72 * Math.PI) / 180;
 const CLAMP_ANGLE = (95 * Math.PI) / 180;
+/** The wheel: degrees between neighbours, pivot distance in slide widths, and depth per step away. */
+const WHEEL = {
+	step: 17,
+	radius: 2.9,
+	scale: [1, 0.84, 0.7, 0.58],
+	opacity: [1, 0.75, 0.4, 0],
+};
+/** A value from a per-step table, interpolated between whole steps. */
+const stepped = (table: number[], at: number) => {
+	const i = Math.min(Math.floor(at), table.length - 1);
+	const next = table[Math.min(i + 1, table.length - 1)] ?? 0;
+	return (table[i] ?? 0) + (next - (table[i] ?? 0)) * Math.min(1, at - i);
+};
 /** Near-critical spring for the track, in physical units (stiffness, damping, unit mass). */
 const TRAVEL = { stiffness: 300, damping: 34 };
 
@@ -138,7 +152,13 @@ export function createCarouselTrack(
 	let fitted = initial.visibleItems;
 	const refit = () => {
 		const slideWidth = slides()[0]?.offsetWidth || 0;
-		if (opts.projection === "linear" || !width || !slideWidth) {
+		if (
+			opts.projection === "linear" ||
+			opts.projection === "arc" ||
+			opts.projection === "fade" ||
+			!width ||
+			!slideWidth
+		) {
 			fitted = opts.visibleItems;
 			return;
 		}
@@ -171,6 +191,38 @@ export function createCarouselTrack(
 				? rawOffset - Math.round(rawOffset / count) * count
 				: rawOffset;
 			const d = Math.min(1, Math.abs(offset));
+			const away = Math.abs(offset);
+			el.style.rotate = "";
+			el.style.zIndex = "";
+			el.style.pointerEvents = "";
+			if (opts.projection === "fade") {
+				// Stacked in place: opacity follows distance, so a drag crossfades 1:1.
+				el.style.position = "absolute";
+				el.style.left = "0";
+				el.style.top = "0";
+				el.style.translate = "";
+				el.style.scale = "1";
+				el.style.opacity = String(clamp(1 - away, 0, 1));
+				el.style.zIndex = away < 0.5 ? "1" : "";
+				el.style.pointerEvents = away < 0.5 ? "" : "none";
+				return;
+			}
+			if (opts.projection === "arc") {
+				// The active card hangs from the top edge; neighbours swing down and out on a wheel whose
+				// pivot sits below, so the box spends its height only on the swing.
+				const angle = (offset * WHEEL.step * Math.PI) / 180;
+				const radius = el.offsetWidth * WHEEL.radius;
+				el.style.position = "absolute";
+				el.style.left = "50%";
+				el.style.top = "0";
+				el.style.translate = `calc(-50% + ${radius * Math.sin(angle)}px) ${radius * (1 - Math.cos(angle))}px`;
+				el.style.rotate = `${offset * WHEEL.step}deg`;
+				el.style.scale = String(stepped(WHEEL.scale, away));
+				el.style.opacity = String(stepped(WHEEL.opacity, away));
+				el.style.zIndex = String(10 - Math.min(9, Math.round(away)));
+				el.style.pointerEvents = away < 2.5 ? "" : "none";
+				return;
+			}
 			if (opts.projection === "linear") {
 				el.style.position = "";
 				el.style.left = "";
@@ -505,4 +557,12 @@ export function createCarouselTrack(
 			root.removeEventListener("keydown", onKeyDown);
 		},
 	};
+}
+
+/** Which way the track moved from `from` to `to`; with `loop`, the shorter way round the ring. */
+export function stepDirection(from: number, to: number, count: number, loop: boolean) {
+	if (from === to || count < 2) return "none";
+	if (!loop) return to > from ? "next" : "prev";
+	const ahead = (to - from + count) % count;
+	return ahead <= count / 2 ? "next" : "prev";
 }

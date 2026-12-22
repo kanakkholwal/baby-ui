@@ -26,6 +26,13 @@ export const carousel = tv({
 		previous:
 			"col-start-1 row-start-1 ms-[calc((100cqw-var(--carousel-slide))/2+0.75rem)] self-center justify-self-start in-data-[slot=carousel-controls]:order-first",
 		next: "col-start-1 row-start-1 me-[calc((100cqw-var(--carousel-slide))/2+0.75rem)] self-center justify-self-end in-data-[slot=carousel-controls]:order-last",
+		// The caption re-keys on the active slide and blurs in 12px from the side the track moved toward.
+		caption: "col-start-1 mt-4 grid min-w-0 justify-items-center gap-1 text-center",
+		captionSwap: [
+			"grid min-w-0 justify-items-center gap-1 transition-[opacity,translate,filter] duration-(--duration-slow) ease-(--ease-ui-out)",
+			"starting:opacity-0 starting:blur-[4px] data-[direction=next]:starting:translate-x-3 data-[direction=prev]:starting:-translate-x-3",
+			"motion-reduce:transition-[opacity] motion-reduce:starting:translate-x-0 motion-reduce:starting:blur-none",
+		],
 		tabs: "col-start-1 row-start-2 mt-3 flex min-h-6 min-w-0 items-center justify-center justify-self-center",
 		// 24px minimum hit area around a 6px dot (WCAG 2.5.8); the active dot stretches to a pill.
 		tab: "group/dot grid h-6 min-w-6 flex-none cursor-pointer place-items-center rounded-full p-0 px-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring",
@@ -47,14 +54,24 @@ export const carousel = tv({
 		projection: {
 			linear: {},
 			concave: {
-				content:
-					"h-[min(42cqw,22rem)] rounded-2xl bg-muted/20 [clip-path:inset(0_round_1rem)]",
+				content: "h-[min(42cqw,22rem)] rounded-2xl [clip-path:inset(0_round_1rem)]",
 				track: "relative h-full px-0",
 			},
 			convex: {
-				content:
-					"h-[min(42cqw,22rem)] rounded-2xl bg-muted/20 [clip-path:inset(0_round_1rem)]",
+				content: "h-[min(42cqw,22rem)] rounded-2xl [clip-path:inset(0_round_1rem)]",
 				track: "relative h-full px-0",
+			},
+			// The wheel needs headroom below the active slide for neighbours swinging down.
+			// The active card hangs from the top; the height leaves room for neighbours swinging down.
+			arc: {
+				content: "h-[calc(var(--carousel-slide)*1.85)] overflow-y-clip rounded-none",
+				track: "relative h-full px-0",
+			},
+			// Slides stack in one box and crossfade; the box's own ratio sets the height.
+			fade: {
+				content:
+					"aspect-square overflow-hidden rounded-2xl bg-muted shadow-(--overlay-shadow)",
+				track: "relative h-full px-0 [&>*]:h-full",
 			},
 		},
 		variant: {
@@ -67,6 +84,38 @@ export const carousel = tv({
 			// Dots float over the bottom of the slide.
 			inset: {
 				tabs: "relative z-10 col-start-1 row-start-1 mt-0 mb-3 self-end rounded-full bg-background/75 px-1 shadow-sm backdrop-blur-md",
+			},
+			// The slides on the outside of a drum: the centre forward, neighbours receding.
+			drum: {},
+			// The slides on the inside of a curved wall: the centre recedes, neighbours come forward.
+			panorama: {},
+			// Cards on a turning wheel; the caption sits under it with quiet arrows either side.
+			arc: {
+				slide: "[&_img]:aspect-[4/5] [&_img]:rounded-xl [&_img]:object-cover",
+				caption: "row-start-2 mt-5 justify-self-center px-12",
+				control:
+					"bg-foreground/10 text-muted-foreground shadow-none backdrop-blur-none hover:bg-foreground/15 hover:text-foreground",
+				previous: "row-start-2 mt-5 ms-[max(0px,calc(50cqw-12.5rem))]",
+				next: "row-start-2 mt-5 me-[max(0px,calc(50cqw-12.5rem))]",
+				tabs: "row-start-3",
+			},
+			// One photo at a time sliding inside a square frame; caption, arrows and dots ride over it.
+			frame: {
+				track: "h-full",
+				slide: "h-full",
+				content:
+					"aspect-square overflow-hidden rounded-2xl bg-muted shadow-(--overlay-shadow) after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:z-2 after:h-28 after:bg-linear-to-b after:from-black/55 after:to-transparent",
+				// Arrows and dots ride the bottom of the photo as one glass row, inside CarouselControls.
+				controls: "relative z-10 row-start-1 mt-0 mb-4 self-end",
+				tabs: "h-9 rounded-full bg-black/30 px-2 backdrop-blur-md in-data-[slot=carousel-controls]:mt-0",
+				dot: "bg-white/45 group-hover/dot:bg-white/70",
+				dotFill: "bg-white",
+				dotDrain: "bg-white/45",
+				caption:
+					"pointer-events-none relative z-10 col-start-1 row-start-1 mt-0 self-start justify-items-start p-4 text-start text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.45)]",
+				captionSwap: "justify-items-start",
+				control:
+					"size-9 text-white in-data-[slot=carousel-controls]:bg-black/30 in-data-[slot=carousel-controls]:backdrop-blur-md in-data-[slot=carousel-controls]:hover:bg-black/45",
 			},
 			// Large editorial media; grouped pill controls sit in a `CarouselControls` row.
 			showcase: {
@@ -94,7 +143,10 @@ export const carousel = tv({
 	},
 	compoundVariants: [
 		// The plain variants fill the frame; size then scales controls and thumbnails.
-		{ variant: ["default", "inset"], class: { root: "[--carousel-slide:100cqw]" } },
+		{
+			variant: ["default", "inset", "frame"],
+			class: { root: "[--carousel-slide:100cqw]" },
+		},
 		// Arrows sit at the frame edges here, clear of the arc.
 		{
 			projection: ["concave", "convex"],
@@ -119,6 +171,21 @@ export const carousel = tv({
 			},
 		},
 		// Projected slides sit on an arc inside a fixed-height viewport, so each size is narrower there.
+		{
+			projection: "arc",
+			size: "sm",
+			class: { root: "[--carousel-slide:min(20cqw,8.5rem)]" },
+		},
+		{
+			projection: "arc",
+			size: "default",
+			class: { root: "[--carousel-slide:min(24cqw,10.5rem)]" },
+		},
+		{
+			projection: "arc",
+			size: "lg",
+			class: { root: "[--carousel-slide:min(28cqw,12.5rem)]" },
+		},
 		{
 			projection: ["concave", "convex"],
 			size: "sm",
@@ -156,8 +223,22 @@ export const carousel = tv({
 	defaultVariants: { projection: "linear", variant: "default", size: "default" },
 });
 
+/** @deprecated Pick the layout with `variant` (`drum`, `panorama`, `arc`, `frame`) instead. */
 export type CarouselProjection = NonNullable<VariantProps<typeof carousel>["projection"]>;
 export type CarouselVariant = NonNullable<VariantProps<typeof carousel>["variant"]>;
+
+/** The engine geometry behind each layout; the deprecated `projection` prop still wins when set. */
+export const CAROUSEL_GEOMETRY: Record<CarouselVariant, CarouselProjection> = {
+	default: "linear",
+	peek: "linear",
+	flat: "linear",
+	inset: "linear",
+	showcase: "linear",
+	drum: "convex",
+	panorama: "concave",
+	arc: "arc",
+	frame: "linear",
+};
 export type CarouselSize = NonNullable<VariantProps<typeof carousel>["size"]>;
 
 /** Every string the carousel announces or labels; override any of them. */

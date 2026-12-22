@@ -17,8 +17,9 @@ import {
 } from "react";
 import { Button } from "../../button/react/button";
 import { cn } from "../../lib/cn";
-import { createCarouselTrack } from "../track";
+import { createCarouselTrack, stepDirection } from "../track";
 import {
+	CAROUSEL_GEOMETRY,
 	CAROUSEL_LABELS,
 	type CarouselLabels,
 	type CarouselProjection,
@@ -38,15 +39,17 @@ export interface CarouselProps {
 	index?: number;
 	defaultIndex?: number;
 	onIndexChange?: (index: number) => void;
-	/** Projects slides as a linear row or onto the inside/outside of a cylinder. */
+	/** @deprecated Use `variant`: `drum` (was convex), `panorama` (was concave), `arc` or `frame`. */
 	projection?: CarouselProjection;
 	/** Approximate number of slides visible across a cylindrical projection. */
 	visibleItems?: number;
 	/** Scale at the cylinder's farthest point. */
 	minScale?: number;
-	/** Vertical curve depth in pixels; responsive when omitted. */
+	/** Vertical curve depth in px for `drum` and `panorama`; responsive when left out. */
+	curve?: number;
+	/** @deprecated Renamed `curve`, so it no longer reads like the `arc` layout. */
 	arc?: number;
-	/** Plain full-width slide, scaled neighbours (`peek`), a flat row, controls over the slide, or large media. */
+	/** The layout: a row (`default`, `peek`, `flat`, `inset`, `showcase`), a curve (`drum`, `panorama`), a wheel (`arc`) or a crossfade (`frame`). */
 	variant?: CarouselVariant;
 	/** Scales controls and thumbnails; sets slide width for the peeking variants. */
 	size?: CarouselSize;
@@ -115,9 +118,10 @@ export function Carousel({
 	index: controlledIndex,
 	defaultIndex = 0,
 	onIndexChange,
-	projection = "linear",
+	projection: projectionProp,
 	visibleItems = 5,
 	minScale = 0.58,
+	curve,
 	arc,
 	variant = "default",
 	size = "default",
@@ -130,6 +134,7 @@ export function Carousel({
 	className,
 }: CarouselProps) {
 	const id = useId();
+	const projection = projectionProp ?? CAROUSEL_GEOMETRY[variant];
 	const [count, setCount] = useState(0);
 	const last = Math.max(0, count - 1);
 	const hydrated = useSyncExternalStore(
@@ -183,7 +188,7 @@ export function Carousel({
 		projection,
 		visibleItems,
 		minScale,
-		arc,
+		arc: curve ?? arc,
 	};
 	const optionsRef = useRef<typeof options>(options);
 	optionsRef.current = options;
@@ -532,5 +537,39 @@ export function CarouselThumb({
 		>
 			{children}
 		</button>
+	);
+}
+
+/**
+ * Copy for the active slide, e.g. a title and place; pass the current slide's text. It swaps
+ * with a short blur from the side the track moved toward, and is announced politely.
+ */
+export function CarouselCaption({
+	className,
+	children,
+	...props
+}: ComponentProps<"div">) {
+	const ctx = useCarousel();
+	const seen = useRef(ctx.index);
+	const direction = useRef<ReturnType<typeof stepDirection>>("none");
+	if (seen.current !== ctx.index) {
+		direction.current = stepDirection(seen.current, ctx.index, ctx.count, ctx.loop);
+		seen.current = ctx.index;
+	}
+	return (
+		<div
+			data-slot="carousel-caption"
+			aria-live="polite"
+			className={cn(ctx.s.caption(), className)}
+			{...props}
+		>
+			<div
+				key={ctx.index}
+				data-direction={direction.current}
+				className={ctx.s.captionSwap()}
+			>
+				{children}
+			</div>
+		</div>
 	);
 }

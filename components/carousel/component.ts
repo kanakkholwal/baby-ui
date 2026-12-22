@@ -2,7 +2,17 @@ import { defineComponent, variantsOf } from "@baby-ui/registry-schema";
 import { carousel as carouselVariants } from "./variants";
 
 const SIZES = ["sm", "default", "lg"];
-const VARIANTS = ["default", "peek", "flat", "inset", "showcase"];
+const VARIANTS = [
+	"default",
+	"peek",
+	"flat",
+	"inset",
+	"showcase",
+	"drum",
+	"panorama",
+	"arc",
+	"frame",
+];
 const PROJECTIONS = ["linear", "concave", "convex"];
 
 export const carousel = defineComponent({
@@ -12,7 +22,7 @@ export const carousel = defineComponent({
 		"Slides browsed by drag, flick, trackpad swipe or keys. Compose content, arrows, dots and thumbnails; neighbours can peek in.",
 	category: "base",
 	status: "stable",
-	variants: variantsOf(carouselVariants, ["projection", "variant", "size"]),
+	variants: variantsOf(carouselVariants, ["variant", "size"]),
 	props: [
 		{
 			name: "label",
@@ -26,29 +36,29 @@ export const carousel = defineComponent({
 			name: "projection",
 			type: PROJECTIONS.map((v) => `"${v}"`).join(" | "),
 			description:
-				"Linear is the standard track; concave and convex project the same slides and controls onto cylindrical geometry.",
-			default: "linear",
-			control: { kind: "select", options: PROJECTIONS },
+				"Deprecated: pick the layout with `variant`. `convex` is now `drum`, `concave` is `panorama`.",
+			control: { kind: "none" },
 		},
 		{
 			name: "visibleItems",
 			type: "number",
 			description:
-				"Most slides shown across a cylindrical projection; fewer when the container is too narrow for them not to overlap.",
+				"`drum` and `panorama`: most slides shown across the curve; fewer when the container is too narrow for them not to overlap.",
 			default: 5,
 			control: { kind: "number", min: 3, max: 9, step: 2 },
 		},
 		{
 			name: "minScale",
 			type: "number",
-			description: "Scale at the farthest point of a cylindrical projection.",
+			description: "`drum` and `panorama`: scale at the farthest point of the curve.",
 			default: 0.58,
 			control: { kind: "number", min: 0.35, max: 0.85, step: 0.05 },
 		},
 		{
-			name: "arc",
+			name: "curve",
 			type: "number",
-			description: "Vertical cylinder depth in pixels; omitted for a responsive default.",
+			description:
+				"`drum` and `panorama`: vertical curve depth in pixels; responsive when left out. Was `arc`, still accepted.",
 			default: 64,
 			control: { kind: "number", min: 0, max: 120, step: 8 },
 		},
@@ -56,7 +66,7 @@ export const carousel = defineComponent({
 			name: "variant",
 			type: VARIANTS.map((v) => `"${v}"`).join(" | "),
 			description:
-				"`default` is one full-width slide with arrows over its edges. `peek` scales and dims neighbours, `flat` keeps them at full size, `inset` floats the dots over the slide, and `showcase` presents large media with pill controls.",
+				"The layout. Rows: `default` (one full-width slide), `peek` (scaled, dimmed neighbours), `flat` (full-size neighbours), `inset` (dots over the slide), `showcase` (large media, pill controls). Curves: `drum` (centre forward) and `panorama` (centre recedes). `arc`: cards on a turning wheel. `frame`: one photo at a time sliding in a square, with caption, arrows and dots over it.",
 			default: "default",
 			control: { kind: "select", options: VARIANTS },
 		},
@@ -122,11 +132,14 @@ export const carousel = defineComponent({
 		springs: [],
 		reducedMotion: "Slides jump instead of gliding and rotation never starts.",
 		behaviour: [
+			"CarouselCaption re-keys on the active slide and blurs in 12px from the side the track moved toward over 250ms; reduced motion keeps only the fade.",
 			"The track follows the pointer 1:1 once a press moves 6px horizontally; a vertical move hands the gesture to the page scroll.",
 			"Release lands where the flick's momentum would carry the track; any flick faster than 360px/s moves at least one slide.",
 			"Past either end the track rubber-bands and springs back on release.",
 			"With `peek`, neighbours scale to 0.9 and dim to 50% per step of distance, read every frame from the track position.",
-			"Concave and convex projections derive x, y and scale from that same continuous, wrapping track position, so drag, keys, autoplay and controls never fork into a second state model.",
+			"`drum`, `panorama`, `arc` and `frame` derive position, tilt, scale and opacity from that same continuous, wrapping track position, so drag, keys, autoplay and controls never fork into a second state model.",
+			"`arc` turns slides on a wheel whose pivot sits 2.6 slide widths below: neighbours sit 16 degrees apart and shrink to 0.82, 0.66 and 0.55 while fading out by the third step.",
+			"`frame` slides one photo at a time inside a square, 1:1 with the drag; its caption blurs across in the direction of travel.",
 			"The active dot widens from 6px to a 16px pill as the track nears it, and drains left to right while rotation runs. The selected thumbnail scrolls to the centre of its strip.",
 		],
 	},
@@ -177,7 +190,8 @@ export const carousel = defineComponent({
 		],
 		ai: [
 			"Compose Carousel > CarouselContent > CarouselItem, then add CarouselPrevious, CarouselNext, CarouselDots or CarouselThumbs (one CarouselThumb per slide) as siblings of the content; give the Carousel a `label` that names the set.",
-			'Use `projection="concave"` or `projection="convex"` for short visual sets; reduce `slideSize` so neighbouring choices remain legible.',
+			"Use `drum`, `panorama` or `arc` for short visual sets; reduce `slideSize` so neighbouring choices remain legible.",
+			"Use `frame` for one photo at a time with its caption on it: put a `CarouselCaption` and `CarouselDots` inside.",
 			"Keep slides to roughly three to seven. Past that, a grid with filters serves people better.",
 			"Leave `autoplay` off unless the user asked for rotation; drive it from your own state (a toggle, a visibility rule) with `interval` set.",
 		],

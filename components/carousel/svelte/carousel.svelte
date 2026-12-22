@@ -4,6 +4,7 @@ import { untrack } from "svelte";
 import { cn } from "../../lib/cn";
 import { createCarouselTrack } from "../track";
 import {
+	CAROUSEL_GEOMETRY,
 	CAROUSEL_LABELS,
 	type CarouselLabels,
 	type CarouselProjection,
@@ -19,9 +20,10 @@ let {
 	index = $bindable(),
 	defaultIndex = 0,
 	onIndexChange,
-	projection = "linear",
+	projection: projectionProp,
 	visibleItems = 5,
 	minScale = 0.58,
+	curve,
 	arc,
 	variant = "default",
 	size = "default",
@@ -41,15 +43,17 @@ let {
 	index?: number;
 	defaultIndex?: number;
 	onIndexChange?: (index: number) => void;
-	/** Projects slides as a linear row or onto the inside/outside of a cylinder. */
+	/** @deprecated Use `variant`: `drum` (was convex), `panorama` (was concave), `arc` or `frame`. */
 	projection?: CarouselProjection;
 	/** Approximate number of slides visible across a cylindrical projection. */
 	visibleItems?: number;
 	/** Scale at the cylinder's farthest point. */
 	minScale?: number;
-	/** Vertical curve depth in pixels; responsive when omitted. */
+	/** Vertical curve depth in px for `drum` and `panorama`; responsive when left out. */
+	curve?: number;
+	/** @deprecated Renamed `curve`, so it no longer reads like the `arc` layout. */
 	arc?: number;
-	/** Plain full-width slide, scaled neighbours (`peek`), a flat row, controls over the slide, or large media. */
+	/** The layout: a row (`default`, `peek`, `flat`, `inset`, `showcase`), a curve (`drum`, `panorama`), a wheel (`arc`) or a crossfade (`frame`). */
 	variant?: CarouselVariant;
 	/** Scales controls and thumbnails; sets slide width for the peeking variants. */
 	size?: CarouselSize;
@@ -76,6 +80,7 @@ const last = $derived(Math.max(0, count - 1));
 const current = $derived(Math.min(last, Math.max(0, index ?? own)));
 // svelte-ignore state_referenced_locally -- the server places this slide before measuring
 const startIndex = untrack(() => index ?? defaultIndex);
+const projection = $derived(projectionProp ?? CAROUSEL_GEOMETRY[variant]);
 const s = $derived(carousel({ projection, variant, size }));
 
 const labels = $derived({ ...CAROUSEL_LABELS, ...labelsProp });
@@ -147,7 +152,7 @@ const options = $derived({
 	projection,
 	visibleItems,
 	minScale,
-	arc,
+	arc: curve ?? arc,
 });
 
 $effect(() => {

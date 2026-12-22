@@ -261,6 +261,7 @@ export { type CardStackContext, getCardStack, setCardStack } from "@baby-ui/comp
 export { type CardDecision, type DeckPoint, type DeckExit, type DeckReturn, type DeckCard, type DeckOptions, type DeckLayout, VISIBLE, createCardDeck } from "@baby-ui/components/svelte/card-stack";
 export { cardStack, type CardStackVariant, type CardStackSize } from "@baby-ui/components/svelte/card-stack";
 export { Carousel } from "@baby-ui/components/svelte/carousel";
+export { CarouselCaption } from "@baby-ui/components/svelte/carousel";
 export { CarouselContent } from "@baby-ui/components/svelte/carousel";
 export { CarouselControls } from "@baby-ui/components/svelte/carousel";
 export { CarouselDots } from "@baby-ui/components/svelte/carousel";
@@ -270,8 +271,8 @@ export { CarouselPrevious } from "@baby-ui/components/svelte/carousel";
 export { CarouselThumb } from "@baby-ui/components/svelte/carousel";
 export { CarouselThumbs } from "@baby-ui/components/svelte/carousel";
 export { type CarouselContext } from "@baby-ui/components/svelte/carousel";
-export { type CarouselTrackOptions, createCarouselTrack } from "@baby-ui/components/svelte/carousel";
-export { carousel, type CarouselProjection, type CarouselVariant, type CarouselSize, type CarouselLabels, CAROUSEL_LABELS } from "@baby-ui/components/svelte/carousel";
+export { type CarouselTrackOptions, createCarouselTrack, stepDirection } from "@baby-ui/components/svelte/carousel";
+export { carousel, type CarouselProjection, type CarouselVariant, CAROUSEL_GEOMETRY, type CarouselSize, type CarouselLabels, CAROUSEL_LABELS } from "@baby-ui/components/svelte/carousel";
 export { CaseStudyFlipStack } from "@baby-ui/components/svelte/case-study-flip-stack";
 export { type CaseStudyFlipItem, flipCardOffsets, activeFlipCard } from "@baby-ui/components/svelte/case-study-flip-stack";
 export { caseStudyFlipStack, type CaseStudyFlipStackSize, type CaseStudyFlipStackTone } from "@baby-ui/components/svelte/case-study-flip-stack";
