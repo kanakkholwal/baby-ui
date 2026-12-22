@@ -12,7 +12,7 @@ let {
 const section = contentSectionState();
 </script>
 
-<!-- An image in a soft rim that eases in on hover. -->
+<!-- An image in a soft rim that settles in from a clipped inset as it scrolls into view. -->
 <div data-slot="content-section-media" {...rest} class={cn(section.styles.media(), classProp)}>
 	{@render children?.()}
 </div>

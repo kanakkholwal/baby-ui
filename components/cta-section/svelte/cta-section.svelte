@@ -2,6 +2,7 @@
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../../lib/cn";
+import { markInView } from "../../lib/in-view";
 import { type CtaSectionVariant, ctaSection } from "../variants";
 import { setCtaSection } from "./context";
 
@@ -24,6 +25,8 @@ let {
 const titleId = $props.id();
 const styles = $derived(ctaSection({ variant }));
 let ownOpen = $state(true);
+let root = $state<HTMLElement>();
+$effect(() => (root ? markInView(root) : undefined));
 const shown = $derived(open ?? ownOpen);
 
 setCtaSection({
@@ -44,6 +47,7 @@ setCtaSection({
 
 <!-- CtaSectionContent beside CtaSectionVisual in split; the banner adds CtaSectionDismiss. -->
 <section
+	bind:this={root}
 	data-slot="cta-section"
 	data-variant={variant}
 	aria-labelledby={titleId}

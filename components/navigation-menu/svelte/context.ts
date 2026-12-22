@@ -1,10 +1,16 @@
 import { getContext, setContext } from "svelte";
-import type { NavigationMenuVariant } from "../variants";
+import type { NavigationMenuMotion, NavigationMenuVariant } from "../variants";
+
+export type NavigationMenuStyle = {
+	variant: NavigationMenuVariant;
+	motion: NavigationMenuMotion;
+};
 
 const STYLE = Symbol("navigation-menu-style");
+const FALLBACK: NavigationMenuStyle = { variant: "default", motion: "flip" };
 
-export const setNavigationMenuStyle = (variant: () => NavigationMenuVariant) =>
-	setContext(STYLE, variant);
+export const setNavigationMenuStyle = (style: () => NavigationMenuStyle) =>
+	setContext(STYLE, style);
 
 export const getNavigationMenuStyle = () =>
-	getContext<() => NavigationMenuVariant>(STYLE) ?? (() => "default");
+	getContext<() => NavigationMenuStyle>(STYLE) ?? (() => FALLBACK);

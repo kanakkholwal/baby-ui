@@ -12,10 +12,11 @@ let {
 const contact = contactSectionState();
 </script>
 
-<!-- The form card; put your own fields and submit button inside and handle `onsubmit`. -->
+<!-- The form card; put ContactSectionFields and ContactSectionSuccess inside and handle `onsubmit`. -->
 <form
 	data-slot="contact-section-form"
 	aria-labelledby={contact.formTitleId}
+	aria-busy={contact.status === "submitting" || undefined}
 	{...rest}
 	class={cn(contact.styles.form(), classProp)}
 >

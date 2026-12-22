@@ -1,8 +1,16 @@
 <script lang="ts">
-import type { Snippet } from "svelte";
+import { type Snippet, untrack } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 import { cn } from "../../lib/cn";
-import { type FaqItem, faqCategories, faqKey, faqMatches } from "../faq";
+import {
+	type FaqItem,
+	faqAnchor,
+	faqCategories,
+	faqCategory,
+	faqFromHash,
+	faqKey,
+	faqMatches,
+} from "../faq";
 import { type FaqSectionVariant, faqSection } from "../variants";
 import { setFaqSection } from "./context";
 
@@ -50,7 +58,7 @@ const topic = $derived(category ?? ownCategory);
 const text = $derived(variant === "search" ? (query ?? ownQuery) : "");
 const shown = $derived(items.filter((item) => faqMatches(item, text)));
 
-setFaqSection({
+const faq = setFaqSection({
 	get items() {
 		return items;
 	},
@@ -97,6 +105,23 @@ setFaqSection({
 		else query = next;
 		onQueryChange?.(next);
 	},
+});
+
+// A #faq-… fragment opens its answer (and topic) and scrolls to it, on load and on hash change.
+$effect(() => {
+	const follow = () => {
+		const hit = faqFromHash(items, location.hash);
+		if (!hit) return;
+		const key = faqKey(hit);
+		faq.setTopic(faqCategory(hit));
+		faq.setOpen(type === "multiple" ? [...new Set([...open, key])] : [key]);
+		requestAnimationFrame(() =>
+			document.getElementById(faqAnchor(hit))?.scrollIntoView({ block: "start" }),
+		);
+	};
+	untrack(follow);
+	window.addEventListener("hashchange", follow);
+	return () => window.removeEventListener("hashchange", follow);
 });
 </script>
 

@@ -13,7 +13,7 @@ export interface ComparisonColumn {
 	caption?: string;
 	/** Per seat per month; with both periods a billing switch appears. */
 	price?: number | { monthly: number; yearly: number };
-	/** Your plan or product: tinted, and kept beside the row labels when scrolling sideways. */
+	/** Your plan or product: tinted down its length. */
 	highlight?: boolean;
 	/** A button under the column header. */
 	action?: { label: string; href?: string; onClick?: () => void };
@@ -50,6 +50,11 @@ export function rowIsShared(row: ComparisonRow, columns: ComparisonColumn[]) {
 export function columnPrice(column: ComparisonColumn, billing: ComparisonBilling) {
 	if (column.price === undefined) return undefined;
 	return typeof column.price === "number" ? column.price : column.price[billing];
+}
+
+/** Every row of the section folds away under "differences only", so its title folds too. */
+export function sectionIsShared(section: ComparisonSection, columns: ComparisonColumn[]) {
+	return section.rows.every((row) => rowIsShared(row, columns));
 }
 
 export const hasBilling = (columns: ComparisonColumn[]) =>

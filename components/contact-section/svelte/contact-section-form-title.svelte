@@ -18,5 +18,6 @@ const contact = contactSectionState();
 	{...rest}
 	class={cn(contact.styles.formTitle(), classProp)}
 >
-	{@render children?.()}
+	<!-- Re-keyed on the chosen channel, so new copy blurs up into place. -->
+	{#key contact.value}<span class={contact.styles.swap()}>{@render children?.()}</span>{/key}
 </h3>

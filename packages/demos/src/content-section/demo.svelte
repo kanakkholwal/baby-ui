@@ -2,11 +2,17 @@
 import {
 	ContentSection,
 	ContentSectionBody,
+	ContentSectionHighlight,
 	ContentSectionMedia,
 	ContentSectionQuote,
 	ContentSectionQuoteAuthor,
 	ContentSectionQuoteText,
+	ContentSectionStat,
+	ContentSectionStatLabel,
+	ContentSectionStats,
+	ContentSectionStatValue,
 	ContentSectionTitle,
+	RollingDigits,
 } from "@baby-ui/svelte";
 import type { ComponentProps } from "svelte";
 import { CONTENT_SECTION as copy } from "../data/content-section";
@@ -26,7 +32,15 @@ const variant = $derived(
 	</ContentSectionMedia>
 	<ContentSectionBody>
 		<p>{copy.lead}</p>
-		<p><strong>{copy.highlight}</strong>, so nobody has to ask where a number came from. {copy.body}</p>
+		<p><ContentSectionHighlight>{copy.highlight}</ContentSectionHighlight>, so nobody has to ask where a number came from. {copy.body}</p>
+		<ContentSectionStats>
+			{#each copy.stats as stat (stat.label)}
+				<ContentSectionStat>
+					<ContentSectionStatValue><RollingDigits value={stat.value} />{stat.suffix}</ContentSectionStatValue>
+					<ContentSectionStatLabel>{stat.label}</ContentSectionStatLabel>
+				</ContentSectionStat>
+			{/each}
+		</ContentSectionStats>
 		<ContentSectionQuote>
 			<ContentSectionQuoteText>{copy.quote.text}</ContentSectionQuoteText>
 			<ContentSectionQuoteAuthor>{copy.quote.author}</ContentSectionQuoteAuthor>

@@ -10,12 +10,12 @@ let {
 	children,
 	...rest
 }: HTMLAttributes<HTMLDivElement> & { children?: Snippet } = $props();
-const variant = getNavigationMenuStyle();
+const style = getNavigationMenuStyle();
 </script>
 
 <div
 	data-slot="navigation-menu-body"
-	class={cn(navigationMenu({ variant: variant() }).body(), classProp)}
+	class={cn(navigationMenu(style()).body(), classProp)}
 	{...rest}
 >
 	{@render children?.()}

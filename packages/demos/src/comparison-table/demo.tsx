@@ -3,8 +3,8 @@
 import { ComparisonTable } from "@baby-ui/react";
 import type { ComponentProps } from "react";
 import {
-	PLAN_COLUMNS,
-	PLAN_SECTIONS,
+	DEVICE_COLUMNS,
+	DEVICE_SECTIONS,
 	PRODUCT_COLUMNS,
 	PRODUCT_SECTIONS,
 } from "../data/comparison";
@@ -12,20 +12,20 @@ import { controlProps } from "../data/preview-props";
 
 export function ComparisonTableDemo({ props }: { props: Record<string, unknown> }) {
 	const p = controlProps<ComponentProps<typeof ComparisonTable>>(props);
-	const plans = props.sample !== "products";
+	const devices = props.sample !== "products";
 	return (
 		<ComparisonTable
-			key={plans ? "plans" : "products"}
+			key={devices ? "devices" : "products"}
 			variant={p.variant}
-			title={plans ? "Room for the way you work" : "How Relay compares"}
+			title={devices ? "Pick the Nimbus that fits" : "How Relay compares"}
 			description={
-				plans
-					? "Switch billing to see what you would pay."
+				devices
+					? "Turn on differences only to see where they part ways."
 					: "The same work, fewer tools."
 			}
-			columns={plans ? PLAN_COLUMNS : PRODUCT_COLUMNS}
-			sections={plans ? PLAN_SECTIONS : PRODUCT_SECTIONS}
-			footnote="Prices in USD per seat."
+			columns={devices ? DEVICE_COLUMNS : PRODUCT_COLUMNS}
+			sections={devices ? DEVICE_SECTIONS : PRODUCT_SECTIONS}
+			footnote="Battery life measured on local video playback at 150 nits."
 			locale="en-US"
 		/>
 	);

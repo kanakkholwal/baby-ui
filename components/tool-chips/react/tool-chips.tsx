@@ -1,292 +1,494 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useState } from "react";
+import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
+import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
+import {
+	type ComponentProps,
+	type CSSProperties,
+	createContext,
+	type ReactNode,
+	useContext,
+} from "react";
 import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
 } from "../../hover-card/react/hover-card";
 import { cn } from "../../lib/cn";
-import { type ToolChipsSize, toolChips } from "../variants";
+import { useControllable } from "../../lib/react/use-controllable";
+import { Spinner } from "../../spinner/react/spinner";
+import {
+	type ToolChipsLineTone,
+	type ToolChipsSize,
+	type ToolChipsStepStatus,
+	type ToolChipsVariant,
+	type ToolDiffLine,
+	toolChips,
+} from "../variants";
 
-export type { ToolChipsSize };
-
-export type ToolDetailLine = { text: string; tone?: "add" };
-
-export type ToolStep = {
-	icon?: ReactNode;
-	label: string;
-	chip: string;
-	mono?: boolean;
-	detailMono?: boolean;
-	detail: ToolDetailLine[];
+export type {
+	ToolChipsLineTone,
+	ToolChipsSize,
+	ToolChipsStepStatus,
+	ToolChipsVariant,
+	ToolDiffLine,
 };
 
-export type ToolDiffLine = { text: string; tone: "add" | "del" | "ctx" };
-
-export type ToolDiff = {
-	file: string;
-	add: number;
-	del: number;
-	lines?: ToolDiffLine[];
+type ToolChipsState = {
+	styles: ReturnType<typeof toolChips>;
+	value: string[];
+	setValue: (value: string[]) => void;
 };
+const ToolChipsContext = createContext<ToolChipsState | null>(null);
+const StepContext = createContext<{ status: ToolChipsStepStatus }>({ status: "done" });
 
-export type ToolChipsLabels = {
-	header?: string;
-};
-
-function DotIcon() {
-	return <span aria-hidden className="size-1.5 rounded-full bg-current" />;
+function useToolChips(part: string) {
+	const state = useContext(ToolChipsContext);
+	if (!state) throw new Error(`${part} must be rendered inside ToolChips.`);
+	return state;
 }
 
-export interface ToolChipsProps {
-	/** Every tool-call row, already known: the reveal is a mount-time stagger, not live progress. */
-	steps: ToolStep[];
-	/** File-diff chips shown below the steps; omit or pass `[]` to hide the row entirely. */
-	diffs?: ToolDiff[];
-	/** Count folded behind a "+N more" chip after the visible diffs; omit to hide it. */
-	hiddenDiffCount?: number;
-	labels?: ToolChipsLabels;
+/** Staggers a part's entrance by its position; pass the row's index. */
+const indexStyle = (index: number | undefined, style?: CSSProperties) =>
+	index === undefined ? style : ({ ...style, "--tool-index": index } as CSSProperties);
+
+export interface ToolChipsProps extends Omit<ComponentProps<"div">, "defaultValue"> {
+	/** `framed` holds the steps in a card rim; `plain` sits in the thread. */
+	variant?: ToolChipsVariant;
 	size?: ToolChipsSize;
+	/** Whether the run is expanded. */
 	open?: boolean;
 	defaultOpen?: boolean;
 	onOpenChange?: (open: boolean) => void;
-	onToggleRow?: (label: string, open: boolean) => void;
-	className?: string;
+	/** Expanded step values; several can be open at once. */
+	value?: string[];
+	defaultValue?: string[];
+	onValueChange?: (value: string[]) => void;
 }
 
-/** An agent run as compact rows: tool calls with inline chips, then file-diff chips.
- * Hover a diff chip for its preview; every row expands to show what the tool did. */
+/**
+ * An agent run: ToolChipsHeader, then ToolChipsBody of ToolChipsSteps and ToolChipsDiffs.
+ * Each ToolChipsStep carries its own `status`, so a live run just updates its steps.
+ */
 export function ToolChips({
-	steps,
-	diffs = [],
-	hiddenDiffCount = 0,
-	labels,
+	variant = "framed",
 	size = "default",
 	open,
 	defaultOpen = true,
 	onOpenChange,
-	onToggleRow,
+	value: valueProp,
+	defaultValue = [],
+	onValueChange,
 	className,
+	children,
+	...props
 }: ToolChipsProps) {
-	const [internalOpen, setInternalOpen] = useState(defaultOpen);
-	const [openRows, setOpenRows] = useState<Set<string>>(new Set());
-	const isOpen = open ?? internalOpen;
-	const { root } = toolChips({ size });
-	const header =
-		labels?.header ?? `${steps.length} tool call${steps.length === 1 ? "" : "s"}`;
-
-	function setOpen(next: boolean) {
-		if (open === undefined) setInternalOpen(next);
-		onOpenChange?.(next);
-	}
-
-	function toggleRow(label: string) {
-		setOpenRows((current) => {
-			const next = new Set(current);
-			if (next.has(label)) next.delete(label);
-			else next.add(label);
-			onToggleRow?.(label, next.has(label));
-			return next;
-		});
-	}
-
+	const styles = toolChips({ variant, size });
+	const [value, setValue] = useControllable(valueProp, defaultValue, onValueChange);
 	return (
-		<div data-slot="tool-chips" className={cn(root(), className)}>
-			<button
-				type="button"
-				aria-expanded={isOpen}
-				onClick={() => setOpen(!isOpen)}
-				className="-mx-1.5 flex w-fit items-center gap-1.5 rounded-md px-1.5 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-accent"
+		<ToolChipsContext.Provider value={{ styles, value, setValue }}>
+			<CollapsiblePrimitive.Root
+				open={open}
+				defaultOpen={defaultOpen}
+				onOpenChange={(next) => onOpenChange?.(next)}
+				data-slot="tool-chips"
+				data-variant={variant}
+				className={cn(styles.root(), className)}
+				{...props}
 			>
-				<svg
-					width="12"
-					height="12"
-					viewBox="0 0 24 24"
-					fill="none"
+				{children}
+			</CollapsiblePrimitive.Root>
+		</ToolChipsContext.Provider>
+	);
+}
+
+export interface ToolChipsHeaderProps extends ComponentProps<"button"> {
+	/** `running` spins beside the label while any step is still working. */
+	status?: ToolChipsStepStatus;
+}
+
+/** Folds the whole run; the label is yours, e.g. "Ran 3 tools". */
+export function ToolChipsHeader({
+	status,
+	className,
+	children,
+	...props
+}: ToolChipsHeaderProps) {
+	const { styles } = useToolChips("ToolChipsHeader");
+	return (
+		<CollapsiblePrimitive.Trigger
+			data-slot="tool-chips-header"
+			className={cn(styles.header(), className)}
+			{...props}
+		>
+			<svg
+				viewBox="0 0 16 16"
+				fill="none"
+				aria-hidden="true"
+				className={styles.chevron()}
+			>
+				<path
+					d="m4 6 4 4 4-4"
 					stroke="currentColor"
-					strokeWidth="2.2"
+					strokeWidth="1.6"
 					strokeLinecap="round"
 					strokeLinejoin="round"
-					aria-hidden
-					className="transition-transform duration-(--duration-base)"
-					style={{ transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)" }}
-				>
-					<path d="M6 9l6 6 6-6" />
-				</svg>
-				<span className="tabular-nums">{header}</span>
-			</button>
-
-			<div
-				className="grid transition-[grid-template-rows,opacity] duration-(--duration-slow)"
-				style={{ gridTemplateRows: isOpen ? "1fr" : "0fr", opacity: isOpen ? 1 : 0 }}
+				/>
+			</svg>
+			<span
+				className={cn(
+					styles.headerLabel(),
+					status === "running" && styles.labelRunning(),
+				)}
 			>
-				<div className="-mx-1 overflow-hidden px-1.5 pb-1">
-					<div className="mt-1.5 flex flex-col gap-1">
-						{steps.map((row, index) => {
-							const rowOpen = openRows.has(row.label);
-							return (
-								<div
-									key={row.label}
-									className="card-fade-up"
-									style={{ animationDelay: `calc(var(--stagger-step) * ${index})` }}
-								>
-									<button
-										type="button"
-										aria-expanded={rowOpen}
-										onClick={() => toggleRow(row.label)}
-										className="group/row -mx-[3px] flex h-7 outline-none focus-visible:ring-2 focus-visible:ring-ring w-[calc(100%+6px)] min-w-0 items-center gap-2 rounded-md px-[3px] text-left transition-colors duration-(--duration-instant) hover:bg-accent"
-									>
-										<span className="relative flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-											<span
-												aria-hidden
-												className={cn(
-													"transition-opacity duration-(--duration-instant) group-hover/row:opacity-0",
-													rowOpen && "opacity-0",
-												)}
-											>
-												{row.icon ?? <DotIcon />}
-											</span>
-											<svg
-												width="12"
-												height="12"
-												viewBox="0 0 24 24"
-												fill="none"
-												stroke="currentColor"
-												strokeWidth="2.2"
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												aria-hidden
-												className={cn(
-													"absolute transition-[opacity,transform] duration-(--duration-fast) group-hover/row:opacity-100",
-													rowOpen ? "opacity-100" : "opacity-0",
-												)}
-												style={{ transform: rowOpen ? "rotate(0deg)" : "rotate(-90deg)" }}
-											>
-												<path d="M6 9l6 6 6-6" />
-											</svg>
-										</span>
-										<span className="shrink-0 font-medium text-xs text-foreground">
-											{row.label}
-										</span>
-										<span
-											className={cn(
-												"h-5.5 min-w-0 flex-1 cursor-pointer truncate rounded-full bg-muted px-1.5 text-xs text-muted-foreground shadow-xs transition-colors duration-(--duration-instant) hover:bg-accent",
-												"inline-flex items-center",
-												row.mono && "font-mono",
-											)}
-										>
-											{row.chip}
-										</span>
-									</button>
+				{children}
+			</span>
+			{/* Only working or failed runs earn a glyph; a finished run reads from its label. */}
+			{status && status !== "done" ? (
+				<span className={styles.mark()}>
+					<ToolChipsStatus status={status} />
+				</span>
+			) : null}
+		</CollapsiblePrimitive.Trigger>
+	);
+}
 
-									<div
-										className="grid transition-[grid-template-rows,opacity] duration-(--duration-slow) ease-[var(--ease-ui-out)]"
-										style={{
-											gridTemplateRows: rowOpen ? "1fr" : "0fr",
-											opacity: rowOpen ? 1 : 0,
-										}}
-									>
-										<div className="min-h-0 overflow-hidden">
-											<div className="mt-0.5 mb-1 ml-2 flex flex-col gap-0.5 border-border/60 border-l py-0.5 pl-3.5">
-												{row.detail.map((line) => (
-													<span
-														key={line.text}
-														className={cn(
-															"truncate text-xs leading-[1.6]",
-															row.detailMono && "font-mono",
-															line.tone === "add"
-																? "text-success-strong"
-																: "text-muted-foreground",
-														)}
-													>
-														{line.text}
-													</span>
-												))}
-											</div>
-										</div>
-									</div>
-								</div>
-							);
-						})}
-					</div>
-
-					{diffs.length > 0 ? (
-						<div className="mt-2.5 flex max-w-full flex-wrap gap-1.5 border-border/60 border-t pt-2.5">
-							{diffs.map((diff, index) => (
-								<HoverCard key={diff.file}>
-									<HoverCardTrigger
-										aria-label={`Show diff for ${diff.file}`}
-										className="card-fade-up inline-flex h-7 max-w-full items-center gap-2 rounded-full bg-card px-2 font-mono text-xs text-foreground shadow-sm transition-colors duration-(--duration-instant) hover:bg-accent"
-										style={{
-											animationDelay: `calc(var(--stagger-step) * ${steps.length + index})`,
-										}}
-									>
-										<span className="min-w-0 truncate">{diff.file}</span>
-										<span className="shrink-0 text-success-strong tabular-nums">
-											+{diff.add}
-										</span>
-										{diff.del > 0 ? (
-											<span className="shrink-0 text-destructive-strong tabular-nums">
-												−{diff.del}
-											</span>
-										) : null}
-									</HoverCardTrigger>
-									{diff.lines?.length ? (
-										<HoverCardContent
-											align="start"
-											className="w-72 overflow-hidden rounded-[10px] border-none p-0 shadow-2xl"
-										>
-											<div className="flex items-center justify-between border-border/60 border-b px-2.5 py-1.5 font-mono text-xs">
-												<span className="min-w-0 truncate text-muted-foreground">
-													{diff.file}
-												</span>
-												<span className="shrink-0 tabular-nums">
-													<span className="text-success-strong">+{diff.add}</span>
-													{diff.del > 0 ? (
-														<span className="text-destructive-strong"> −{diff.del}</span>
-													) : null}
-												</span>
-											</div>
-											<div className="py-1 font-mono text-xs leading-[1.8]">
-												{diff.lines.map((line, lineIndex) => (
-													<div
-														// biome-ignore lint/suspicious/noArrayIndexKey: items render in a fixed order and can repeat, so position is the identity.
-														key={`${lineIndex}-${line.text}`}
-														className={cn(
-															"flex gap-2 whitespace-pre px-2.5",
-															line.tone === "add"
-																? "bg-success/10 text-success-strong"
-																: line.tone === "del"
-																	? "bg-destructive/10 text-destructive-strong"
-																	: "text-muted-foreground",
-														)}
-													>
-														<span className="w-3 shrink-0 select-none">
-															{line.tone === "add"
-																? "+"
-																: line.tone === "del"
-																	? "−"
-																	: " "}
-														</span>
-														<span className="min-w-0 truncate">{line.text}</span>
-													</div>
-												))}
-											</div>
-										</HoverCardContent>
-									) : null}
-								</HoverCard>
-							))}
-							{hiddenDiffCount > 0 ? (
-								<span className="inline-flex h-7 items-center rounded-full px-1.5 font-mono text-xs text-muted-foreground">
-									+{hiddenDiffCount} more
-								</span>
-							) : null}
-						</div>
-					) : null}
+/** The folding body: ToolChipsSteps, then ToolChipsDiffs. */
+export function ToolChipsBody({ className, children, ...props }: ComponentProps<"div">) {
+	const { styles } = useToolChips("ToolChipsBody");
+	return (
+		<CollapsiblePrimitive.Panel
+			keepMounted
+			hidden={false}
+			data-slot="tool-chips-body"
+			className={styles.panel()}
+			render={(renderProps, state) => <div {...renderProps} inert={!state.open} />}
+		>
+			<div className={styles.panelInner()}>
+				<div className={cn(styles.body(), className)} {...props}>
+					{children}
 				</div>
 			</div>
-		</div>
+		</CollapsiblePrimitive.Panel>
+	);
+}
+
+/** The tool calls; arrow keys move between rows and each one expands on its own. */
+export function ToolChipsSteps({
+	className,
+	...props
+}: Omit<ComponentProps<"div">, "defaultValue" | "onChange">) {
+	const { styles, value, setValue } = useToolChips("ToolChipsSteps");
+	return (
+		<AccordionPrimitive.Root
+			multiple
+			value={value}
+			onValueChange={(next) => setValue(next.map(String))}
+			data-slot="tool-chips-steps"
+			className={cn(styles.steps(), className)}
+			{...props}
+		/>
+	);
+}
+
+export interface ToolChipsStepProps extends ComponentProps<"div"> {
+	/** Stable id for the step's open state. */
+	value: string;
+	status?: ToolChipsStepStatus;
+	/** Position in the run, for the 30ms entrance stagger. */
+	index?: number;
+}
+
+export function ToolChipsStep({
+	value,
+	status = "done",
+	index,
+	className,
+	style,
+	...props
+}: ToolChipsStepProps) {
+	const { styles } = useToolChips("ToolChipsStep");
+	return (
+		<StepContext.Provider value={{ status }}>
+			<AccordionPrimitive.Item
+				value={value}
+				data-slot="tool-chips-step"
+				data-status={status}
+				className={cn(styles.step(), className)}
+				style={indexStyle(index, style)}
+				{...props}
+			/>
+		</StepContext.Provider>
+	);
+}
+
+/** The status glyph on its own: a spinner, a drawn check, or a cross; `icon` replaces the check. */
+export function ToolChipsStatus({
+	status,
+	icon,
+}: {
+	status: ToolChipsStepStatus;
+	icon?: ReactNode;
+}) {
+	if (status === "running") return <Spinner size="sm" label="Running" />;
+	if (status === "error")
+		return (
+			<svg
+				role="img"
+				viewBox="0 0 16 16"
+				fill="none"
+				aria-label="Failed"
+				className="text-destructive-strong"
+			>
+				<path
+					d="m5 5 6 6M11 5l-6 6"
+					stroke="currentColor"
+					strokeWidth="1.8"
+					strokeLinecap="round"
+				/>
+			</svg>
+		);
+	if (icon) return icon;
+	return (
+		<svg
+			role="img"
+			viewBox="0 0 16 16"
+			fill="none"
+			aria-label="Done"
+			className="text-success-strong"
+		>
+			<path
+				pathLength={1}
+				d="m3.5 8.5 3 3 6-7"
+				stroke="currentColor"
+				strokeWidth="1.8"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="tool-chips-check"
+			/>
+		</svg>
+	);
+}
+
+export interface ToolChipsStepTriggerProps extends ComponentProps<"button"> {
+	/** The tool's own icon, shown once the step is done in place of the check. */
+	icon?: ReactNode;
+}
+
+/** The row: status mark, then ToolChipsStepLabel and ToolChipsStepChip. */
+export function ToolChipsStepTrigger({
+	icon,
+	className,
+	children,
+	...props
+}: ToolChipsStepTriggerProps) {
+	const { styles } = useToolChips("ToolChipsStepTrigger");
+	const { status } = useContext(StepContext);
+	return (
+		<AccordionPrimitive.Header render={<div />}>
+			<AccordionPrimitive.Trigger
+				data-slot="tool-chips-step-trigger"
+				className={cn(styles.stepTrigger(), className)}
+				{...props}
+			>
+				<span className={styles.mark()}>
+					<ToolChipsStatus status={status} icon={icon} />
+				</span>
+				{children}
+				<svg
+					viewBox="0 0 16 16"
+					fill="none"
+					aria-hidden="true"
+					className={styles.stepChevron()}
+				>
+					<path
+						d="m6 4 4 4-4 4"
+						stroke="currentColor"
+						strokeWidth="1.6"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+					/>
+				</svg>
+			</AccordionPrimitive.Trigger>
+		</AccordionPrimitive.Header>
+	);
+}
+
+export function ToolChipsStepLabel({ className, ...props }: ComponentProps<"span">) {
+	const { styles } = useToolChips("ToolChipsStepLabel");
+	const { status } = useContext(StepContext);
+	return (
+		<span
+			data-slot="tool-chips-step-label"
+			className={cn(
+				styles.label(),
+				status === "running" && styles.labelRunning(),
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+/** What the call touched: a file, a command, a query. */
+export function ToolChipsStepChip({ className, ...props }: ComponentProps<"span">) {
+	const { styles } = useToolChips("ToolChipsStepChip");
+	return (
+		<span
+			data-slot="tool-chips-step-chip"
+			className={cn(styles.chip(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** What the tool did, as ToolChipsStepLine items under a hairline guide. */
+export function ToolChipsStepDetail({
+	className,
+	children,
+	...props
+}: ComponentProps<"div">) {
+	const { styles } = useToolChips("ToolChipsStepDetail");
+	return (
+		<AccordionPrimitive.Panel
+			keepMounted
+			hidden={false}
+			data-slot="tool-chips-step-detail"
+			className={styles.stepPanel()}
+			render={(renderProps, state) => <div {...renderProps} inert={!state.open} />}
+		>
+			<div className="min-h-0 overflow-hidden">
+				<div className={cn(styles.detail(), className)} {...props}>
+					{children}
+				</div>
+			</div>
+		</AccordionPrimitive.Panel>
+	);
+}
+
+export interface ToolChipsStepLineProps extends ComponentProps<"span"> {
+	tone?: ToolChipsLineTone;
+}
+
+export function ToolChipsStepLine({
+	tone = "ctx",
+	className,
+	...props
+}: ToolChipsStepLineProps) {
+	const { styles } = useToolChips("ToolChipsStepLine");
+	return (
+		<span
+			data-slot="tool-chips-step-line"
+			data-tone={tone}
+			className={cn(styles.line(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** The files the run changed: ToolChipsDiff chips, then an optional ToolChipsMore. */
+export function ToolChipsDiffs({ className, ...props }: ComponentProps<"div">) {
+	const { styles } = useToolChips("ToolChipsDiffs");
+	return (
+		<div
+			data-slot="tool-chips-diffs"
+			className={cn(styles.diffs(), className)}
+			{...props}
+		/>
+	);
+}
+
+export interface ToolChipsDiffProps {
+	file: string;
+	added: number;
+	removed?: number;
+	/** The hunk to preview on hover or focus; without it the chip is static. */
+	lines?: ToolDiffLine[];
+	/** Accessible name for the preview trigger. */
+	label?: string;
+	/** Position in the run, for the 30ms entrance stagger. */
+	index?: number;
+	className?: string;
+}
+
+/** A changed file with signed counts; hover or focus it for the hunk. */
+export function ToolChipsDiff({
+	file,
+	added,
+	removed = 0,
+	lines,
+	label = `Preview changes to ${file}`,
+	index,
+	className,
+}: ToolChipsDiffProps) {
+	const { styles } = useToolChips("ToolChipsDiff");
+	const counts = (
+		<>
+			<span className={styles.added()}>+{added}</span>
+			{removed > 0 ? <span className={styles.removed()}>−{removed}</span> : null}
+		</>
+	);
+	const chip = (
+		<>
+			<span className={styles.diffFile()}>{file}</span>
+			{counts}
+		</>
+	);
+	if (!lines?.length)
+		return (
+			<span
+				data-slot="tool-chips-diff"
+				className={cn(styles.diff(), className)}
+				style={indexStyle(index)}
+			>
+				{chip}
+			</span>
+		);
+	return (
+		<HoverCard>
+			<HoverCardTrigger
+				data-slot="tool-chips-diff"
+				// The trigger renders an anchor without href, which the tab order skips.
+				tabIndex={0}
+				aria-label={label}
+				className={cn(styles.diff(), className)}
+				style={indexStyle(index)}
+			>
+				{chip}
+			</HoverCardTrigger>
+			<HoverCardContent align="start" className={styles.preview()}>
+				<div className={styles.previewHead()}>
+					<span className="min-w-0 truncate text-muted-foreground">{file}</span>
+					<span className="flex shrink-0 gap-1.5">{counts}</span>
+				</div>
+				<div className={styles.previewBody()}>
+					{lines.map((line, lineIndex) => (
+						<div
+							// biome-ignore lint/suspicious/noArrayIndexKey: hunk lines repeat and never reorder.
+							key={lineIndex}
+							data-tone={line.tone}
+							className={styles.previewLine()}
+						>
+							<span aria-hidden="true" className="w-3 shrink-0 select-none">
+								{line.tone === "add" ? "+" : line.tone === "del" ? "−" : " "}
+							</span>
+							<span className="min-w-0 truncate">{line.text}</span>
+						</div>
+					))}
+				</div>
+			</HoverCardContent>
+		</HoverCard>
+	);
+}
+
+/** Files folded out of view, e.g. "+2 more". */
+export function ToolChipsMore({ className, ...props }: ComponentProps<"span">) {
+	const { styles } = useToolChips("ToolChipsMore");
+	return (
+		<span
+			data-slot="tool-chips-more"
+			className={cn(styles.more(), className)}
+			{...props}
+		/>
 	);
 }

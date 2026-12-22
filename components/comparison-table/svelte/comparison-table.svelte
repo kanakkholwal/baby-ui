@@ -14,6 +14,7 @@ import {
 	comparisonCell,
 	hasBilling,
 	rowIsShared,
+	sectionIsShared,
 } from "../compare";
 import { type ComparisonTableVariant, comparisonTable } from "../variants";
 
@@ -184,8 +185,11 @@ function choose(column: ComparisonColumn) {
 				</div>
 				{#each sections as section (section.id)}
 					{#if section.title}
-						<div role="row" class={s.row()}>
-							<div role="rowheader" class={s.section()}>{section.title}</div>
+						{@const folded = diff && sectionIsShared(section, columns)}
+						<div role="row" data-hidden={folded} aria-hidden={folded || undefined} class={cn(s.fold(), s.sectionFold())}>
+							<div class={s.foldInner()}>
+								<div role="rowheader" class={s.section()}>{section.title}</div>
+							</div>
 						</div>
 					{/if}
 					{#each section.rows as row (row.id)}

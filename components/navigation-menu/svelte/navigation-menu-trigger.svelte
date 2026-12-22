@@ -33,6 +33,6 @@ let {
 		aria-hidden="true"
 		class={navigationMenu().chevron()}
 	>
-		<path d="m6 9 6 6 6-6" />
+		<path d="m8 9 4-4 4 4M16 15l-4 4-4-4" />
 	</svg>
 </NavigationMenuPrimitive.Trigger>

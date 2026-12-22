@@ -1,58 +1,109 @@
 "use client";
 
 import { NavigationMenu as NavigationMenuPrimitive } from "@base-ui/react/navigation-menu";
-import { type ComponentProps, createContext, useContext } from "react";
-import { cn } from "../../lib/cn";
-import { ANCHORED } from "../../lib/react/anchor";
 import {
+	type ComponentProps,
+	createContext,
+	type RefObject,
+	useContext,
+	useEffect,
+	useRef,
+} from "react";
+import { cn } from "../../lib/cn";
+import { hoverPill } from "../../lib/hover-pill";
+import {
+	type NavigationMenuLinkVariant,
+	type NavigationMenuMotion,
 	type NavigationMenuSize,
 	type NavigationMenuVariant,
 	navigationMenu,
+	navigationMenuLink,
 	navigationMenuTriggerStyle,
 } from "../variants";
 
-export type { NavigationMenuSize, NavigationMenuVariant };
+export type {
+	NavigationMenuLinkVariant,
+	NavigationMenuMotion,
+	NavigationMenuSize,
+	NavigationMenuVariant,
+};
 export { navigationMenuTriggerStyle };
 
 const styles = navigationMenu();
-const NavigationMenuStyleContext = createContext<NavigationMenuVariant>("default");
+type MenuStyle = { variant: NavigationMenuVariant; motion: NavigationMenuMotion };
+// Decision (product): the panel anchors to the bar, not the open trigger, so it never jumps between triggers; matches the Svelte port.
+const NavigationMenuBarContext = createContext<RefObject<HTMLUListElement | null> | null>(
+	null,
+);
+const NavigationMenuStyleContext = createContext<MenuStyle>({
+	variant: "default",
+	motion: "flip",
+});
 
 export function NavigationMenu({
 	align = "start",
 	variant = "default",
+	motion = "flip",
 	className,
 	children,
 	...props
 }: NavigationMenuPrimitive.Root.Props &
 	Pick<NavigationMenuPrimitive.Positioner.Props, "align"> & {
 		variant?: NavigationMenuVariant;
+		motion?: NavigationMenuMotion;
 	}) {
-	const variantStyles = navigationMenu({ variant });
+	const bar = useRef<HTMLUListElement>(null);
 	return (
-		<NavigationMenuStyleContext.Provider value={variant}>
-			<NavigationMenuPrimitive.Root
-				data-slot="navigation-menu"
-				data-variant={variant}
-				className={cn(variantStyles.root(), className)}
-				{...props}
-			>
-				{children}
-				<NavigationMenuViewport align={align} variant={variant} />
-			</NavigationMenuPrimitive.Root>
-		</NavigationMenuStyleContext.Provider>
+		<NavigationMenuBarContext.Provider value={bar}>
+			<NavigationMenuStyleContext.Provider value={{ variant, motion }}>
+				<NavigationMenuPrimitive.Root
+					data-slot="navigation-menu"
+					data-variant={variant}
+					className={cn(styles.root(), className)}
+					{...props}
+				>
+					{children}
+					<NavigationMenuViewport
+						anchor={bar}
+						align={align}
+						variant={variant}
+						motion={motion}
+					/>
+				</NavigationMenuPrimitive.Root>
+			</NavigationMenuStyleContext.Provider>
+		</NavigationMenuBarContext.Provider>
 	);
 }
 
 export function NavigationMenuList({
 	className,
+	children,
 	...props
 }: ComponentProps<typeof NavigationMenuPrimitive.List>) {
+	const bar = useContext(NavigationMenuBarContext);
+	const list = useRef<HTMLUListElement>(null);
+	const pill = useRef<HTMLLIElement>(null);
+	useEffect(() => {
+		if (list.current && pill.current) return hoverPill(list.current, pill.current);
+	}, []);
 	return (
 		<NavigationMenuPrimitive.List
+			ref={(el) => {
+				list.current = el;
+				if (bar) bar.current = el;
+			}}
 			data-slot="navigation-menu-list"
 			className={cn(styles.list(), className)}
 			{...props}
-		/>
+		>
+			<li
+				ref={pill}
+				aria-hidden
+				data-slot="navigation-menu-pill"
+				className={styles.pill()}
+			/>
+			{children}
+		</NavigationMenuPrimitive.List>
 	);
 }
 
@@ -92,7 +143,7 @@ export function NavigationMenuTrigger({
 				aria-hidden="true"
 				className={styles.chevron()}
 			>
-				<path d="m6 9 6 6 6-6" />
+				<path d="m8 9 4-4 4 4M16 15l-4 4-4-4" />
 			</svg>
 		</NavigationMenuPrimitive.Trigger>
 	);
@@ -103,19 +154,13 @@ export function NavigationMenuContent({
 	children,
 	...props
 }: NavigationMenuPrimitive.Content.Props) {
-	const variant = useContext(NavigationMenuStyleContext);
+	const style = useContext(NavigationMenuStyleContext);
+	const s = navigationMenu(style);
 	return (
 		<NavigationMenuPrimitive.Content
 			data-slot="navigation-menu-content"
 			// In flow, as shadcn's Base UI port: the popup sizes itself to the active content.
-			className={cn(
-				"h-full w-auto transition-[opacity,translate] duration-[var(--duration-overlay)] ease-[var(--ease-ui-out)] motion-reduce:transition-none",
-				"data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
-				"data-[starting-style]:data-[activation-direction=left]:-translate-x-1/2 data-[starting-style]:data-[activation-direction=right]:translate-x-1/2",
-				"data-[ending-style]:data-[activation-direction=left]:translate-x-1/2 data-[ending-style]:data-[activation-direction=right]:-translate-x-1/2",
-				navigationMenu({ variant }).content(),
-				className,
-			)}
+			className={cn("h-full w-auto", s.contentMotion(), s.content(), className)}
 			{...props}
 		>
 			{/* One panel child, matching the Svelte port where the viewport measures the first child. */}
@@ -127,22 +172,88 @@ export function NavigationMenuContent({
 }
 
 export function NavigationMenuBody({ className, ...props }: ComponentProps<"div">) {
-	const variant = useContext(NavigationMenuStyleContext);
+	const style = useContext(NavigationMenuStyleContext);
 	return (
 		<div
 			data-slot="navigation-menu-body"
-			className={cn(navigationMenu({ variant }).body(), className)}
+			className={cn(navigationMenu(style).body(), className)}
 			{...props}
 		/>
 	);
 }
 
 export function NavigationMenuFooter({ className, ...props }: ComponentProps<"div">) {
-	const variant = useContext(NavigationMenuStyleContext);
+	const style = useContext(NavigationMenuStyleContext);
 	return (
 		<div
 			data-slot="navigation-menu-footer"
-			className={cn(navigationMenu({ variant }).footer(), className)}
+			className={cn(navigationMenu(style).footer(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** A highlighted tile that leads a panel: NavigationMenuMedia on top, copy and a link below. */
+export function NavigationMenuFeature({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="navigation-menu-feature"
+			className={cn(styles.feature(), className)}
+			{...props}
+		/>
+	);
+}
+
+export function NavigationMenuMedia({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="navigation-menu-media"
+			className={cn(styles.media(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** A link or feature heading; a leading icon sits on the title line. */
+export function NavigationMenuTitle({ className, ...props }: ComponentProps<"span">) {
+	return (
+		<span
+			data-slot="navigation-menu-title"
+			className={cn(styles.title(), className)}
+			{...props}
+		/>
+	);
+}
+
+export function NavigationMenuDescription({
+	className,
+	...props
+}: ComponentProps<"span">) {
+	return (
+		<span
+			data-slot="navigation-menu-description"
+			className={cn(styles.description(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** An inset, tinted cluster of links inside a panel, headed by NavigationMenuGroupLabel. */
+export function NavigationMenuGroup({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="navigation-menu-group"
+			className={cn(styles.group(), className)}
+			{...props}
+		/>
+	);
+}
+
+export function NavigationMenuGroupLabel({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			data-slot="navigation-menu-group-label"
+			className={cn(styles.groupLabel(), className)}
 			{...props}
 		/>
 	);
@@ -152,13 +263,17 @@ export function NavigationMenuFooter({ className, ...props }: ComponentProps<"di
 export function NavigationMenuViewport({
 	className,
 	variant = "default",
+	motion = "flip",
 	side = "bottom",
 	sideOffset = 8,
 	align = "start",
 	alignOffset = 0,
 	...props
-}: NavigationMenuPrimitive.Positioner.Props & { variant?: NavigationMenuVariant }) {
-	const variantStyles = navigationMenu({ variant });
+}: NavigationMenuPrimitive.Positioner.Props & {
+	variant?: NavigationMenuVariant;
+	motion?: NavigationMenuMotion;
+}) {
+	const s = navigationMenu({ variant, motion });
 	return (
 		<NavigationMenuPrimitive.Portal>
 			<NavigationMenuPrimitive.Positioner
@@ -168,7 +283,7 @@ export function NavigationMenuViewport({
 				alignOffset={alignOffset}
 				className={cn(
 					"isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width)",
-					"transition-[top,left,right,bottom] duration-[var(--duration-overlay)] ease-[var(--ease-ui-out)] data-instant:transition-none motion-reduce:transition-none",
+					"transition-[top,left,right,bottom] duration-(--duration-slow) ease-(--ease-ui-out) data-instant:transition-none motion-reduce:transition-none",
 					// A hover bridge over the gap, so moving down to the panel never closes it.
 					"before:absolute before:inset-x-0 before:-top-2.5 before:h-2.5",
 					className,
@@ -177,13 +292,12 @@ export function NavigationMenuViewport({
 			>
 				<NavigationMenuPrimitive.Popup
 					data-slot="navigation-menu-viewport"
-					// Popover's motion contract; width and height also ease as the panel resizes.
+					// Width and height ease as the panel resizes between triggers.
 					className={cn(
-						ANCHORED,
-						"static",
-						variantStyles.viewport(),
-						"relative h-(--popup-height) w-(--popup-width) outline-none",
-						"transition-[opacity,scale,translate,width,height]",
+						s.viewport(),
+						s.popupMotion(),
+						"relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) outline-none",
+						"transition-[width,height] duration-(--duration-slow) ease-(--ease-ui-out) motion-reduce:transition-none",
 					)}
 				>
 					<NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
@@ -195,12 +309,13 @@ export function NavigationMenuViewport({
 
 export function NavigationMenuLink({
 	className,
+	variant,
 	...props
-}: NavigationMenuPrimitive.Link.Props) {
+}: NavigationMenuPrimitive.Link.Props & { variant?: NavigationMenuLinkVariant }) {
 	return (
 		<NavigationMenuPrimitive.Link
 			data-slot="navigation-menu-link"
-			className={cn(styles.link(), className)}
+			className={cn(navigationMenuLink({ variant }), className)}
 			{...props}
 		/>
 	);

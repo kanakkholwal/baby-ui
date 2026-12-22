@@ -3,84 +3,112 @@ import type {
 	ComparisonSection,
 } from "../../../../components/comparison-table/compare";
 
-/** Sample plans for the comparison table demo, priced per seat. */
-export const PLAN_COLUMNS: ComparisonColumn[] = [
+/** Sample devices for the comparison table demo: specs as text, checks and partials, no prices. */
+export const DEVICE_COLUMNS: ComparisonColumn[] = [
 	{
-		id: "team",
-		name: "Team",
-		caption: "For smaller teams",
-		price: { monthly: 13, yearly: 10 },
-		action: { label: "Select Team" },
+		id: "air",
+		name: "Nimbus 13",
+		caption: "Light enough to forget",
+		action: { label: "Choose 13" },
 	},
 	{
-		id: "studio",
-		name: "Studio",
-		caption: "For work across teams",
-		price: { monthly: 27, yearly: 22 },
+		id: "pro",
+		name: "Nimbus 14",
+		caption: "The all-day workhorse",
 		highlight: true,
-		action: { label: "Select Studio" },
+		action: { label: "Choose 14" },
+	},
+	{
+		id: "max",
+		name: "Nimbus 16",
+		caption: "A desk in a bag",
+		action: { label: "Choose 16" },
 	},
 ];
 
-export const PLAN_SECTIONS: ComparisonSection[] = [
+export const DEVICE_SECTIONS: ComparisonSection[] = [
 	{
-		id: "work",
-		title: "Work",
+		id: "display",
+		title: "Display",
 		rows: [
 			{
-				id: "projects",
-				feature: "Active projects",
-				values: { team: "Unlimited", studio: "Unlimited" },
+				id: "size",
+				feature: "Screen",
+				values: { air: "13.6 in", pro: "14.2 in", max: "16.2 in" },
 			},
 			{
-				id: "workspaces",
-				feature: "Shared workspaces",
-				values: { team: "1 workspace", studio: "Unlimited" },
+				id: "refresh",
+				feature: "Refresh rate",
+				hint: "Smoother scrolling and drawing",
+				values: { air: "60 Hz", pro: "120 Hz", max: "120 Hz" },
 			},
 			{
-				id: "guests",
-				feature: "Guest reviewers",
-				values: { team: "5 per project", studio: "Unlimited" },
-			},
-			{
-				id: "history",
-				feature: "Version history",
-				values: { team: "30 days", studio: "Unlimited" },
+				id: "matte",
+				feature: "Matte option",
+				values: { air: false, pro: true, max: true },
 			},
 		],
 	},
 	{
-		id: "control",
-		title: "Control",
+		id: "power",
+		title: "Performance and battery",
 		rows: [
 			{
-				id: "approvals",
-				feature: "Approval flows",
-				values: { team: false, studio: true },
+				id: "memory",
+				feature: "Memory",
+				values: { air: "16 GB", pro: "24 GB", max: "48 GB" },
 			},
-			{ id: "roles", feature: "Custom roles", values: { team: false, studio: true } },
-			{ id: "exports", feature: "Source exports", values: { team: true, studio: true } },
 			{
-				id: "support",
-				feature: "Support",
-				values: { team: "Email", studio: "Priority email" },
+				id: "battery",
+				feature: "Battery",
+				hint: "Video playback",
+				values: { air: "18 h", pro: "22 h", max: "21 h" },
+			},
+			{
+				id: "fan",
+				feature: "Silent, fanless",
+				values: { air: true, pro: false, max: false },
+			},
+		],
+	},
+	{
+		id: "ports",
+		title: "Ports",
+		rows: [
+			{
+				id: "usb",
+				feature: "USB-C with charging",
+				values: { air: true, pro: true, max: true },
+			},
+			{
+				id: "hdmi",
+				feature: "HDMI",
+				values: { air: false, pro: true, max: true },
+			},
+			{
+				id: "card",
+				feature: "SD card slot",
+				values: {
+					air: false,
+					pro: { value: "partial", note: "microSD" },
+					max: true,
+				},
 			},
 		],
 	},
 ];
 
-/** Sample products for the comparison table demo; competitors are generic categories. */
 export const PRODUCT_COLUMNS: ComparisonColumn[] = [
 	{
 		id: "relay",
 		name: "Relay",
-		caption: "$10 per seat",
+		caption: "One workspace",
 		highlight: true,
 		action: { label: "Start free", href: "#start" },
 	},
-	{ id: "suite", name: "Legacy suite", caption: "$24 per seat" },
-	{ id: "sheets", name: "Spreadsheets", caption: "Free" },
-	{ id: "point", name: "Point tools", caption: "$16 per seat" },
+	{ id: "suite", name: "Legacy suite", caption: "Docs, chat and tasks in one licence" },
+	{ id: "sheets", name: "Spreadsheets", caption: "Built by hand, kept by one person" },
+	{ id: "point", name: "Point tools", caption: "Three apps, stitched together" },
 ];
 
 export const PRODUCT_SECTIONS: ComparisonSection[] = [

@@ -19,3 +19,10 @@ a short excerpt under a closed question that only matches in its answer.
 
 Open answers, the topic and the query are all controllable: `value`, `category` and `query`
 with their `on...Change` callbacks, or `bind:` in Svelte.
+
+## Linking to an answer
+
+Every question carries a fragment id built from its `id` (or question), such as
+`#faq-how-do-refunds-work`. Opening the page at that fragment opens the answer, switches to its
+topic and scrolls it into view. An open answer shows a Copy link button that copies the URL;
+rename it with `copyLabel` and `copiedLabel` on `FaqSectionList`.

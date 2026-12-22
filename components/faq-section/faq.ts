@@ -51,3 +51,13 @@ export function faqHint(item: FaqItem, query: string, open: boolean): string | n
 	const ellipsis = String.fromCharCode(8230);
 	return `${start > 0 ? ellipsis : ""}${item.answer.slice(start, end).trim()}${end < item.answer.length ? ellipsis : ""}`;
 }
+
+/** The answer's fragment id, so a support reply can link straight to it. */
+export const faqAnchor = (item: FaqItem) =>
+	`faq-${normalize(faqKey(item))
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "")}`;
+
+/** The item a `#fragment` points at, if any. */
+export const faqFromHash = (items: FaqItem[], hash: string) =>
+	hash.length > 1 ? items.find((item) => faqAnchor(item) === hash.slice(1)) : undefined;

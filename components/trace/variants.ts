@@ -44,7 +44,8 @@ export const traceLine = tv({
 			done: "",
 			running: [
 				"*:data-[slot=trace-title]:animate-[reasoning-shimmer_2s_linear_infinite] *:data-[slot=trace-title]:bg-clip-text *:data-[slot=trace-title]:text-transparent",
-				"*:data-[slot=trace-title]:[background:linear-gradient(90deg,var(--muted-foreground)_0%,var(--foreground)_50%,var(--muted-foreground)_100%)_0_0/200%_100%]",
+				// Longhands only: a `background` shorthand resets the clip and paints a bar instead of text.
+				"*:data-[slot=trace-title]:bg-[linear-gradient(90deg,var(--muted-foreground)_0%,var(--foreground)_50%,var(--muted-foreground)_100%)] *:data-[slot=trace-title]:bg-size-[200%_100%] *:data-[slot=trace-title]:bg-position-[0_0]",
 				"motion-reduce:*:data-[slot=trace-title]:animate-none",
 			],
 			error: "text-destructive-strong in-[a:hover,button:hover]:text-destructive-strong",

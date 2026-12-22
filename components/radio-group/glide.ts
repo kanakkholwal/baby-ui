@@ -2,13 +2,18 @@ import { offsetBox, pillStyle } from "../lib/pill";
 
 const CHECKED = '[data-checked], [data-state="checked"]';
 
-/** Keeps `pill` over the row holding the checked radio, gliding once it has been placed. */
-export function attachRadioPill(root: HTMLElement, pill: HTMLElement) {
+/** Keeps `pill` over the `row` holding the checked radio, gliding once it has been placed. */
+export function attachRadioPill(
+	root: HTMLElement,
+	pill: HTMLElement,
+	row = '[data-slot="radio-group-item"]',
+) {
 	const place = () => {
-		const row = root
-			.querySelector(CHECKED)
-			?.closest<HTMLElement>('[data-slot="radio-group-item"]');
-		Object.assign(pill.style, { opacity: "", ...pillStyle(row ? offsetBox(row) : null) });
+		const checked = root.querySelector(CHECKED)?.closest<HTMLElement>(row);
+		Object.assign(pill.style, {
+			opacity: "",
+			...pillStyle(checked ? offsetBox(checked) : null),
+		});
 		requestAnimationFrame(() => {
 			pill.dataset.ready = "true";
 		});

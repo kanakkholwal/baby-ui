@@ -5,12 +5,15 @@ import {
 	createContext,
 	type ReactNode,
 	useContext,
+	useEffect,
 	useId,
+	useRef,
 	useState,
 } from "react";
 import { Button } from "../../button/react/button";
 import type { ButtonVariant } from "../../button/variants";
 import { cn } from "../../lib/cn";
+import { markInView } from "../../lib/in-view";
 import { type CtaSectionVariant, ctaSection } from "../variants";
 
 export type { CtaSectionVariant };
@@ -30,11 +33,13 @@ function useCtaSection() {
 	return state;
 }
 
+// pathLength 1 lets the point checks draw with a unit dash.
 function Glyph({ d, className }: { d: string; className?: string }) {
 	return (
 		<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className={className}>
 			<path
 				d={d}
+				pathLength={1}
 				stroke="currentColor"
 				strokeWidth="1.75"
 				strokeLinecap="round"
@@ -66,6 +71,8 @@ export function CtaSection({
 }: CtaSectionProps) {
 	const titleId = useId();
 	const styles = ctaSection({ variant });
+	const root = useRef<HTMLElement>(null);
+	useEffect(() => (root.current ? markInView(root.current) : undefined), []);
 	const [ownOpen, setOwnOpen] = useState(true);
 	const open = openProp ?? ownOpen;
 	const close = () => {
@@ -75,6 +82,7 @@ export function CtaSection({
 	return (
 		<CtaSectionContext.Provider value={{ variant, titleId, close, styles }}>
 			<section
+				ref={root}
 				data-slot="cta-section"
 				data-variant={variant}
 				aria-labelledby={titleId}
@@ -242,7 +250,6 @@ export function CtaSectionAction({
 	);
 }
 
-/** Small print under the actions, e.g. "No credit card required"; faces can go inside. */
 /** An email capture in place of CtaSectionActions: put an Input and a submit Button inside. */
 export function CtaSectionForm({ className, ...props }: ComponentProps<"form">) {
 	const { styles } = useCtaSection();
@@ -255,6 +262,7 @@ export function CtaSectionForm({ className, ...props }: ComponentProps<"form">) 
 	);
 }
 
+/** Small print under the actions, e.g. "No credit card required"; faces can go inside. */
 export function CtaSectionNote({ className, ...props }: ComponentProps<"div">) {
 	const { styles } = useCtaSection();
 	return (

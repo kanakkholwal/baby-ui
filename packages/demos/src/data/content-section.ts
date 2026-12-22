@@ -9,5 +9,10 @@ export const CONTENT_SECTION = {
 		text: "We stopped exporting spreadsheets before every review. The dashboard is the review now.",
 		author: "Lena Novak, Engineering manager at Quill",
 	},
+	stats: [
+		{ value: 4, suffix: "h", label: "saved per review, on average" },
+		{ value: 92, suffix: "%", label: "of teams retire their export scripts" },
+		{ value: 18, suffix: "", label: "sources connected out of the box" },
+	],
 	image: PRODUCT_SHOTS.charts,
 };

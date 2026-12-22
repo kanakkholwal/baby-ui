@@ -62,10 +62,10 @@ export const comparisonTable = defineComponent({
 		},
 		{
 			name: "sample",
-			type: '"plans" | "products"',
-			description: "Demo only: two priced plans, or a product against competitors.",
-			default: "plans",
-			control: { kind: "select", options: ["plans", "products"] },
+			type: '"devices" | "products"',
+			description: "Demo only: three devices by spec, or a product against competitors.",
+			default: "devices",
+			control: { kind: "select", options: ["devices", "products"] },
 		},
 	],
 	motion: {

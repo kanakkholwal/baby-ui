@@ -3,11 +3,17 @@
 import {
 	ContentSection,
 	ContentSectionBody,
+	ContentSectionHighlight,
 	ContentSectionMedia,
 	ContentSectionQuote,
 	ContentSectionQuoteAuthor,
 	ContentSectionQuoteText,
+	ContentSectionStat,
+	ContentSectionStatLabel,
+	ContentSectionStats,
+	ContentSectionStatValue,
 	ContentSectionTitle,
+	RollingDigits,
 } from "@baby-ui/react";
 import type { ComponentProps } from "react";
 import { CONTENT_SECTION as copy } from "../data/content-section";
@@ -38,9 +44,20 @@ export function ContentSectionDemo({ props }: { props: Record<string, unknown> }
 			<ContentSectionBody>
 				<p>{copy.lead}</p>
 				<p>
-					<strong>{copy.highlight}</strong>, so nobody has to ask where a number came
-					from. {copy.body}
+					<ContentSectionHighlight>{copy.highlight}</ContentSectionHighlight>, so nobody
+					has to ask where a number came from. {copy.body}
 				</p>
+				<ContentSectionStats>
+					{copy.stats.map((stat) => (
+						<ContentSectionStat key={stat.label}>
+							<ContentSectionStatValue>
+								<RollingDigits value={stat.value} />
+								{stat.suffix}
+							</ContentSectionStatValue>
+							<ContentSectionStatLabel>{stat.label}</ContentSectionStatLabel>
+						</ContentSectionStat>
+					))}
+				</ContentSectionStats>
 				<ContentSectionQuote>
 					<ContentSectionQuoteText>{copy.quote.text}</ContentSectionQuoteText>
 					<ContentSectionQuoteAuthor>{copy.quote.author}</ContentSectionQuoteAuthor>

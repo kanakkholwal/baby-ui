@@ -11,7 +11,8 @@ let {
 	...rest
 }: NavigationMenuPrimitive.ContentProps = $props();
 
-const variant = getNavigationMenuStyle();
+const style = getNavigationMenuStyle();
+const s = $derived(navigationMenu(style()));
 </script>
 
 <!-- Absolute from md up, so the outgoing and incoming panels overlap while they cross-slide. -->
@@ -19,8 +20,9 @@ const variant = getNavigationMenuStyle();
 	bind:ref
 	data-slot="navigation-menu-content"
 	class={cn(
-		"nav-menu-content top-0 left-0 w-full md:absolute md:w-auto",
-		navigationMenu({ variant: variant() }).content(),
+		"top-0 left-0 w-full md:absolute md:w-auto",
+		s.contentMotion(),
+		s.content(),
 		classProp,
 	)}
 	{...rest}

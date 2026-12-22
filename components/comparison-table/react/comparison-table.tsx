@@ -17,6 +17,7 @@ import {
 	comparisonCell,
 	hasBilling,
 	rowIsShared,
+	sectionIsShared,
 } from "../compare";
 import { type ComparisonTableVariant, comparisonTable } from "../variants";
 
@@ -267,10 +268,17 @@ export function ComparisonTable({
 							<Fragment key={section.id}>
 								{section.title ? (
 									// biome-ignore lint/a11y: rows fold on CSS grid rows, which a native table cannot animate.
-									<div role="row" className={s.row()}>
-										{/* biome-ignore lint/a11y: rows fold on CSS grid rows, which a native table cannot animate. */}
-										<div role="rowheader" className={s.section()}>
-											{section.title}
+									<div
+										role="row"
+										data-hidden={diff && sectionIsShared(section, columns)}
+										aria-hidden={(diff && sectionIsShared(section, columns)) || undefined}
+										className={cn(s.fold(), s.sectionFold())}
+									>
+										<div className={s.foldInner()}>
+											{/* biome-ignore lint/a11y: rows fold on CSS grid rows, which a native table cannot animate. */}
+											<div role="rowheader" className={s.section()}>
+												{section.title}
+											</div>
 										</div>
 									</div>
 								) : null}

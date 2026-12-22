@@ -7,7 +7,7 @@ export const contentSection = defineComponent({
 	slug: "content-section",
 	name: "Content Section",
 	description:
-		"An editorial section: a title, a few paragraphs with a highlighted line and a pull quote, beside or above a framed image.",
+		"An editorial section that moves at reading pace: the image settles into its frame and the key line gets highlighted as you scroll to it, with stats and a pull quote as evidence.",
 	category: "blocks",
 	status: "experimental",
 	variants: variantsOf(contentSectionVariants, ["variant"]),
@@ -24,14 +24,20 @@ export const contentSection = defineComponent({
 			name: "children",
 			type: "ReactNode | Snippet",
 			description:
-				"ContentSection: ContentSectionTitle, ContentSectionMedia, then ContentSectionBody (paragraphs, optional ContentSectionQuote of text and author).",
+				"ContentSection: ContentSectionTitle, ContentSectionMedia, then ContentSectionBody (paragraphs with one ContentSectionHighlight, optional ContentSectionStats of ContentSectionStat value and label, optional ContentSectionQuote of text and author).",
 			control: { kind: "none" },
 		},
 	],
 	motion: {
 		springs: [],
-		reducedMotion: "The image holds still on hover.",
-		behaviour: ["The image eases in a touch under the pointer."],
+		reducedMotion:
+			"The image and the highlight show in their final state; stat figures appear without counting.",
+		behaviour: [
+			"Scroll-driven, no JS: the image settles from a clipped 8% inset at 0.97 scale into its rim over the first 40% of its pass through the viewport.",
+			"The highlight band sweeps left to right under its line as the line crosses the middle of the viewport, so the eye lands there as the reader does.",
+			"Stat figures count up once when they scroll into view (compose Rolling Digits).",
+			"Browsers without scroll timelines show the final frame.",
+		],
 	},
 	a11y: {
 		keyboard: [],
@@ -47,9 +53,12 @@ export const contentSection = defineComponent({
 			{ text: "Many customer quotes.", use: "testimonial-section" },
 		],
 		responsive: ["Split stacks the media over the prose below 48rem."],
-		performance: ["Static markup; one image."],
+		performance: [
+			"Static markup; motion runs on the compositor from scroll timelines, with no scroll listeners.",
+		],
 		ai: [
-			"Two short paragraphs; bold one phrase, not a sentence.",
+			"Two short paragraphs; highlight one phrase with ContentSectionHighlight, not a sentence.",
+			"Two or three stats, each a real figure with a short label.",
 			"At most one pull quote, from a real customer.",
 		],
 	},

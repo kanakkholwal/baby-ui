@@ -52,8 +52,12 @@ export const ctaSection = defineComponent({
 	],
 	motion: {
 		springs: [],
-		reducedMotion: "The banner disappears without folding; arrows stay still.",
+		reducedMotion:
+			"Points show at once with their checks drawn, the banner disappears without folding, and arrows stay still.",
 		behaviour: [
+			"The closing argument plays once, when 35% of the section scrolls into view: points rise 4px and fade in 70ms apart, each check drawing 120ms after its line.",
+			"420ms in, as the points settle, the primary arrow leans 4px forward and back, handing the argument to the action.",
+			"Server markup carries no hidden state, so the copy is readable before and without JS.",
 			"A dismissed banner folds its row closed on grid rows, so content below rises into place.",
 			"The primary arrow leans forward on hover.",
 		],

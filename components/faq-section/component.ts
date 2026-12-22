@@ -73,9 +73,9 @@ export const faqSection = defineComponent({
 		springs: [],
 		reducedMotion: "Answers, topics and filtered rows switch without easing.",
 		behaviour: [
-			"Answers open on grid rows, as in the accordion.",
+			"Answers open on grid rows, as in the accordion; the open row lifts into a soft card and the rules either side of it fade out with it.",
 			"Filtered-out rows fold away; switching topics eases the list height between them.",
-			"The topic rail's pill slides to the chosen topic.",
+			"The topic rail is a sidebar, not a switch: a quiet fill glides to the chosen topic.",
 			"Split: the header and contact stay pinned beside the list from 48rem as it scrolls.",
 		],
 	},
@@ -88,6 +88,7 @@ export const faqSection = defineComponent({
 			"A labelled section; each question is a heading with a button, from the accordion.",
 			"The result count is a polite live region; matches are marked with <mark>.",
 			"Hidden rows and off-topic lists are inert, so focus never lands in them.",
+			"Every question has a fragment id (#faq-…); loading or navigating to it opens the answer, switches to its topic and scrolls it into view. An open answer's Copy link button puts that URL on the clipboard.",
 		],
 	},
 	guidance: {

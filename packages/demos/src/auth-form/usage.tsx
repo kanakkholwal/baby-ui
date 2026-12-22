@@ -1,6 +1,18 @@
 "use client";
 
-import { AuthForm, type AuthStatus, type AuthStep } from "@baby-ui/react";
+import {
+	AuthForm,
+	AuthFormCode,
+	AuthFormDescription,
+	AuthFormDetails,
+	AuthFormFields,
+	AuthFormFooter,
+	AuthFormHeader,
+	AuthFormSteps,
+	AuthFormTitle,
+	type AuthStatus,
+	type AuthStep,
+} from "@baby-ui/react";
 import { useState } from "react";
 
 export function Example() {
@@ -17,10 +29,22 @@ export function Example() {
 				setStep("code");
 			}}
 			onCode={async (code) => {
+				setStatus("submitting");
 				const res = await fetch("/api/auth/verify", { method: "POST", body: code });
-				setStatus(res.ok ? "idle" : "error");
+				setStatus(res.ok ? "success" : "error");
 			}}
-			onBack={() => setStep("details")}
-		/>
+		>
+			<AuthFormHeader>
+				<AuthFormTitle />
+				<AuthFormDescription />
+			</AuthFormHeader>
+			<AuthFormSteps>
+				<AuthFormDetails>
+					<AuthFormFields />
+				</AuthFormDetails>
+				<AuthFormCode onBack={() => setStep("details")} />
+			</AuthFormSteps>
+			<AuthFormFooter />
+		</AuthForm>
 	);
 }

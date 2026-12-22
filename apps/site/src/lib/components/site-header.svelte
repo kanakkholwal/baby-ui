@@ -1,15 +1,26 @@
 <script lang="ts">
-import { IconBrandGithub, IconMenu2 } from "@baby-ui/icons";
+import {
+	IconArrowRight,
+	IconBrandGithub,
+	IconChevronRight,
+	IconMenu2,
+} from "@baby-ui/icons";
 import { Button, button } from "@baby-ui/svelte/button";
 import { IconMorph } from "@baby-ui/svelte/icon-morph";
 import {
 	NavigationMenu,
 	NavigationMenuBody,
 	NavigationMenuContent,
+	NavigationMenuDescription,
+	NavigationMenuFeature,
 	NavigationMenuFooter,
+	NavigationMenuGroup,
+	NavigationMenuGroupLabel,
 	NavigationMenuItem,
 	NavigationMenuLink,
 	NavigationMenuList,
+	NavigationMenuMedia,
+	NavigationMenuTitle,
 	NavigationMenuTrigger,
 	navigationMenuTriggerStyle,
 } from "@baby-ui/svelte/navigation-menu";
@@ -46,27 +57,21 @@ const NAV = $derived(siteNav(page.data.categories ?? []));
 
 const ICONS = NAV_ICONS;
 
-// Menu items become NavigationMenu panels; plain links (Pricing) sit beside them. Featured items keep
-// their descriptions; the rest collapse to one-line links so a long menu stays short.
+// Menu items become NavigationMenu panels; plain links (Pricing) sit beside them. A menu with featured
+// items shows them as rows beside an inset grid of the rest; one without leads with its first item as a tile.
 const GROUPS = $derived(
 	NAV.filter((item) => item.menu).map((item) => {
 		const menu = item.menu ?? [];
-		const featured = menu.some((link) => link.featured)
-			? menu.filter((link) => link.featured)
-			: menu;
-		const rest = menu.filter((link) => !featured.includes(link));
+		const hasFeatured = menu.some((link) => link.featured);
+		const lead = hasFeatured ? undefined : menu[0];
+		const rows = hasFeatured ? menu.filter((link) => link.featured) : menu.slice(1);
 		return {
 			label: item.label,
 			href: item.href,
 			footer: item.footer,
-			items: featured.map((link) => ({
-				href: link.href,
-				label: link.label,
-				description: link.description,
-			})),
-			more: rest.length
-				? { heading: "More", links: rest.map(({ href, label }) => ({ href, label })) }
-				: undefined,
+			lead,
+			rows,
+			more: hasFeatured ? menu.filter((link) => !link.featured) : [],
 		};
 	}),
 );
@@ -133,6 +138,16 @@ function active(match: string[]) {
 	>
 		<SidebarToggleIcon open={desktopNavigationOpen} class="size-3.5!" />
 	</Button>
+{/snippet}
+
+{#snippet row(item: { href: string; label: string; description: string })}
+	{@const Icon = iconFor.get(item.href)}
+	<li>
+		<NavigationMenuLink href={item.href} aria-current={page.url.pathname === item.href ? "page" : undefined}>
+			<NavigationMenuTitle>{#if Icon}<Icon aria-hidden="true" />{/if}{item.label}</NavigationMenuTitle>
+			<NavigationMenuDescription>{item.description}</NavigationMenuDescription>
+		</NavigationMenuLink>
+	</li>
 {/snippet}
 
 {#snippet brand()}
@@ -239,7 +254,6 @@ function active(match: string[]) {
 			{/if}
 
 			{#if !workspaceShell}<NavigationMenu
-				variant="framed"
 				aria-label="Main"
 				class="hidden md:flex"
 			>
@@ -250,52 +264,65 @@ function active(match: string[]) {
 								{group.label}
 							</NavigationMenuTrigger>
 							<NavigationMenuContent>
-								<NavigationMenuBody>
-									<div class="flex gap-3">
-										<!-- A long menu with no secondary column runs in two, so the panel stays short. -->
-										<ul class={["grid", !group.more && group.items.length > 4 ? "w-[34rem] grid-cols-2" : "w-72"]}>
-											{#each group.items as item (item.href)}
-												{@const Icon = iconFor.get(item.href)}
-												<li>
-													<NavigationMenuLink
-														href={item.href}
-														aria-current={page.url.pathname === item.href ? "page" : undefined}
-														class="flex-row items-start gap-2.5"
-													>
-														{#if Icon}<span class="mt-0.5 shrink-0 text-muted-foreground [&_svg]:size-4"><Icon aria-hidden="true" /></span>{/if}
-														<span class="grid">
-															<span class="font-medium text-foreground">{item.label}</span>
-															{#if item.description}<span class="text-muted-foreground text-xs leading-4">{item.description}</span>{/if}
-														</span>
-													</NavigationMenuLink>
-												</li>
+								{#if group.lead}
+									{@const LeadIcon = iconFor.get(group.lead.href)}
+									<div class="grid w-[34rem] grid-cols-[12rem_1fr] gap-1.5">
+										<NavigationMenuFeature>
+											<NavigationMenuMedia>
+												{#if LeadIcon}<LeadIcon aria-hidden="true" />{:else}<Logo />{/if}
+											</NavigationMenuMedia>
+											<NavigationMenuTitle>{group.lead.label}</NavigationMenuTitle>
+											<NavigationMenuDescription>{group.lead.description}</NavigationMenuDescription>
+											{#if group.footer}
+												<NavigationMenuLink variant="link" href={group.footer.href} class="mt-2">
+													{group.footer.label}<IconChevronRight aria-hidden="true" />
+												</NavigationMenuLink>
+											{/if}
+										</NavigationMenuFeature>
+										<ul class="grid content-start">
+											{#each group.rows as item (item.href)}
+												{@render row(item)}
 											{/each}
 										</ul>
-										{#if group.more}
-											<div class="w-40 border-border/60 border-l pl-3">
-												<p class="px-2 pt-1.5 pb-1 text-muted-foreground text-xs">{group.more.heading}</p>
-												<ul class="grid">
-													{#each group.more.links as link (link.href)}
-														<li>
-															<NavigationMenuLink
-																href={link.href}
-																aria-current={page.url.pathname === link.href ? "page" : undefined}
-																class="py-1.5"
-															>
-																{link.label}
-															</NavigationMenuLink>
-														</li>
-													{/each}
-												</ul>
-											</div>
-										{/if}
 									</div>
-								</NavigationMenuBody>
-								{#if group.footer}
-									<NavigationMenuFooter>
-										<span class="text-muted-foreground">{group.footer.hint}</span>
-										<a href={group.footer.href} class="font-medium text-foreground hover:underline">{group.footer.label}</a>
-									</NavigationMenuFooter>
+								{:else}
+									<NavigationMenuBody>
+										<div class={["grid gap-2", group.more.length ? "w-[36rem] grid-cols-[1fr_0.9fr]" : "w-80"]}>
+											<ul class="grid content-start">
+												{#each group.rows as item (item.href)}
+													{@render row(item)}
+												{/each}
+											</ul>
+											{#if group.more.length}
+												<NavigationMenuGroup>
+													<NavigationMenuGroupLabel>More categories</NavigationMenuGroupLabel>
+													<ul class="grid grid-cols-2 gap-x-1">
+														{#each group.more as link (link.href)}
+															{@const Icon = iconFor.get(link.href)}
+															<li>
+																<NavigationMenuLink
+																	href={link.href}
+																	aria-current={page.url.pathname === link.href ? "page" : undefined}
+																>
+																	<NavigationMenuTitle class="font-medium">
+																		{#if Icon}<Icon aria-hidden="true" />{/if}{link.label}
+																	</NavigationMenuTitle>
+																</NavigationMenuLink>
+															</li>
+														{/each}
+													</ul>
+												</NavigationMenuGroup>
+											{/if}
+										</div>
+									</NavigationMenuBody>
+									{#if group.footer}
+										<NavigationMenuFooter>
+											<NavigationMenuLink variant="link" href={group.footer.href}>
+												{group.footer.label}<IconArrowRight aria-hidden="true" />
+											</NavigationMenuLink>
+											<span class="text-muted-foreground">{group.footer.hint}</span>
+										</NavigationMenuFooter>
+									{/if}
 								{/if}
 							</NavigationMenuContent>
 						</NavigationMenuItem>

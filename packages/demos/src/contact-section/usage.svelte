@@ -6,7 +6,9 @@ import {
 	ContactSectionChannelLink,
 	ContactSectionChannels,
 	ContactSectionChannelTitle,
+	ContactSectionFields,
 	ContactSectionForm,
+	ContactSectionFormHeader,
 	ContactSectionFormTitle,
 	ContactSectionHeader,
 	ContactSectionTitle,
@@ -27,11 +29,15 @@ import {
 		</ContactSectionChannel>
 	</ContactSectionChannels>
 	<ContactSectionForm onsubmit={(event) => event.preventDefault()}>
-		<ContactSectionFormTitle>Send us a note</ContactSectionFormTitle>
-		<Field>
-			<FieldLabel for="email">Work email</FieldLabel>
-			<Input id="email" name="email" type="email" placeholder="you@company.com" required />
-		</Field>
-		<Button type="submit">Send message</Button>
+		<ContactSectionFormHeader>
+			<ContactSectionFormTitle>Send us a note</ContactSectionFormTitle>
+		</ContactSectionFormHeader>
+		<ContactSectionFields>
+			<Field>
+				<FieldLabel for="email">Work email</FieldLabel>
+				<Input id="email" name="email" type="email" placeholder="you@company.com" required />
+			</Field>
+			<Button type="submit">Send message</Button>
+		</ContactSectionFields>
 	</ContactSectionForm>
 </ContactSection>

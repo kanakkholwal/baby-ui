@@ -9,7 +9,7 @@ export const trace = defineComponent({
 	description:
 		"The steps an agent takes, one line each: tool calls, searches, edits and sources, with a status and detail that opens in place.",
 	category: "agents",
-	status: "experimental",
+	status: "stable",
 	added: "2026-12-08",
 	variants: variantsOf(traceVariants, ["variant"]),
 	props: [

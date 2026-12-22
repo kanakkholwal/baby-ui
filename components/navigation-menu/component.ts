@@ -8,11 +8,11 @@ export const navigationMenu = defineComponent({
 	slug: "navigation-menu",
 	name: "Navigation Menu",
 	description:
-		"Site navigation with hover and focus triggers and one shared panel that resizes and slides between them.",
+		"Site navigation with hover and focus triggers and one shared panel that hangs from the bar and resizes to each trigger's content.",
 	category: "base",
 	status: "beta",
 	variants: {
-		...variantsOf(navigationMenuVariants, ["variant"]),
+		...variantsOf(navigationMenuVariants, ["variant", "motion"]),
 		...variantsOf(navigationMenuTriggerStyleVariants, ["size"]),
 	},
 	props: [
@@ -22,6 +22,14 @@ export const navigationMenu = defineComponent({
 			description: "`framed` nests the menu surface inside a soft, elevated outer frame.",
 			default: "default",
 			control: { kind: "select", options: ["default", "framed"] },
+		},
+		{
+			name: "motion",
+			type: '"flip" | "crossfade"',
+			description:
+				"`flip` tilts the panel in from its trigger and nudges content 1rem; `crossfade` zooms the panel and slides content wide.",
+			default: "flip",
+			control: { kind: "select", options: ["flip", "crossfade"] },
 		},
 		{
 			name: "value",
@@ -37,6 +45,14 @@ export const navigationMenu = defineComponent({
 			control: { kind: "select", options: ["sm", "default"] },
 		},
 		{
+			name: "variant (NavigationMenuLink)",
+			type: '"default" | "link" | "ghost"',
+			description:
+				"`default` is a panel row with title and description, `link` an accent call to action with a nudging arrow, `ghost` a quiet text link.",
+			default: "default",
+			control: { kind: "none" },
+		},
+		{
 			name: "viewport",
 			type: "boolean",
 			description:
@@ -47,18 +63,21 @@ export const navigationMenu = defineComponent({
 		{
 			name: "align",
 			type: '"start" | "center" | "end"',
-			description: "React only: panel alignment against the open trigger.",
+			description:
+				"React only: panel alignment against the bar; Svelte always aligns to its start.",
 			default: "start",
 			control: { kind: "none" },
 		},
 	],
 	motion: {
 		springs: [],
-		reducedMotion: "The panel appears and resizes without scale, slide or cross-fade.",
+		reducedMotion:
+			"The panel and content fade without tilt, zoom or slide, the panel resizes and moves without easing, and the hover fill jumps instead of gliding.",
 		behaviour: [
-			"One panel serves every trigger: it resizes to the open content and slides under the new trigger over 200ms, so moving along the bar reads as one object.",
-			"Content enters from the side the pointer came from and the previous content leaves the other way.",
-			"The panel scales in from 0.95 at the trigger edge and exits in 120ms, per the motion contract.",
+			"One fill glides under the hovered or focused trigger or link over 250ms and rests on the open trigger; it fades in where it first appears rather than sweeping from a corner.",
+			"One panel serves every trigger: it hangs from the bar's start edge and resizes to the open content over 250ms, so moving along the bar reads as one object instead of a panel jumping between triggers.",
+			"`flip`: the panel flips in tilted 20 degrees away from its trigger, scaled from 0.94 over 250ms with a 150ms fade, and leaves at 0.96 over 150ms; content cross-slides 1rem the way the pointer travelled.",
+			"`crossfade`: the panel zooms in per the anchored-surface contract, and content cross-fades with a 13rem slide.",
 		],
 	},
 	a11y: {

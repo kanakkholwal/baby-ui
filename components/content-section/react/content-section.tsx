@@ -22,7 +22,7 @@ export interface ContentSectionProps extends ComponentProps<"section"> {
 
 /**
  * An editorial section from parts: ContentSectionTitle, ContentSectionMedia and a
- * ContentSectionBody of paragraphs with an optional ContentSectionQuote.
+ * ContentSectionBody of paragraphs, a ContentSectionHighlight, stats and a quote.
  */
 export function ContentSection({
 	variant = "split",
@@ -70,7 +70,60 @@ export function ContentSectionBody({ className, ...props }: ComponentProps<"div"
 	);
 }
 
-/** An image in a soft rim that eases in on hover. */
+/** The line to remember: a highlighter band sweeps under it as the reader scrolls to it. */
+export function ContentSectionHighlight({ className, ...props }: ComponentProps<"mark">) {
+	return (
+		<mark
+			data-slot="content-section-highlight"
+			className={cn(useContentSection().styles.highlight(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** Figures that back the prose: ContentSectionStat items of a value and a label. */
+export function ContentSectionStats({ className, ...props }: ComponentProps<"ul">) {
+	return (
+		<ul
+			data-slot="content-section-stats"
+			className={cn(useContentSection().styles.stats(), className)}
+			{...props}
+		/>
+	);
+}
+
+export function ContentSectionStat({ className, ...props }: ComponentProps<"li">) {
+	return (
+		<li
+			data-slot="content-section-stat"
+			className={cn(useContentSection().styles.stat(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** The figure; put Rolling Digits inside to count it up on view. */
+export function ContentSectionStatValue({ className, ...props }: ComponentProps<"span">) {
+	return (
+		<span
+			data-slot="content-section-stat-value"
+			className={cn(useContentSection().styles.statValue(), className)}
+			{...props}
+		/>
+	);
+}
+
+export function ContentSectionStatLabel({ className, ...props }: ComponentProps<"span">) {
+	return (
+		<span
+			data-slot="content-section-stat-label"
+			className={cn(useContentSection().styles.statLabel(), className)}
+			{...props}
+		/>
+	);
+}
+
+/** An image in a soft rim that settles in from a clipped inset as it scrolls into view. */
 export function ContentSectionMedia({ className, ...props }: ComponentProps<"div">) {
 	return (
 		<div

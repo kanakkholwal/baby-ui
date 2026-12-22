@@ -5,7 +5,9 @@ import {
 	ContactSectionChannelLink,
 	ContactSectionChannels,
 	ContactSectionChannelTitle,
+	ContactSectionFields,
 	ContactSectionForm,
+	ContactSectionFormHeader,
 	ContactSectionFormTitle,
 	ContactSectionHeader,
 	ContactSectionTitle,
@@ -29,18 +31,22 @@ export function Example() {
 				</ContactSectionChannel>
 			</ContactSectionChannels>
 			<ContactSectionForm onSubmit={(event) => event.preventDefault()}>
-				<ContactSectionFormTitle>Send us a note</ContactSectionFormTitle>
-				<Field>
-					<FieldLabel htmlFor="email">Work email</FieldLabel>
-					<Input
-						id="email"
-						name="email"
-						type="email"
-						placeholder="you@company.com"
-						required
-					/>
-				</Field>
-				<Button type="submit">Send message</Button>
+				<ContactSectionFormHeader>
+					<ContactSectionFormTitle>Send us a note</ContactSectionFormTitle>
+				</ContactSectionFormHeader>
+				<ContactSectionFields>
+					<Field>
+						<FieldLabel htmlFor="email">Work email</FieldLabel>
+						<Input
+							id="email"
+							name="email"
+							type="email"
+							placeholder="you@company.com"
+							required
+						/>
+					</Field>
+					<Button type="submit">Send message</Button>
+				</ContactSectionFields>
 			</ContactSectionForm>
 		</ContactSection>
 	);
